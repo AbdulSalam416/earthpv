@@ -60,7 +60,8 @@ stop here and [report it as not mappable](report.md).
 Then add the other layers from the **Imagery** menu: Esri World Imagery, Esri World Imagery
 (Clarity), Bing and Mapbox Satellite at least, plus any national or regional layer the menu
 offers for your area, which is often sharper and more recent than all of them. You will
-switch between them while you map.
+switch between them while you map. [Imagery you may use](imagery.md) lists the local layers
+per country and what each may be used for.
 
 ![The JOSM layer panel showing three background imagery layers stacked and switchable: Esri World Imagery, Mapbox Satellite and Bing aerial imagery. The map below is a 10 kilometre wide view around Lahore with a filter active that has hidden 91,065 objects, leaving only features tagged as solar visible as scattered clusters.](../assets/figures/josm-imagery-layers-filter.jpg)
 
@@ -129,6 +130,14 @@ area)*), the hashtags, and `source=Esri World Imagery` in the changeset tags.
 </div>
 
 Then [report your progress](report.md): finished, partly done, or not mappable.
+
+## The large installation review
+
+The same setup serves the review of a country's large installations, the model's leads of
+1 to 10 ha: its review layer opens in JOSM, you map the solar that is there and mark a lead
+with none. The editor's imagery may be used for exactly that, tracing into OpenStreetMap, and
+the installations you map are what EarthPV counts. See
+[Check large installations](review.md#the-large-installation-review-review-in-josm-while-mapping).
 
 ## Your own proposed area
 

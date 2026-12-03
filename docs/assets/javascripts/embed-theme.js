@@ -17,10 +17,15 @@
 (function () {
   "use strict";
 
+  // Every frame that takes the site's theme: the `.embed` pages, and the PV Atlas pages
+  // (`.page-full-bleed`, scripts/build_atlas_pages.py), which otherwise follow the system
+  // and put a light atlas inside the dark site, the default since 2026-11-18.
+  var THEMED = ".embed iframe, .page-full-bleed iframe";
+
   function siteWantsDark() {
     var scheme = document.body.getAttribute("data-md-color-scheme");
     if (scheme) return scheme === "slate";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return true; // the site's default (mkdocs.yml lists the dark palette first)
   }
 
   function syncFrame(frame) {
@@ -66,7 +71,7 @@
   }
 
   function syncAll() {
-    var frames = document.querySelectorAll(".embed iframe");
+    var frames = document.querySelectorAll(THEMED);
     for (var i = 0; i < frames.length; i++) syncFrame(frames[i]);
   }
 
@@ -149,20 +154,22 @@
     // The shared tooltip (`showTip`) sits above the pointer and flips below it within
     // 150 px of the frame's top edge. The edge a reader sees is now the frame's top or
     // the header's bottom, whichever is lower, so the flip is decided again after every
-    // move, before it paints (mutation observers run before rendering).
+    // move, before it paints (mutation observers run before rendering). A fullscreen map
+    // covers the header, so there the frame's own edge is the one a reader sees.
     var tip = doc.getElementById("tip");
     if (tip && frame.contentWindow.MutationObserver) {
       new frame.contentWindow.MutationObserver(function () {
         var y = parseFloat(tip.style.top);
         if (isNaN(y)) return;
-        var seen = Math.max(0, headerBottom() - frame.getBoundingClientRect().top);
+        var seen = doc.fullscreenElement ? 0 :
+          Math.max(0, headerBottom() - frame.getBoundingClientRect().top);
         tip.classList.toggle("below", y - seen < 150);
       }).observe(tip, { attributes: true, attributeFilter: ["style"] });
     }
   }
 
   function attach() {
-    var frames = document.querySelectorAll(".embed iframe");
+    var frames = document.querySelectorAll(THEMED);
     for (var i = 0; i < frames.length; i++) {
       var frame = frames[i];
       if (!frame.dataset.pvThemeBound) {

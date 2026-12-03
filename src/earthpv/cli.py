@@ -941,15 +941,16 @@ def sub400_capacity_cmd(
         "--no-recall-correct reproduces the pre-2026-08-15 figure exactly.",
     ),
     size_floor_m2: str = typer.Option(
-        "0,50", help="Comma-separated per-density-band m2 floor, one value per "
-        "n-density-bands (default '0,50': no floor in the sparser calibration band, "
-        "50 m2 in the denser one). Measured 2026-08-10 "
-        "(scripts/roofclf_size_density_signal.py): a size floor buys ~2x more precision "
-        "per point of recall spent in the denser band than the sparser one, so a flat "
-        "floor is the wrong shape here; 50 m2 dense-band-only removed ~13-14k of the "
-        "smallest, most noise-prone flagged buildings nationally for <0.5% capacity cost "
-        "on either tier (100/200 m2 cost 2.5-3.8%/14-20%, not adopted as default). Pass "
-        "'' to disable (reproduces pre-2026-08-10 behavior exactly)."
+        None, help="Comma-separated per-density-band m2 floor, one value per density band: "
+        "roofs under it are not priced, and the atlas says 'not measured' there, never 0. "
+        "Default: the floor the country's size-floor test decided "
+        "(scripts/roofclf_size_floor_test.py --aoi <aoi>, results/roofclf_size_floor_test/"
+        "<aoi>/summary.json; since 2026-12-03), held out one pricing area at a time: the "
+        "roof size below which roofclf prices PV no better than roof area alone. The run "
+        "refuses when that test is missing, was run on another fit, or found nothing below "
+        "400 m2 measured. Passing a value overrides it for a research run; '0,50' "
+        "reproduces Pakistan's figures published 2026-11-07 to 2026-12-03, '' disables "
+        "the floor (pre-2026-08-10)."
     ),
     ge400_roof_cells: Path = typer.Option(
         None, help="`ge400-roof-capacity`'s buildings parquet, which defines the cells where "
@@ -998,7 +999,8 @@ def sub400_capacity_cmd(
     )
 
     parsed_size_floor_m2 = (
-        [float(v) for v in size_floor_m2.split(",")] if size_floor_m2.strip() else None
+        None if size_floor_m2 is None
+        else [float(v) for v in size_floor_m2.split(",")] if size_floor_m2.strip() else None
     )
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -1024,6 +1026,20 @@ def sub400_capacity_cmd(
 
     if threshold is None:
         threshold = json.loads((calib_dir / "summary.json").read_text())["deployment_threshold"]
+    if size_floor_m2 is None:
+        # The floor the country's size-floor test decided on this very fit (same threshold,
+        # same pricing areas), or no run: below it roofclf prices no better than roof area.
+        from earthpv.sub400_capacity import (SizeFloorUntested, select_calibrated_quadrats,
+                                             size_floor_from_test)
+
+        pricing, _ = select_calibrated_quadrats(
+            folds_path, DEFAULT_RATIO_LO if ratio_lo is None else ratio_lo,
+            DEFAULT_RATIO_HI if ratio_hi is None else ratio_hi, aoi=aoi)
+        try:
+            parsed_size_floor_m2 = size_floor_from_test(aoi, float(threshold), pricing)
+        except SizeFloorUntested as err:
+            typer.echo(f"sub400-capacity: {err}", err=True)
+            raise typer.Exit(2) from err
 
     grid_path = Path(pred_dir) / aoi / "density" / "grid.geoparquet"
     if ge400_roof_cells is None and (out_dir / "ge400_roof_incremental_buildings.parquet").exists():
@@ -2291,6 +2307,33 @@ def data_sources_cmd(
                 typer.echo(f"         licence: {row.license_or_access}")
     typer.echo(f"\n{len(sel)} of {len(d)} datasets. Full table and column meanings: "
                "docs/data-registry.md")
+
+
+@app.command("combine-atlas")
+def combine_atlas_cmd(
+    config: Path = typer.Option(
+        ..., help="configs/combined/<name>.yaml: name, title and members (AOI -> inputs)"),
+    out_dir: Path = typer.Option(None, help="default data/combined/<name>"),
+    skip_controls: bool = typer.Option(
+        False, help="skip re-deriving each member's published Verified/Best first"),
+    page: bool = typer.Option(True, help="also write the combined map page"),
+) -> None:
+    """Combine countries' evidence atlases on the global 0.1 degree grid.
+
+    Each member is first recomputed from its own density run and must reproduce its
+    published page (the control). It is then rebuilt on the global lattice with its
+    detections and OSM counted inside its own border only, and the members are summed per
+    global cell, with a joint 90% interval (shared area-to-capacity constants, independent
+    per-country calibration). Writes cells.geoparquet and totals.json; see earthpv.combine.
+    """
+    from earthpv import combine
+
+    out = combine.run_combine(config, out_dir, skip_controls=skip_controls)
+    if page:
+        from earthpv import combine_page
+
+        typer.echo(f"page: {combine_page.write_page(out, combine.load_config(config))}")
+    typer.echo(f"combined atlas -> {out}")
 
 
 if __name__ == "__main__":

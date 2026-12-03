@@ -218,6 +218,10 @@ TEMPLATE = """
   {aoi}:
     bbox: [{minx}, {miny}, {maxx}, {maxy}]
     division: {{ name: {division}, country: {iso2}, subtype: {subtype}, iso3: {iso3} }}
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [{gx}, {gy}]
     # Filled by scripts/pick_val_region.py --write, which only writes into an empty list.
     val_tiles: []
 """
@@ -225,6 +229,8 @@ TEMPLATE = """
 
 def cmd_add(args) -> int:
     import yaml
+
+    from earthpv.iso3166 import ISO3_TO_ISO2
 
     text = CONFIG.read_text()
     raw = yaml.safe_load(text)
@@ -235,14 +241,24 @@ def cmd_add(args) -> int:
 
     minx, miny, maxx, maxy = args.bbox
     iso3 = args.iso3.upper()
+    # ISO2 is not the first two ISO3 letters for 93 of 249 countries (SWE is SE, not SW).
+    iso2 = (args.iso2 or ISO3_TO_ISO2.get(iso3) or "").upper()
+    if not iso2:
+        print(f"No ISO2 code known for '{iso3}'. Pass it with --iso2.")
+        return 1
     comment = "\n".join(
         f"  # {ln}" for ln in textwrap.wrap(args.comment or DEFAULT_COMMENT, 84)
     )
+    # The lattice corner at or south-west of the bbox, so compose's snap of the border's
+    # lower-left (`compose._aoi_boundary`) lands on a global cell corner.
+    from earthpv.global_grid import snap_down
+
+    gx, gy = snap_down(minx, miny)
     block = TEMPLATE.format(
-        comment=comment,
+        comment=comment, gx=gx, gy=gy,
         aoi=args.aoi, minx=minx, miny=miny, maxx=maxx, maxy=maxy,
         division=args.division or args.aoi.replace("_", " ").title(),
-        iso2=args.iso2 or iso3[:2], subtype=args.subtype, iso3=iso3,
+        iso2=iso2, subtype=args.subtype, iso3=iso3,
     )
 
     # The `aois:` mapping is followed by a top-level `seasons:` block; insert before it
@@ -362,7 +378,7 @@ def main() -> int:
     a.add_argument("--aoi", required=True, help="short key, lowercase with underscores")
     a.add_argument("--bbox", type=parse_bbox, required=True)
     a.add_argument("--iso3", required=True)
-    a.add_argument("--iso2", help="ISO2 country code, defaults to the first two ISO3 letters")
+    a.add_argument("--iso2", help="ISO2 country code, looked up from --iso3 by default")
     a.add_argument("--division", help="administrative name, defaults to a title-cased AOI key")
     a.add_argument("--subtype", default="region", choices=["country", "region", "county"])
     a.add_argument("--comment", help="one-line note written above the AOI block")

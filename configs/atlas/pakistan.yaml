@@ -41,7 +41,9 @@ cities:
 # 1,000 m2 steeper than 15 degrees, 146 larger ones steeper than 30), 2,341 open-ground leads
 # of peak probability below 0.9 and 108 on ever-wet ground, so every lead in it was in the
 # file checked. A rebuilt lead file needs
-# a new declaration.
+# a new declaration. The 2026-11-19 file (review verdicts sort the files) holds the same 5,634
+# leads, candidate for candidate; its 41 blobs left the blob file, 2 judged solar for the
+# confirmed file and 39 judged not solar, so every lead in it was in the file checked.
 # Silver and Gold also need the model retrained on mapped leads at least once (owner rule,
 # 2026-11-01; atlas.leads_retrained). The owner declared Pakistan's first turn on
 # 2026-11-01: the first model's lead file (v3_combined_india, 2026-07-16,
@@ -59,15 +61,16 @@ validation:
   score: silver
   note: "Calibrated above and below 400&nbsp;m&sup2;.<br>Small half not yet checked by people."
   leads_checked:
-    made: "2026-11-01"
+    made: "2026-11-19"
     by: owner
     date: "2026-10-31"
-    note: "the 8,639 leads of the 2026-10-28 file, declared checked by the owner on 2026-10-31; the 2026-11-01 file is that one less 515 leads on steep ground, 2,341 open-ground leads of low model probability and 108 on ever-wet ground"
+    note: "the 8,639 leads of the 2026-10-28 file, declared checked by the owner on 2026-10-31; the 2026-11-01 file is that one less 515 leads on steep ground, 2,341 open-ground leads of low model probability and 108 on ever-wet ground, and the 2026-11-19 file holds the same 5,634 leads, its blobs now 2 confirmed leads and 39 left out"
   retrained_on_leads:
     leads: "2026-07-16"
     # Over half of that file's leads had a verdict, as the owner declared under the rule of
     # 2026-11-01, when its 121 outlines above 100,000 m2 were counted among its leads; the
-    # rule since asks a third of the leads and a third of the blobs (atlas.LEAD_SHARE_MIN).
+    # rule since asks a third of the leads and a third of the blobs (atlas.LEAD_SHARE_MIN),
+    # and since 2026-11-19 only of the leads of 1 ha and up; this declaration stands.
     share: 0.5
     model: v16_combined_pakistan
     by: owner
@@ -306,18 +309,20 @@ confidence:
       Mapping the randomly drawn areas would measure that (measured 2026-10-28 on rural and
       peri-urban cells with 2021 imagery, 1.8 million buildings).
 
-    # Added 2026-10-28: score signal by footprint size, quadrats and 2021 cells.
+    # Added 2026-10-28: score signal by footprint size, quadrats and 2021 cells. Rewritten
+    # 2026-12-03 when roofs under 50 m2 left the estimate in every cell
+    # (scripts/roofclf_size_floor_test.py, results/roofclf_size_floor_test/pakistan/).
     - >-
-      <b>The smallest buildings are counted mostly from their surroundings.</b> A footprint under
-      50 m&sup2; covers less than half of one 10 m pixel, and the score barely tells such roofs with
-      panels from those without: roofs with mapped panels average a score of 0.07&ndash;0.10,
-      against 0.37 on 200&ndash;400 m&sup2; roofs, and 83&ndash;88% of these buildings' summed
-      score in the calibration areas sits on roofs without panels. They hold under 5% of the mapped
-      small-rooftop panel area in the calibration areas, but about 12% of this page's
-      small-rooftop figure, roughly 2.8 GWp, because rural Pakistan has many small footprints
-      such as sheds and outbuildings. Leaving them out, a 50 m&sup2; floor that already applies in
-      the 20 densest cells, would lower Best by about that much. A blind review of 400 roofs, 121
-      of them under 50 m&sup2;, has been drawn to decide (2026-10-28).
+      <b>Roofs under 50 m&sup2; are not measured.</b> A footprint under 50 m&sup2; covers less
+      than half of one 10 m pixel. Tested on the calibration areas, each held out in turn, the
+      building score prices the panel area on such roofs no better than their roof area alone
+      (closer in 10 of 19 areas), while on every size band from 50 to 400 m&sup2; it does better
+      (on 50&ndash;100 m&sup2; roofs, closer in 13 of 19). So the rooftop figure below 400 m&sup2;
+      counts roofs of 50 m&sup2; and up only. The roofs left out are more than half of the
+      buildings in the calibrated area, mostly rural sheds and outbuildings, and carry 4% of the
+      mapped small-rooftop panel area in the calibration areas; counted by their score, they had
+      added about 2.0 GWp to Best. Whatever panels they carry are not in Best (measured
+      2026-12-03).
 
     # Added 2026-10-28 from an external review: the interval composes measured errors only,
     # and the project's own history shows method choices move Best further than it does.
@@ -347,3 +352,13 @@ confidence:
       target="_blank" rel="noopener">pv magazine, 20 January 2026</a>;
       <a href="https://ember-energy.org/data/china-solar-exports-data/" target="_blank"
       rel="noopener">Ember</a>.</p>
+
+# The quality checklist on the page (earthpv.quality): what no file on record says. This
+# country's model was chosen before the held-out comparison was recorded
+# (results/<aoi>_checkpoint_decision.json).
+quality:
+  model:
+    status: partial
+    note: >-
+      Localized on Pakistan's own map (v16, trained on the OpenStreetMap pull of 25 October
+      2026); no comparison with a general model on a held-out region is on record.

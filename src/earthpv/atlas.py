@@ -63,22 +63,27 @@ EVIDENCE_TEMPLATE = Path(__file__).parent / "templates" / "pv_evidence_atlas.htm
 # country can have a perfectly good segmentation run and simply no local ground truth to
 # check it against.
 # Gold and Silver also need the mapping leads mapped in OpenStreetMap to localize the model
-# (owner, 2026-11-01): a third of a lead file's leads and a third of its blobs with a human
-# verdict, and the segmentation model retrained on that mapping at least once
+# (owner, 2026-11-01): a third of a lead file's leads of 1 ha and up and a third of its blobs
+# with a human verdict (owner, 2026-11-19: the two review pages' populations), and the
+# segmentation model retrained on that mapping at least once
 # (`leads_retrained`, `LEAD_SHARE_MIN`), applied by `resolve_validation_badge`. It replaced
 # "every lead in the current file checked" (2026-10-31 to 2026-11-01; `leads_checked` is now
 # a record the Downloads card states).
 # Gold also needs the rooftop classifier checked by people, by random validation and point
 # data inspection (owner, 2026-11-02), which no file on disk can show: `validation.score: gold`
-# in the country's config declares it, and `derive_validation_score` stops at Silver. The full
-# list of criteria is docs/atlas-quality-levels.md (scripts/build_atlas_pages.py writes it).
+# in the country's config declares it, and `derive_validation_score` stops at Silver. And it
+# needs solar glint measured on a share of the country's large installations (owner,
+# 2026-11-19; `glint_surveyed`, `GLINT_SHARE_MIN`): a declared Gold shows Silver until then.
+# The full list of criteria is docs/atlas-quality-levels.md (scripts/build_atlas_pages.py
+# writes it).
 VALIDATION_TIERS = {
     "gold": (
         "Gold",
         "Fully validated and trained using OpenStreetMap imagery and labels. Covers "
         "installations above and below the 400 m² satellite floor, with the rooftop "
-        "classifier checked by people on random cells and point data. Enough mapping leads "
-        "mapped in OpenStreetMap to localize the model.",
+        "classifier checked by people on random cells and point data, and solar glint "
+        "measured on a share of the large installations. Enough mapping leads mapped in "
+        "OpenStreetMap to localize the model.",
     ),
     "silver": (
         "Silver",
@@ -240,7 +245,9 @@ def reconstruct_imagery_dates(aoi: str, timeout_s: int = 1800) -> dict | None:
 
 def leads_release(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
     """The AOI's mapping-lead file on GitHub: segmentation candidates more than
-    `min_distance_m` from any OSM solar feature, from the run behind this atlas.
+    `min_distance_m` from any OSM solar feature, from the run behind this atlas, with its blob
+    file and, where a person has judged outlines on the review pages, its confirmed file
+    (outlines judged solar) and the count of those judged not solar and left out.
     scripts/release_leads.py builds the files and writes the manifest; the page links the
     file rather than embedding it (India's is 91 MB). None when the AOI has no entry."""
     if not path.exists():
@@ -249,7 +256,8 @@ def leads_release(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
     if not e:
         return None
     return {k: e[k] for k in ("url", "file", "n", "size_bytes", "osm_as_of", "min_distance_m",
-                              "made", "note", "steep", "lowconf", "water", "blobs") if k in e}
+                              "made", "note", "steep", "lowconf", "water", "blobs", "confirmed",
+                              "judged_not_pv") if k in e}
 
 
 def leads_checked(aoi: str, path: Path = LEADS_MANIFEST) -> dict:
@@ -282,19 +290,27 @@ def leads_checked(aoi: str, path: Path = LEADS_MANIFEST) -> dict:
 # pull) and 87% in Yemen (2026-10-28 file, 246 of 2,259 mapped by 2026-10-31), and 46% of
 # the leads holding a registered unit in Germany; below it 4% of Pakistan's and 2% of
 # Yemen's leads were real. scripts/lead_share.py, results/lead_share/.
+# Since 2026-11-19 (owner) the share counts only the leads of `LEAD_RULE_MIN_M2` and up, and
+# the blobs: the populations of the large installation and solar farm review pages
+# (scripts/oversize_review.py). Smaller leads reach no review page and, unchecked, are no
+# longer offered to mappers, so nobody could give them a verdict.
 LEAD_SHARE_MIN = 1 / 3
+# The smallest lead the share counts: scripts/oversize_review.py's LARGE_MIN_M2 (1 ha).
+LEAD_RULE_MIN_M2 = 10_000.0
 
 
 def leads_retrained(aoi: str) -> dict:
     """Whether the country's leads have been mapped in OpenStreetMap to localize the model,
     the lead requirement Silver and Gold share (owner, 2026-11-01).
 
-    One turn of the mapping flywheel: at least `LEAD_SHARE_MIN` of a lead file's leads, and
-    of its blobs, have a human verdict (the real installations mapped in OpenStreetMap, the
-    rest judged not solar), and the localized model was trained again on the OSM solar that
-    holds that mapping. A declaration in `configs/atlas/<aoi>.yaml`
-    (`validation.retrained_on_leads`) naming the lead file, the shares and the new model. It
-    does not lapse with a rebuilt lead file, since "at least once" stays true.
+    One turn of the mapping flywheel: at least `LEAD_SHARE_MIN` of a lead file's leads of
+    `LEAD_RULE_MIN_M2` and up, and of its blobs, have a human verdict (the real installations
+    mapped in OpenStreetMap, the rest judged not solar), and the localized model was trained
+    again on the OSM solar that holds that mapping. A declaration in
+    `configs/atlas/<aoi>.yaml` (`validation.retrained_on_leads`) naming the lead file, the
+    shares and the new model. It does not lapse with a rebuilt lead file, since "at least
+    once" stays true; a declaration made before 2026-11-19 counted leads of every size, and
+    stands.
     `blobs_share` defaults to `share`: a declaration made before the blob file existed
     counted the blobs among the leads. Returns `mapped` (the shares are met), `retrained`
     (that and a model named) plus the declaration's fields."""
@@ -324,6 +340,51 @@ LEAD_RULE_SUB = {
     "leads_retrained": "Leads checked; the model is not<br>yet retrained on them.",
 }
 
+# Gold also needs solar glint measured from space on a share of the country's large
+# installations (owner, 2026-11-19): an instrument independent of the segmentation model and
+# of the mappers, which corroborates the installations that carry most of the capacity and
+# fits their panel pose. The population is the installations of `GLINT_MIN_AREA_M2` (1 ha, the
+# review pages' "large") and up mapped in OpenStreetMap, dissolved as the atlas counts them;
+# one is MEASURED when a glint survey (scripts/glint_pose_survey.py) read at least
+# `GLINT_MIN_CLEAR` clear Sentinel-2 scenes over it. Whether a pose then fits is physics
+# (latitude, season, tilt), so it is reported, never required. Enough: a third of them (as the
+# lead rule asks), never fewer than `GLINT_MIN_N` (100, a detection share to about +-0.08) or
+# all of them where a country has fewer, and `GLINT_ENOUGH_N` (1,000, about a day of
+# Planetary Computer reads) where a third would be more, drawn as a census or at random. A
+# declaration in configs/atlas/<aoi>.yaml (`validation.glint_survey`), whose numbers
+# scripts/glint_coverage.py computes; like `retrained_on_leads` it does not lapse.
+GLINT_MIN_AREA_M2 = 10_000.0
+GLINT_MIN_CLEAR = 10
+GLINT_SHARE_MIN = 1 / 3
+GLINT_MIN_N = 100
+GLINT_ENOUGH_N = 1_000
+GLINT_RULE_SUB = "Solar glint not yet measured on<br>enough of its large installations."
+
+
+def glint_required(eligible: int) -> int:
+    """How many of `eligible` large installations a Gold country must have measured."""
+    if eligible <= 0:
+        return 0
+    third = -(-eligible // 3)  # ceil(eligible * GLINT_SHARE_MIN)
+    return min(eligible, max(min(GLINT_MIN_N, eligible), min(third, GLINT_ENOUGH_N)))
+
+
+def glint_surveyed(aoi: str) -> dict:
+    """The country's glint declaration (`validation.glint_survey`) and whether it meets the
+    Gold rule (`met`): measured >= `glint_required(eligible)` on the `GLINT_MIN_AREA_M2`
+    population."""
+    cfg = atlas_config.load(aoi)
+    out = {"survey": cfg.glint_survey, "eligible": cfg.glint_eligible,
+           "measured": cfg.glint_measured, "min_area_m2": cfg.glint_min_area_m2,
+           "by": cfg.glint_by, "date": cfg.glint_date, "note": cfg.glint_note}
+    out["required"] = (glint_required(cfg.glint_eligible)
+                       if cfg.glint_eligible is not None else None)
+    out["met"] = bool(cfg.glint_survey and cfg.glint_eligible is not None
+                      and cfg.glint_measured is not None
+                      and (cfg.glint_min_area_m2 or GLINT_MIN_AREA_M2) == GLINT_MIN_AREA_M2
+                      and cfg.glint_measured >= out["required"])
+    return out
+
 
 def lead_rule_gaps(aoi: str) -> list[str]:
     """The keys of `LEAD_RULE_GAPS` the AOI has not met: empty when a page may show the tier
@@ -335,22 +396,35 @@ def lead_rule_gaps(aoi: str) -> list[str]:
 
 
 def lead_rule_sub(aoi: str, earned: str) -> str:
-    """The badge's sub-line for a page shown as Bronze although its calibration earns
-    `earned`: the earned tier, then what is missing."""
-    gaps = lead_rule_gaps(aoi) or ["leads_mapped"]
+    """The badge's sub-line for a page shown below the tier its calibration earns: the
+    earned tier, then what is missing (the lead rule first, then Gold's glint rule)."""
+    gaps = lead_rule_gaps(aoi)
+    if not gaps and earned == "gold" and not glint_surveyed(aoi)["met"]:
+        return f"{VALIDATION_TIERS[earned][0]} otherwise.<br>{GLINT_RULE_SUB}"
+    gaps = gaps or ["leads_mapped"]
     return f"{VALIDATION_TIERS[earned][0]} otherwise.<br>{LEAD_RULE_SUB[gaps[0]]}"
 
 
 def leads_for_page(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
-    """`totals.leads`: the lead and blob files (`leads_release`) plus whether every lead in
-    them has been checked (`leads_checked`), which the Downloads card states."""
+    """`totals.leads`: what the page says about the country's mapping leads.
+
+    Only the confirmed file, outlines a person judged solar on the review pages, is offered
+    to mappers (owner, 2026-11-19): the page links it and nothing else. The lead and blob
+    files (`leads_release`) are unchecked model outlines, so the page keeps only their counts
+    and date, for the quality checklist, and never their links. Plus whether every lead has
+    been checked (`leads_checked`)."""
     release = leads_release(aoi, path)
     if not release:
         return None
+    page = {k: release[k] for k in ("n", "osm_as_of", "min_distance_m", "made",
+                                    "confirmed", "judged_not_pv") if k in release}
+    if release.get("blobs"):
+        page["blobs"] = {k: release["blobs"][k] for k in ("n", "min_area_m2")
+                         if k in release["blobs"]}
     c = leads_checked(aoi, path)
-    release["checked"] = ({k: c[k] for k in ("by", "date", "note") if c[k]} | {"all": True}
-                          if c["checked"] else {"all": False})
-    return release
+    page["checked"] = ({k: c[k] for k in ("by", "date", "note") if c[k]} | {"all": True}
+                       if c["checked"] else {"all": False})
+    return page
 
 
 def polygons_release(aoi: str, path: Path = POLYGONS_MANIFEST) -> dict | None:
@@ -636,6 +710,25 @@ def download_section_html(aoi: str, parquet_name: str = "") -> str:
 MAX_EMBEDDED_LAYER_BYTES = 5_000_000
 
 
+def small_rooftop_json(aoi: str) -> str:
+    """How `aoi`'s rooftop estimate below 400 m2 is made, as the page's `pv-smallroof` block.
+
+    From `small_rooftop` in configs/atlas/<aoi>.yaml (roofclf when absent), so the page names
+    the method it shows: Germany's half is roof area priced against its register, not
+    roofclf. Shared by `build_evidence_atlas` and `scripts/retemplate_atlas.py`.
+    """
+    cfg = atlas_config.load(aoi)
+    out = {"method": cfg.small_rooftop_method}
+    if cfg.small_rooftop_method == "roof_area":
+        out.update(roof_m2=list(cfg.small_rooftop_roof_m2),
+                   kwp_per_m2=cfg.small_rooftop_kwp_per_m2,
+                   register=cfg.small_rooftop_register)
+        if cfg.small_rooftop_constant_per:
+            # kwp_per_m2 is then {region: constant}; the page lists them.
+            out["constant_per"] = cfg.small_rooftop_constant_per
+    return json.dumps(out).replace("</", "<\\/")
+
+
 def map_layers_json(aoi: str) -> str:
     """The `layers:` of `configs/atlas/<aoi>.yaml` as the page's `pv-layers` JSON block.
 
@@ -720,16 +813,22 @@ def earned_validation_score(aoi: str, derived: str, override: str | None = None)
 
 
 def shown_validation_score(aoi: str, earned: str) -> str:
-    """The tier a page shows: the earned one, or Bronze for a Gold or Silver whose leads have
-    not yet been mapped to localize the model (`leads_retrained`)."""
-    return earned if earned == "bronze" or not lead_rule_gaps(aoi) else "bronze"
+    """The tier a page shows: the earned one; Bronze for a Gold or Silver whose leads have not
+    yet been mapped to localize the model (`leads_retrained`); Silver for a Gold whose large
+    installations have not had glint measured on enough of them (`glint_surveyed`)."""
+    if earned != "bronze" and lead_rule_gaps(aoi):
+        return "bronze"
+    if earned == "gold" and not glint_surveyed(aoi)["met"]:
+        return "silver"
+    return earned
 
 
 def resolve_validation_badge(aoi: str, derived: str, override: str | None = None) -> str:
     """The badge an atlas carries: the earned tier (`earned_validation_score`), shown as
-    Bronze until a share of the leads is mapped and the model has been retrained on them
-    (`shown_validation_score`; an explicit override is capped too, since that is a
-    requirement, not a judgement). The config's sub-line is used only when its own tier is
+    Bronze until a share of the leads is mapped and the model has been retrained on them, and
+    a Gold as Silver until glint is measured on enough of its large installations
+    (`shown_validation_score`; an explicit override is capped too, since those are
+    requirements, not judgements). The config's sub-line is used only when its own tier is
     the one shown."""
     cfg = atlas_config.load(aoi)
     earned = earned_validation_score(aoi, derived, override)
@@ -1767,6 +1866,8 @@ def _evidence_uncertainty(
     seed: int = EVIDENCE_DRAWS_SEED,
     ground: dict | None = None,
     roofclf_probability: bool = False,
+    perm_seed: int | None = None,
+    return_draws: bool = False,
 ) -> dict:
     """90% intervals for the evidence atlas's two tier totals, composed from every
     uncertainty this pipeline actually measures.
@@ -1815,6 +1916,14 @@ def _evidence_uncertainty(
     own). This is asserted, not assumed -- a mismatch means a component was added to the
     atlas and not to this function, and would silently report an interval for a different
     quantity than the number beside it.
+
+    **Combining countries** (`earthpv.combine`). The kWp draws come from one fixed seed,
+    so draw i is the same constant in every country and summing two countries' draw
+    vectors keeps that term fully shared, as it should be. The country's OWN terms (its
+    coverage bootstrap and farm-ground ratio) must not be: `perm_seed`
+    shuffles those vectors with a country-specific permutation, so they pair with another
+    country's at random. None (every country page) leaves them exactly as before.
+    `return_draws` adds the two tier draw vectors under `_draws` for the caller to pop.
     """
     from earthpv import capacity_calibration as cc
 
@@ -1864,6 +1973,12 @@ def _evidence_uncertainty(
         else:
             cov_meta[key] = info
 
+    if perm_seed is not None:
+        # ONE permutation for every coverage component: within a country they resample the
+        # same quadrats and must stay aligned (see `_aligned_coverage_factors`).
+        prng = np.random.default_rng(perm_seed)
+        perm = prng.permutation(n_draws)
+        cov = {k: v[perm] for k, v in cov.items()}
 
     f_ground, ground_interval = np.ones(n_draws), ""
     if components.get("small_ground"):
@@ -1886,6 +2001,8 @@ def _evidence_uncertainty(
             ground_interval = (f"stated judgement, x/÷{GROUND_JUDGEMENT_CI90[1]:g} at 90% "
                                f"({n_areas} mapped farm area{'' if n_areas == 1 else 's'}, "
                                f"fewer than {GROUND_MIN_AREAS})")
+        if perm_seed is not None:
+            f_ground = f_ground[np.random.default_rng(perm_seed + 1).permutation(n_draws)]
 
     from earthpv import solar_thermal as st
 
@@ -1944,7 +2061,10 @@ def _evidence_uncertainty(
     n_below = int((b_draws < v_draws).sum())
     b_draws = np.maximum(b_draws, v_draws)
 
+    drawn = ({"_draws": {"mwp_verified": v_draws, "mwp_best": b_draws}}
+             if return_draws else {})
     return {
+        **drawn,
         "n_draws": n_draws,
         "ci_pct": list(cc.CI_PCT),
         "mwp_verified_ci": _ci(v_draws),
@@ -2059,8 +2179,8 @@ def _assert_no_placeholders(html: str, template: str) -> str:
 
 
 def _composition_note(cfg, components: dict, best_floor_offset: float,
-                      total_best: float) -> str:
-    """The sentence under the composition bar, derived from the bar's own numbers.
+                      total_best: float, roof_floor_m2: list[float] | None = None) -> str:
+    """The sentence that opens the capacity chart, derived from the chart's own numbers.
 
     It used to be typed into the template: "roofclf alone ... supplies most of Best by
     itself; direct OSM mapping and segmentation split roughly the rest", followed by a
@@ -2069,22 +2189,37 @@ def _composition_note(cfg, components: dict, best_floor_offset: float,
     in the page for the chart -- and it cannot go stale the way a typed claim about which
     method dominates does.
 
-    The grouping mirrors `compRows()` in the template exactly, so the sentence and the bar
-    it sits under can never disagree about what a method contributed.
+    The grouping mirrors `compRows()` in the template exactly, so the sentence and the chart
+    it introduces can never disagree about what a method contributed.
     """
     def total(*keys):
         return sum(float((components.get(k) or {}).get("mwp", 0.0)) for k in keys)
 
+    # (name, MWp, plural). No model name for the segmentation: published atlases run a
+    # TerraMind or a ResNet-50 checkpoint, and the page records neither. Where the config
+    # says the rooftop half below 400 m2 is roof area priced against a register (Germany),
+    # it is not called roofclf: no classifier is involved.
+    # roofclf's size floor (`roof_floor_m2`, one per density band, from `sub400-capacity`):
+    # roofs under it are not measured, so the estimate does not cover rooftops of every size.
+    floors = [float(f) for f in (roof_floor_m2 or [])]
+    sizes = ("rooftops of every size" if not any(floors) else
+             f"rooftops of {max(floors):,.0f} m&sup2; and up" if len(set(floors)) == 1 else
+             "rooftops of every size but the smallest")
+    small_roof = (
+        f"roof area priced against {cfg.small_rooftop_register} (rooftop PV below "
+        "400 m&sup2;, no classifier)" if cfg.small_rooftop_method == "roof_area" else
+        f"roofclf's building-by-building estimate ({sizes}, in cells inside "
+        "its calibrated density range)")
     methods = [
-        ("roofclf's building-by-building estimate (rooftops of every size, in cells inside "
-         "its calibrated density range)", total("ge400_roof", "small_central")),
+        (small_roof, total("ge400_roof", "small_central"), False),
         ("installations mapped in OpenStreetMap"
          + (" (solar thermal power plants among them)" if total("osm_unmatched_csp") > 0 else ""),
          total("osm_unmatched_roof", "osm_unmatched_ground", "osm_unmatched_csp")
-         + float(best_floor_offset or 0.0)),
-        ("TerraMind segmentation of large arrays", total("seg_roof_outdomain", "seg_ground")),
+         + float(best_floor_offset or 0.0), True),
+        ("large arrays outlined from Sentinel-2", total("seg_roof_outdomain", "seg_ground"),
+         True),
         ("the farm ground-PV detector (arrays beside fields, below 400 m&sup2;)",
-         total("small_ground")),
+         total("small_ground"), False),
     ]
     methods = sorted([m for m in methods if m[1] > 0], key=lambda m: -m[1])
     link = ("" if not cfg.composition_page else
@@ -2092,24 +2227,27 @@ def _composition_note(cfg, components: dict, best_floor_offset: float,
             f'<a href="{cfg.composition_page}" target="_blank" rel="noopener">capacity '
             "composition</a>.")
     if not methods or total_best <= 0:
-        return ("The methods behind this page's Best estimate are broken out in the bar "
-                "above." + link)
+        return ("The methods behind this page's Best estimate are broken out in the chart "
+                "below." + link)
 
     def pct(mwp):
         return f"{100.0 * mwp / total_best:.0f}%"
 
     head, rest = methods[0], methods[1:]
+    verb = "supply" if head[2] else "supplies"
     if not rest:
-        sentence = f"{head[0]} supplies all of Best."
+        sentence = f"{head[0]} {verb} all of Best."
     elif len(rest) == 1:
-        sentence = (f"{head[0]} supplies {pct(head[1])} of Best; "
+        sentence = (f"{head[0]} {verb} {pct(head[1])} of Best; "
                     f"{rest[0][0]} the remaining {pct(rest[0][1])}.")
     else:
-        tail = [f"{name} ({pct(mwp)})" for name, mwp in rest]
-        sentence = (f"{head[0]} supplies {pct(head[1])} of Best; "
+        tail = [f"{name} ({pct(mwp)})" for name, mwp, _ in rest]
+        sentence = (f"{head[0]} {verb} {pct(head[1])} of Best; "
                     f"{', '.join(tail[:-1])} and {tail[-1]} split the rest.")
-    # Deliberately NOT sentence-cased: the leading word is often `roofclf`, a module
-    # name that is lowercase everywhere else on the page and in the codebase.
+    # Sentence case, except where it opens with `roofclf`, a module name that is lowercase
+    # everywhere else on the page and in the codebase.
+    if not sentence.startswith("roofclf"):
+        sentence = sentence[0].upper() + sentence[1:]
     return sentence + link
 
 
@@ -2457,7 +2595,10 @@ def build_evidence_atlas(
     ground_cells_path: Path | None = None,
     fetch_imagery_dates: bool = True,
     fetch_irradiance: bool = True,
-) -> Path:
+    partition=None,
+    cells_only: bool = False,
+    draws_seed: int | None = None,
+) -> Path | dict:
     """Two-tier evidence atlas -- promoted 2026-08-01 to the project's default capacity
     atlas, superseding the sub-400 m2 bracket atlas's Low/Central/High/All-PV framing
     (removed 2026-11-13). A third tier, Ceiling
@@ -2667,6 +2808,8 @@ def build_evidence_atlas(
     # Solar thermal power plants join the hand-mapped population at their electric rating
     # (2026-11-07, `_append_csp`); a country without a CSP table gets `checked: False`.
     osm, csp_status = _append_csp(osm, aoi, labels_dir)
+    if partition is not None:
+        osm = _within_partition(osm, partition, "OSM installations")
     cand = gpd.read_parquet(candidates_path)
     # The table `density` priced the candidates with (recorded in its meta.json), so the
     # recall the satellite total was divided by is the one OSM is reconciled against.
@@ -2681,6 +2824,9 @@ def build_evidence_atlas(
     cand, _ = capacity_relevant_candidates(
         cand, osm_screen=load_osm_screen(aoi),
         oversize_admission=load_oversize_admission(aoi, cand, seg_table))
+    if partition is not None:
+        # After admission, which matches review verdicts by candidate index and area.
+        cand = _within_partition(cand, partition, "candidates")
     match_m = osm_match_distance_m(seg_table, legacy_osm_addition)
     osm = osm.copy()
     osm["matched"] = ~new_lead_mask(osm, cand, min_distance_m=match_m)
@@ -2996,7 +3142,7 @@ def build_evidence_atlas(
     cell_cover: dict = {}
     reg_regions = None
     regions_path = density_dir / "regions.geoparquet"
-    if regions_path.exists():
+    if regions_path.exists() and not cells_only:
         reg_regions = _page_regions(aoi, regions_path)
         keep = [
             "mwp_verified", "mwp_best", "osm_mwp", "mwp_large",
@@ -3074,6 +3220,7 @@ def build_evidence_atlas(
         total_verified=total_verified, total_best=total_best,
         ground=ground_unc,
         roofclf_probability="probability" in roofclf_weighting.values(),
+        perm_seed=draws_seed, return_draws=cells_only,
     )
     if ground_status["measured"]:
         ground_status["interval"] = uncertainty["small_ground_interval"]
@@ -3081,6 +3228,25 @@ def build_evidence_atlas(
         "Evidence atlas: Verified %.1f MWp (90%% %.0f-%.0f), Best %.1f MWp (90%% %.0f-%.0f)",
         total_verified, *uncertainty["mwp_verified_ci"], total_best, *uncertainty["mwp_best_ci"],
     )
+    if cells_only:
+        # For `earthpv.combine`: the per-cell components and the draw vectors behind both
+        # tiers, before any page is rendered.
+        keep = [c for c in (
+            "cell", "gcell", "lon0", "lat0", "lon_center", "lat_center", "model_covered",
+            "osm_mwp", "osm_mwp_unmatched", "osm_n", "small_central",
+            "small_ground", "csp_mwp", "mwp_large_roof", "seg_ground_mwp", "mwp_large",
+            "in_domain", "n_pv_buildings", "mwp_verified", "mwp_best", "best_floor_lift",
+            "geometry") if c in grid.columns]
+        judged = (judged_mwp if isinstance(judged_mwp, pd.Series)
+                  else pd.Series(0.0, index=grid.index))
+        cells_df = grid[keep].assign(judged_park_mwp=judged.to_numpy(float))
+        return {
+            "cells": cells_df, "components": unc_components, "uncertainty": uncertainty,
+            "total_verified": total_verified, "total_best": total_best,
+            "total_large": total_large, "absorbed": absorbed,
+            "n_cells_best_floored": n_cells_best_floored,
+            "n_osm_ge400": n_osm_ge400, "n_osm_lt400": n_osm_lt400,
+        }
 
     calib_boxes = _load_calib_boxes(aoi, labels_dir)
     n_calib_rule1 = sum(1 for b in calib_boxes if b["status"] == "rule1")
@@ -3120,7 +3286,20 @@ def build_evidence_atlas(
             "csp_status": csp_status,
             # Rooftop PV below 400 m2 exists only where a roofclf half ran; without one
             # small_central above is 0.0 by construction, and the page says "not measured".
-            "small_rooftop_status": {"measured": central_buildings_path is not None},
+            # `size_floor_m2` (one per density band, split at `size_floor_density_breaks`
+            # bldg/km2) is the roof size below which roofclf's half prices nothing: not
+            # measured there either (2026-12-02). Only `sub400-capacity` writes it; a
+            # register-priced half (`sub400_band.py`, method "size_band") never does, since
+            # its band's lower edge is a proxy whose constant carries the roofs below it.
+            # Only the finite breaks: the band edges carry +-inf.
+            "small_rooftop_status": {
+                "measured": central_buildings_path is not None,
+                **({"size_floor_m2": [float(f) for f in central_summary["size_floor_m2"]],
+                    "size_floor_density_breaks": [
+                        round(float(e), 1) for e in central_summary["size_floor_band_edges"]
+                        if np.isfinite(e)]}
+                   if central_summary.get("size_floor_applied") else {}),
+            },
             "pv_buildings": int(grid.n_pv_buildings.sum()),
             "n_cells": int(len(grid)),
             # How much of the country was imaged and run, both counted by cell centre inside
@@ -3233,24 +3412,33 @@ def build_evidence_atlas(
     _pq = write_cell_geoparquet(cells, cell_cols, out)
     _pq_name = _pq.name if _pq else ""
     html = EVIDENCE_TEMPLATE.read_text()
+    badge = resolve_validation_badge(
+        aoi, derive_validation_score(aoi, central_buildings_path is not None, labels_dir),
+        validation_score)
+    from earthpv import quality
+
     for key, value in {
         "__PV_DATA_JSON__": json.dumps(data, separators=(",", ":")),
         "__PAGE_TITLE__": atlas_name(title),
         "__H1__": atlas_name(title),
         "__HEADER_LOGO__": header_logo_html(),
         "__DOWNLOAD_SECTION__": download_section_html(aoi, _pq_name),
-        "__VALIDATION_BADGE__": resolve_validation_badge(
-            aoi, derive_validation_score(aoi, central_buildings_path is not None, labels_dir),
-            validation_score),
+        "__VALIDATION_BADGE__": badge,
+        # What has been checked and what is open (`earthpv.quality`); the patch scripts
+        # recompute it whenever they touch the page.
+        "__QUALITY_HTML__": quality.checklist_html(aoi, data["totals"], badge, density_dir),
         "__AOI_TITLE__": title,
         # The page fetches docs/assets/labels/calibration_areas/<aoi>.geojson by this key
         # (scripts/publish_calibration_areas.py), so editor links work without a rebuild.
         "__AOI_KEY__": aoi,
         "__AOI_OVERPASS_AREA_TAGS__": overpass_area_tags,
         "__LAYERS_JSON__": map_layers_json(aoi),
+        "__SMALL_ROOF_JSON__": small_rooftop_json(aoi),
         "__COMPOSITION_NOTE__": _composition_note(
             atlas_config.load(aoi), uncertainty["components"],
             uncertainty.get("best_floor_offset_mwp", 0.0), total_best,
+            roof_floor_m2=(central_summary.get("size_floor_m2")
+                           if central_summary.get("size_floor_applied") else None),
         ),
         "__CONFIDENCE_HTML__": _confidence_html(
             atlas_config.load(aoi),
@@ -3269,11 +3457,61 @@ def build_evidence_atlas(
         html = html.replace(key, value)
 
     out.write_text(_assert_no_placeholders(html, out.name))
+    from earthpv import solar_thermal as _st
+    _csp_table = _st.table_path(aoi, labels_dir)
+    # What this page was built from, beside the density run it read, so a combined atlas
+    # (`earthpv combine-atlas`) can rebuild the country's half without anyone retyping the
+    # command. Local paths only ever live here, never on the page.
+    _write_atlas_inputs(density_dir, {
+        "aoi": aoi, "page": str(out), "made": datetime.date.today().isoformat(),
+        "page_total_verified_mwp": round(total_verified, 1),
+        "page_total_best_mwp": round(total_best, 1),
+        "osm_solar": str(osm_solar_path), "candidates": str(candidates_path),
+        "sub400_central_cells": _opt_str(central_buildings_path),
+        "ge400_roof_cells": _opt_str(ge400_roof_buildings_path),
+        "ground_cells": _opt_str(ground_cells_path),
+        "csp_plants": _opt_str(_csp_table if _csp_table.exists() else None),
+        "include_offgrid_osm": bool(include_offgrid_osm),
+        "legacy_osm_addition": bool(legacy_osm_addition),
+        "labels_dir": str(labels_dir),
+    })
     log.info(
         "Wrote evidence atlas (verified %.0f / best %.0f MWp, %d/%d domain cells) -> %s",
         total_verified, total_best, n_domain_cells, len(grid), out,
     )
     return out
+
+
+ATLAS_INPUTS_NAME = "evidence_atlas_inputs.json"
+
+
+def _opt_str(p) -> str | None:
+    return None if p is None else str(p)
+
+
+def _write_atlas_inputs(density_dir: Path, record: dict) -> None:
+    """Record an evidence atlas's inputs as `<density_dir>/evidence_atlas_inputs.json`.
+    Never fails the build: the page is the deliverable, the record a convenience."""
+    try:
+        (Path(density_dir) / ATLAS_INPUTS_NAME).write_text(json.dumps(record, indent=2))
+    except OSError as e:
+        log.warning("Could not write %s in %s: %s", ATLAS_INPUTS_NAME, density_dir, e)
+
+
+def _within_partition(gdf: gpd.GeoDataFrame, partition, what: str) -> gpd.GeoDataFrame:
+    """Rows whose representative point lies inside `partition` (a country's border), for a
+    combined atlas that counts each object in exactly one country. A country's own page
+    keeps border cells whole, so its detections beyond the border count there."""
+    import shapely
+
+    if gdf.empty:
+        return gdf
+    pts = gdf.geometry.representative_point()
+    inside = shapely.contains_xy(partition, pts.x.to_numpy(), pts.y.to_numpy())
+    if (~inside).any():
+        log.info("Partition: %d of %d %s lie outside the border and are dropped",
+                 int((~inside).sum()), len(gdf), what)
+    return gdf[inside]
 
 
 # --------------------------------------------------------------------------------------
@@ -3706,6 +3944,11 @@ def build_size_distribution_atlas(
         central_buildings_path, ge400_roof_buildings_path,
     )
     data = {"bins": size_data["bins"], "totals": size_data["totals"]}
+    # roofclf's size floor: rooftop PV on roofs under it is not measured (the page says so)
+    central_summary = _capacity_summary_for(central_buildings_path,
+                                            "domain_restricted_sub400_capacity")
+    if central_summary.get("size_floor_applied"):
+        data["size_floor_m2"] = [float(f) for f in central_summary["size_floor_m2"]]
 
     html = SIZE_TEMPLATE.read_text()
     for key, value in {

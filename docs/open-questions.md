@@ -165,7 +165,12 @@ mapper which imagery they used, and re-check its trust if it was older than the 
 years. For the sparse remainder, dated high-resolution imagery: the Maxar Open Data Program
 ([issue #3](https://github.com/open-energy-transition/earthpv/issues/3)), or Planet/NICFI
 monthly basemaps, which reach about 30 degrees north and so cover Sindh but not Punjab.
-[Calibration imagery dating](issues/calibration-imagery-dating.md) has the costing.
+[Calibration data from bought imagery](bought-imagery-calibration.md) has the current
+costing: a catalogue that bills small areas (UP42) charges about €9 to €90 for one 30 cm
+capture of a 500 m block, and its Pakistan section designs a random sample on such
+captures. The 2026-08-01 costing in
+[Calibration imagery dating](issues/calibration-imagery-dating.md) assumed 25 km² minimum
+orders.
 
 ### 5. The calibration quadrats are purposive, not a probability sample
 
@@ -178,11 +183,16 @@ imagery date. **Run for Pakistan 2026-10-28** (seed 24490, against the published
 boxes, one per band, all on Esri imagery from 2025-02 to 2025-05, six of them in the 66-617
 bldg/km&sup2; range where most of Best sits, in Dera Ghazi Khan, Sanghar, Upper Dir, Zhob,
 Azad Kashmir, Qilla Abdullah, Malakand and Gujranwala
-([Calibration boxes](issues/pakistan-calibration-boxes.md), Box 21). None is mapped yet.
+([Calibration boxes](issues/pakistan-calibration-boxes.md), Box 21). Three are mapped
+(Qilla Abdullah s6, Sanghar s2 and Gujranwala s8, 2026-10-29); five are not.
 Mapping them gives quadrats with known inclusion probabilities, and it measures item 1 in
 the bands that matter. A cheaper partial route, untried: model-assisted
 estimation, post-stratifying the existing quadrats on variables known everywhere (building
-density, roof-size mix, region).
+density, roof-size mix, region). **How many random units a design-based level needs**
+(measured 2026-12-03 on the mapped areas cut into blocks, `scripts/area_sample_size.py`):
+about 70 to 160 blocks of 500 m for a national ±20%, 260 to 630 for ±10%; whole 1 to 4 km²
+areas need fewer units but about 20 times the roofs mapped. Design, costs and decisions:
+[Calibration data from bought imagery](bought-imagery-calibration.md#pakistan-a-random-sample-for-the-level-below-400-m2).
 
 No external check of `coverage_ratio` below the floor exists either. France cannot supply
 one, because roofclf flags 16 of its 44,314 hand-mapped-commune buildings at precision 0.5;
@@ -412,6 +422,15 @@ partialled out, 2026-10-21). The one untried role where its coarseness does not 
 **a plausibility flag for cells bright in VIIRS but implausibly sparse in VIDA**, i.e. where
 VIDA is missing structures, slotted into `plausibility.py` beside the existing checks.
 
+**A dated, building-scale check now exists (2026-11-22).** Google Open Buildings 2.5D
+Temporal (item 22) gives each VIDA footprint a yearly presence from 2016 to 2023. In
+Pakistan's 41 calibration areas, 29,752 of 130,418 footprints (22.8%) never reach presence 0.5
+in any year, and they carry PV at 2.3% against 19.7% for buildings present in 2016
+(`scripts/gob_temporal_features.py`, register 2026-11-22). The open step is the cell-level
+flag: the share of a cell's footprints Google never sees, beside VIIRS, in `plausibility.py`.
+It covers the Global South only; in Europe the OSM rooftop-tag score of item 28 measures what
+the layer misses instead.
+
 ### 16. The 90% interval leaves out choices of method (2026-10-28)
 
 `atlas._evidence_uncertainty` composes measured errors only (the kWp priors, segmentation's
@@ -594,6 +613,16 @@ multi-donor `--extra-table` once planned here is not needed.
    PV (`calib-candidates --towns`, six drawn 2026-10-31), so that towns without solar
    are averaged in. More PV-rich
    boxes add ranking, which is not the constraint.
+   **2026-11-27:** with all eight density-stratum boxes mapped, the 29-area refit still
+   carries no level between boxes, and the eight random boxes alone put household PV
+   below 400 m<sup>2</sup> near 0.5 GWp (479 MWp on the house, 90% 119 to 839), 84% of it
+   from Huth s1 ([Yemen's page](results/yemen.md#household-rooftops-what-the-random-boxes-say-2026-11-27)).
+   Within-cell feature normalisation fixes most of the score's level error but is not in
+   `roofclf.py`. **Next (2026-12-03):** map the second wave of random boxes
+   (`calib-candidates --wave 2`, eleven, four of them in stratum 1), which leads the
+   atlas's mapping order ahead of the town boxes; then decide between a design-based figure
+   from the random boxes and cell-normalised roofclf priced on them. Both need the second
+   wave first.
 
 ### 21. Which areas may set Pakistan's roofclf price (2026-11-07)
 
@@ -650,10 +679,12 @@ expected effect on what is published, with the first measurement each would need
   Global South only; Pakistan, India, Yemen, Egypt, Nigeria, Namibia, Zambia, Morocco,
   Vietnam). VIDA is an undated snapshot and the unit roofclf classifies; building age and
   height are two features it does not have, and height separates sheds from houses, which
-  the fill rate already depends on. First measurement: the two features on one Pakistani
-  quadrat set, size-controlled AUC on the spatial holdout, the glint-date harness
-  (`glint_date_roofclf_feature.py`); drop it below one point. It also gives item 15 a dated
-  completeness check that VIIRS cannot.
+  the fill rate already depends on. **Measured 2026-11-22 on all 41 Pakistani areas**
+  (`scripts/run_gob_temporal_ablation.py`, register): height and age together +0.0077
+  within the size band, 25 of 36 folds better, sign test p = 0.017. Consistent, and under the
+  one-point bar set here, so not adopted as features; deploying them would also mean reading
+  the 2023 rasters for all 75.7 million Pakistani buildings. It does give item 15 its dated
+  completeness check.
 - **Sentinel-1 multi-temporal variance** (item 14): unchanged, still untested; expect a
   narrow filter, since the level test in `sar.py` was weak and chance on mountain layover.
 - **EMIT** (NASA hyperspectral on the ISS, 60 m, free, acquired over arid regions): a
@@ -715,7 +746,8 @@ with the next India rebuild (`drop_solar_thermal.py --aoi india --by-id`, then
 **Two segmentation checkpoints no longer exist on disk.** `v2_combined` and
 `v3_combined_india` were deleted at some point after producing their outputs. The Gujarat
 atlas is therefore built from a checkpoint that can no longer be verified against its own
-weights, which is stated on [that page](results/gujarat.md). Nothing recovers this except
+weights, as its page states (`docs/results/gujarat.md`, kept in the repository but not
+published). Nothing recovers this except
 retraining.
 
 ### 23. EuropePV: one atlas for the Continental Europe Synchronous Area (planned 2026-11-12)
@@ -727,3 +759,210 @@ for the EU core plus Switzerland, 6 to 8 for the whole area) and disk (about 150
 `docs/issues/europepv-synchronous-area-plan.md`. Open for the owner: build it at all, the
 scope, the disk, and GPU sharing with the ResNet runs.
 
+Building since 2026-11-25. The register half is on the United Kingdom's and Switzerland's
+pages (2026-12-02, earning Silver under `derive_validation_score` as Germany's half does;
+both still show Bronze by the lead rule); the United Kingdom's is priced at one constant per
+nation since 2026-12-03 (Northern Ireland had been priced at twice its register). Open: whether a register-priced roof-area half
+should earn Silver at all (owner), its own interval in place of the module constant's spread,
+Hungary's settlement-size
+bias, and a page that can say "geography unmeasured" for national-only registers (Czechia,
+Slovenia, Croatia). Simulated on Switzerland's register (2026-12-02): roofclf trained on the
+most densely mapped OSM boxes, with its level from 40 random completely mapped areas, beats
+the register-priced band (19.9% against 22.1% median commune error); dense boxes alone set
+the level 39-66% too high. For a country with no register, that split (dense mapping to
+train, a random sample to price) is the route; the mapping cost is about Pakistan's. Tried on
+the United Kingdom (2026-12-02), Europe's densest rooftop mapping, with DESNZ for the level:
+roofclf trained on OSM loses to roof area (22.2% against 20.2% per constituency), so the route
+also needs arrays the sensor can see.
+
+**Plan for closing the gap below 400 m² (2026-12-03):** `docs/issues/europepv-below-400-plan.md`,
+in four parts: the registers already published but not used (France, the Netherlands,
+Belgium, Portugal, Sweden, Catalonia, Denmark), countries with only a national figure (Czechia,
+Slovenia, Croatia, and Italy and Poland, whose small PV is not published per municipality), the
+estimator to aim for (registers as totals, a random sample mapped in OSM where none exists),
+and high-resolution imagery with located datasets such as OpenPVMapper. Measured for it:
+OpenPVMapper's area priced against the French register errs by a median 36.2% per commune
+(Spearman 0.79), no better yet than roof area elsewhere.
+
+### 24. What a PV map changes in an energy model: two PyPSA studies (scoped 2026-11-20)
+
+**Why.** EarthPV's carbon case for grid operations is estimated, not measured, and it is
+small. Better load forecasts where PV is invisible to the operator come to about 0.5 Mt
+CO2/yr worldwide (90% 0.15-2). The inputs: 60-250 GW of PV no operator can see; 1.25-1.65
+MWh/kWp; 4-20 kg CO2 saved per MWh of solar whose day-ahead forecast moves from blind to
+NWP-grade; 25-75% of that gain enabled by the map; 40-95% adoption. The per-MWh anchor is
+[Kahrl et al. 2026](https://escholarship.org/uc/item/3gw104d7): 1.5-3.7 Mt CO2 on about 234
+TWh of solar in the Southeast US, persistence against NAM. In the EU, where TSOs already
+hold registers, the same approach gives about 0.1-1 Mt/yr: 369 TWh of solar in 2025
+(Ember), at that per-MWh range, with 5-15% of the gain from capacity and location data.
+Orientation from the glint pose surveys adds about 0.01-0.1 Mt: it covers installations of
+1 ha and up, and its sample is censored to the observable azimuth wedge (13, "Glint and
+pose: untested refinements, and what a longer window buys").
+
+The larger effect is probably in planning, and nothing measures it. Operators and planners
+who do not know what is installed keep fossil-heavy margins: connection limits, firm
+capacity, storage and lines sited for PV in the wrong places. A conversion for scale, not an
+estimate: one GW of PV connected a year sooner avoids roughly 0.5-1.3 Mt in that year. For
+funders, the planning effect stays "to be measured" until the two studies below give it a
+number.
+
+**Study A, Europe: does PyPSA-Eur's PV layout matter?** PyPSA-Eur has no observed PV
+geography outside Germany (master, checked 2026-11-20):
+- Pathway runs (`add_existing_baseyear.add_existing_renewables`) spread IRENA's national
+  solar totals over each country's buses in proportion to land-eligible potential
+  (`p_nom_max`) and split every country 50/50 into rooftop and utility
+  (`solar_rooftop_ratio: 0.5`).
+- Overnight runs attach powerplantmatching's plants: GEM's Global Solar Power Tracker, all
+  of MaStR for Germany, JRC for Italy, Croatia, Serbia and Slovakia. The IRENA top-up is off
+  by default (`from_irenastat: false`), so rooftop PV outside Germany is largely missing.
+- powerplantmatching reads OSM only to confirm plants of 1 MW and up that another source
+  lists. Its last harmonized per-unit European list (OPSD) stops at 2020 data.
+
+Run Germany three times on the same network and weather year, with three layouts: the
+potential-weighted default, EarthPV's per-cell layer, and MaStR
+(`~/.open-MaStR/data/sqlite/open-mastr.db`) as truth. Compare line loading and congestion,
+curtailment, grid and storage expansion, and CO2. Default minus MaStR is what the model gets
+wrong today; EarthPV minus MaStR is how much of that EarthPV fixes. Then one country with no
+register in powerplantmatching (Spain or Poland; Italy has JRC's plant list), default
+against EarthPV only, to show the sensitivity where it matters.
+
+**Study B, Pakistan: what does unseen PV do to a capacity plan?** A PyPSA-Earth
+capacity-expansion run with and without the PV the operator cannot see: the atlas's Best
+(32.4 GWp) against about 6 GW officially net-metered. Run the low and high ends of Best's 90%
+interval too, and a variant at the grid-load pilot's 9.4 GWp of grid-displacing PV (18, "Grid
+load as a second, physical measure of the level"), since PV that never displaces grid supply
+changes no plan. Compare firm capacity built or kept, fuel, CO2 and curtailment. Pakistan's
+below-400 m&sup2; half rests on a rescoring nobody has reviewed (3, "The random-cell
+validation has never been logged"), so read the result as a range.
+
+**Prerequisites.** Both studies need hourly PV per cell, which nothing here produces yet:
+capacity per cell x pose mix x irradiance, the step 18 names. atlite layouts
+on the ERA5 0.25-degree grid exist for Pakistan and India (`scripts/era5_layout.py`,
+untracked; outputs in `data/era5_grid/`), and Germany's needs a run. atlite is in no pixi
+environment. Open for the owner: whether to run them, which PyPSA-Eur and PyPSA-Earth
+version and config, and whether EarthPV's layer enters as a layout or as powerplantmatching
+`custom_powerplants`.
+
+### 25. Glint as an independent audit of the review verdicts (scoped 2026-11-20)
+
+**Why.** Every judged blob and large lead enters capacity on one reviewer's eye: a `pv`
+blob counts whole, a judged large lead at P(real) 1 (roofs at 1/2.5 of the outline). That
+is a lot of capacity. India's judged parks moved Best from 82,574 to 103,037 MWp, and
+Turkey's from 13,103.0 to 17,592.6. Glint is the only check from space that depends on
+neither the model nor the mappers, which is why Gold asks for it
+([Atlas quality levels](atlas-quality-levels.md)). No judged outline has been read yet:
+every glint survey so far drew its targets from OSM or from unjudged model candidates.
+
+**The population (applied verdicts, 2026-11-20).** 4,495 blobs in 17 countries (2,577
+`pv`, 1,918 not) and 8,338 large leads in 11 countries (5,230 `pv`, 3,108 not), all 1 ha
+and up, in `results/<aoi>_oversize_review/` and `results/<aoi>_large_review/`
+(`review.geojson` carries the outline and `review_verdict`). Largest `pv` sets: Italy
+2,978 large + 297 blobs, India 1,427 blobs, California 823 + 70, Turkey 396. Largest
+not-PV sets: Italy 1,438 + 79, Nigeria 495 + 157, Germany 432, Turkey 377, California
+325 + 54.
+
+**What it can and cannot say.** One outline at a time, nothing decisive. A spike on a `pv`
+outline confirms it, but silence proves nothing: 27% of Pakistan's mapped installations
+above 50,000 m&sup2; never spiked in two years, and at France's latitude only about 8% of
+south-facing fixed arrays can validate at all. So glint never overturns a verdict, the
+same "boost, never demote" rule as for `rank_score`. Across many outlines it gives three
+things:
+
+1. **The review's precision.** Compare the detection rate on owner-`pv` outlines (r) with
+   the rate on OSM installations of the same size bin in the same country (S) and on
+   not-PV outlines (f). The share of `pv` verdicts that are real is about
+   (r &minus; f) / (S &minus; f), the algebra `calibrate-candidates --glint-sample` already
+   uses.
+2. **A false-spike floor on the right surfaces.** The 2.0% floor was measured on verified
+   PV-free buildings, and Pakistan's 8.7% on model negatives that hold unmapped PV. France
+   and India have no control at all, so neither pose survey has a false-fit rate, and 13
+   ("Glint and pose: untested refinements, and what a longer window buys") names the
+   unmeasured surfaces: wet pans, ponds, basins. The not-PV verdicts are thousands of
+   human-checked surfaces that fooled the model (greenhouses, metal and bright roofs,
+   pans, rock), measurable per country.
+3. **A re-check list.** Not-PV outlines with a validated, equator-facing fit go back on the
+   review page for the owner. Expect mostly greenhouses, metal roofs and wind-roughened
+   water, which reflect too; a few may be parks built after the Esri capture the reviewer
+   saw. The script lists them and never changes a verdict.
+
+**Limits.** S exists only where an OSM pose survey does: Pakistan (`country2000`, two
+years), France (`france_pose`) and India (`india2000_pose`, both 2025-10-01 to
+2026-10-01). Any other country needs a matched OSM draw too, read over the same window.
+At European latitudes (Germany, Poland, Belgium, the Netherlands) S is low, and the
+precision interval may be too wide to say anything; India, Pakistan, Egypt, Yemen, Texas
+and Mexico suit glint best. A blob often merges several plants of different pose, so count
+detection over parts (`parts-pull`), not a whole-outline fit. Cost: France's 6,337 targets
+took about 3 days of pulling beside a compose, and compose is bandwidth-bound, so a pull
+slows whichever compose runs alongside it.
+
+**Steps.**
+1. India pilot: `glint_pose_survey.py targets --name india_verdicts --source
+   results/india_oversize_review/review.geojson --id-col candidate_index` (all 1,640 judged
+   blobs; join `review_verdict` back by id), `pull` over `india2000_pose`'s window,
+   `parts-pull`, `analyze`, then compare detection per size bin with `india2000_pose`.
+   About 1,600 targets, a day or two of network.
+2. If owner-`pv` outlines glint near the OSM rate and not-PV outlines stay low: a
+   stratified sample of about 150 `pv` and 150 not-PV per country (all of them where there
+   are fewer) for Turkey, Italy, Texas, California and South Africa, each with a matched
+   OSM draw where no survey exists.
+3. Report one audit line per country (detection on `pv`, on not-PV and on OSM; the
+   precision estimate with its interval) and the re-check list.
+
+**Open for the owner:** whether to run it, and when (beside a compose or after it); where
+the audit line appears (each atlas's quality section, the review hub, or the docs only);
+whether a glint audit of verdicts should count toward anything, such as Gold, whose glint
+rule today names OSM installations only. It overlaps 13's step that pulls four years for
+the large-lead and blob review populations: if both run, they should share one pull
+rather than read the same outlines twice.
+
+### 26. Checks by people on imagery the project may use (2026-11-20)
+
+**The rule.** Since 2026-11-20 no verdict EarthPV uses rests on Google, Bing, Esri or Mapbox
+imagery: their terms allow it, in an editor, for tracing into OpenStreetMap, not for checking
+a published dataset (Esri's Master Agreement 3.3(b); Mapbox's product terms allow deriving
+only for OpenStreetMap). The solar farm review now shows Sentinel-2 alone, and the large
+installation review is done in JOSM, where the installation mapped is the verdict
+([Check large installations](contribute/review.md)). Four things are still at odds with it
+or undecided:
+
+- **The rooftop classifier's random-cell and level checks** (`scripts/roofclf_review_page.py`)
+  judge roofs below 400 m<sup>2</sup> on Esri and Mapbox, which 10 m pixels cannot replace.
+  The form the rule allows is the calibration area's: map every panel in each random cell in
+  OpenStreetMap from an editor, and read precision and the level from the map. A random cell
+  is then a small calibration area drawn at random, under the same imagery-date gate.
+- **Verdicts given before 2026-11-20** (4,495 blobs and 8,338 large leads, open question 25)
+  were read beside Esri World Imagery. They stand as given. Re-judging the blobs on the
+  Sentinel-2 page, or auditing them with glint (25), would put them on free imagery.
+- **Verdicts as training negatives** (`scripts/verdict_hard_negatives.py`, Texas v47) are
+  Esri-era verdicts, and both providers forbid training models on their imagery.
+- **A lead found not solar in JOSM** prices nothing today and keeps its size class's share.
+  Whether it should count at 0, as a Sentinel-2 verdict does, is the owner's call; the marks
+  are kept in review.csv's `josm` column, so it can be decided without a second look.
+
+### 28. Building layers for the next atlases (measured 2026-11-22)
+
+Google Open Buildings V3 does not cover Europe, North America or Australia, so VIDA there is
+Microsoft's layer alone, and it misses buildings: in Belgium and the Netherlands it puts 75%
+and 62% of the area of rooftop-tagged OSM arrays on a footprint. The register entry of
+2026-11-22 measures the repairs: the building-by-building OSM fill (`fill_vida_from_osm.py
+--rule building`, 90% and 89%) and OSM-first (98% and 99%) move Best by +1.9 to +3.1% and the
+rooftop share by +9 to +33%. A survey of open layers points the Europe campaign at EUBUCCO
+v0.2 (ODbL, government footprints first, one GeoParquet per NUTS-2 region; drop the Abruzzo
+and Prague sources, which are CC BY-NC and CC BY-SA), national layers where newer (3DBAG,
+BD TOPO, BEV, Tailte Eireann, swissBUILDINGS3D), USA Structures and StatCan's ODB in North
+America, and VIDA with the building-by-building fill elsewhere.
+
+**Before any layer change: key review verdicts by outline.** Verdict CSVs name candidates by
+row, and a new layer reorders the candidate file through `rank_score`; `density` then refuses
+every verdict. Staging re-pointed them with `scripts/building_layer_remap_reviews.py`.
+
+**Open for the owner:**
+- the fill for new countries: `--rule building` everywhere, or `osm-first` where OSM comes
+  from a cadastre import;
+- `scripts/building_layer_attribution.py` as a `new_region.py check` step, choosing each
+  country's layer before compose;
+- a EUBUCCO-to-VIDA-schema adapter for the Europe campaign (reproject from EPSG:3035, build
+  the `bbox` struct, filter the two sources);
+- republishing Belgium and the Netherlands on OSM-first or EUBUCCO, after the verdict keying;
+- Germany: refit roofclf on EUBUCCO's ALKIS/LoD2 footprints and rescore the country (hours),
+  the test the 2026-09 OSM-footprint pass left confounded.

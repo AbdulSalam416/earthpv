@@ -20,6 +20,48 @@ site/
 # the directory, re-ignores its contents, then names the file.
 results/*
 !results/glint_observability_by_quadrat.csv
+# What each orthophoto layer in JOSM's list allows (scripts/josm_imagery_inventory.py),
+# cited by docs/issues/europepv-below-400-plan.md and docs/bought-imagery-calibration.md.
+!results/josm_imagery_licences.csv
+# Register fits of the roof-area half below 400 m2 (scripts/sub400_band.py fit and bands),
+# read by the quality checklist (earthpv.quality) and cited by the results pages.
+!results/sub400_band/
+results/sub400_band/*
+!results/sub400_band/*_fit.json
+!results/sub400_band/*_bands.csv
+# The roof size floor each roofclf country's sub400-capacity applies, read by the CLI
+# (sub400_capacity.size_floor_from_test) and cited by docs/experiments.md.
+!results/roofclf_size_floor_test/
+results/roofclf_size_floor_test/*
+!results/roofclf_size_floor_test/*/
+results/roofclf_size_floor_test/*/*
+!results/roofclf_size_floor_test/*/summary.json
+!results/roofclf_size_floor_test/*/by_area.csv
+# roofclf against the Swiss register (scripts/switzerland_roofclf_register_test.py), cited by
+# docs/results/switzerland.md.
+!results/switzerland_roofclf_register_test/
+results/switzerland_roofclf_register_test/*
+!results/switzerland_roofclf_register_test/summary.json
+!results/switzerland_roofclf_register_test/folds.csv
+!results/switzerland_roofclf_register_test/within_cell.csv
+# Calibration areas simulated on the Swiss register (scripts/switzerland_quadrat_simulation.py)
+# and the register checks of dense OSM boxes (heatmap_quadrat_candidates.py --validate-register).
+!results/switzerland_quadrat_simulation/
+results/switzerland_quadrat_simulation/*
+!results/switzerland_quadrat_simulation/summary.json
+!results/switzerland_quadrat_simulation/designs_summary.csv
+!results/switzerland_quadrat_simulation/complete_boxes.csv
+!results/*_quadrat_candidates/
+results/*_quadrat_candidates/*
+!results/*_quadrat_candidates/register_validation.json
+!results/*_quadrat_candidates/register_checked_candidates.csv
+# roofclf trained on the UK's OSM rooftop mapping (scripts/united_kingdom_roofclf_osm_test.py),
+# cited by docs/results/united-kingdom.md.
+!results/united_kingdom_roofclf_osm_test/
+results/united_kingdom_roofclf_osm_test/*
+!results/united_kingdom_roofclf_osm_test/summary.json
+!results/united_kingdom_roofclf_osm_test/folds.csv
+!results/united_kingdom_roofclf_osm_test/per_nation.json
 # Preprocessing and temporal-statistics ablations (2026-09-19). Cited by
 # docs/experiments.md, so they are tracked sources like every other number on the site.
 !results/roofclf_temporal_ablation.csv
@@ -189,3 +231,15 @@ results/india_mnre_validation/*
 !results/india_mnre_validation/mnre_source.json
 !results/india_mnre_validation/comparison_by_state.csv
 !results/india_mnre_validation/summary.json
+# False positives inside the calibration areas and the out-of-sample sensitivity check on PV
+# mapped outside them (scripts/calibration_area_false_positives.py,
+# scripts/roofclf_osm_positive_check.py), cited by docs/how-it-works.md "Ranking is not a
+# level" and drawn by build_docs_figures.fig_ranking_vs_level (2026-11-27).
+!results/pakistan_roofclf_precision_by_area.csv
+!results/pakistan_calibration_area_seg_candidates.csv
+!results/pakistan_calibration_area_false_positives.json
+!results/pakistan_roofclf_osm_positive_check/
+results/pakistan_roofclf_osm_positive_check/*
+!results/pakistan_roofclf_osm_positive_check/by_size.csv
+!results/pakistan_roofclf_osm_positive_check/selection.csv
+!results/pakistan_roofclf_osm_positive_check/summary.json

@@ -11,6 +11,16 @@
 
 title: Germany
 
+# The rooftop estimate below 400 m2 uses no classifier (2026-09-13, docs/results/germany.md,
+# "What the German atlas now carries"): the roof area of buildings of 200-400 m2, at a kWp per
+# m2 of roof fitted against MaStR (scripts/build_germany_sub400_atlas_inputs.py --method
+# size_band), so the page must not call it roofclf or say it was scored from Sentinel-2.
+small_rooftop:
+  method: roof_area
+  roof_m2: [200, 400]
+  kwp_per_m2: 0.03493
+  register: MaStR
+
 # Silver, not Gold (owner decision 2026-10-22). On files alone Germany derives Gold: it has a
 # calibrated small-installation half. But that half is fitted to the register's municipal
 # totals and its geography does not survive the register's own check (median municipal
@@ -21,14 +31,17 @@ title: Germany
 # solar). The lead rule also asks for the model retrained on that mapping (atlas.leads_retrained):
 # the owner chose to retrain first (2026-11-13), so the page shows Bronze until that model is
 # named under `retrained_on_leads` as `model:`.
+# The 2026-11-19 lead file (review verdicts sort the files) holds the same 14,535 leads,
+# candidate for candidate; its 581 blobs left the blob file, 149 judged solar for the
+# confirmed file and 432 judged not solar, so every lead in it was in the file checked.
 validation:
   score: silver
   note: "Register-validated above and<br>below 400&nbsp;m&sup2;."
   leads_checked:
-    made: "2026-11-01"
+    made: "2026-11-19"
     by: owner
     date: "2026-11-13"
-    note: "every lead (14,535) and every blob (581) of the 2026-11-01 file, declared checked by the owner on 2026-11-13; the blob verdicts are in results/germany_oversize_review/"
+    note: "every lead (14,535) and every blob (581) of the 2026-11-01 file, declared checked by the owner on 2026-11-13; the blob verdicts are in results/germany_oversize_review/. The 2026-11-19 file holds the same 14,535 leads, and its blobs are now 149 confirmed leads and 432 left out"
   retrained_on_leads:
     leads: "2026-11-01"
     share: 1.0
@@ -93,3 +106,24 @@ confidence:
     it; what remains unreconciled is the model's own detections and the small-panel half.
     Every other country in this project would need a register of this kind to make the
     same statement, and does not have one.</p>
+
+# The quality checklist on the page (earthpv.quality): what no file on record says. This
+# country's model was chosen before the held-out comparison was recorded
+# (results/<aoi>_checkpoint_decision.json).
+quality:
+  model:
+    status: partial
+    note: >-
+      A model trained on several countries' maps, Germany's among them (v4_combined_all); no
+      comparison on a held-out German region is on record, and the retrain on Germany's
+      checked leads is still to come.
+  small_holds:
+    status: done
+    note: >-
+      Declared validated against the national register (MaStR) by the owner on
+      13 November 2026.
+  roofclf_checked:
+    status: todo
+    note: >-
+      The estimate below 400 m&sup2; prices roof area against the register, with no
+      classifier; no cell drawn at random has been reviewed on imagery yet.

@@ -47,20 +47,20 @@ Each country gets an interactive **evidence atlas**: hand-mapped OpenStreetMap
 installations plus the model's own detections, per 0.1&deg; cell, with a 90% range on the
 headline figure. Atlases are tiered by calibration and checking
 ([what each level needs](https://open-energy-transition.github.io/earthpv/atlas-quality-levels/));
-mapping calibration areas and checking the mapping leads is how an atlas moves up, so
-[maps a calibration area](https://open-energy-transition.github.io/earthpv/contribute/).
+mapping calibration areas and checking the mapping leads is how an atlas moves up
+([how to help](https://open-energy-transition.github.io/earthpv/contribute/)).
 
 | Tier | Country | What the atlas rests on |
 | --- | --- | --- |
 | Gold | none yet | Installations above and below 400 m², the small ones calibrated on areas mapped panel by panel, with the rooftop classifier checked by people on randomly drawn cells and on its score for every building |
 | Silver | [Pakistan](https://open-energy-transition.github.io/earthpv/atlas/) | 400 m² and up, checked against local ground truth, with about a third of the mapping leads and of the very large outlines checked and mapped in OpenStreetMap, and the model retrained on them; Pakistan also has a calibrated estimate below 400 m², not yet checked by people |
-| Bronze, calibrated as Silver | [Germany](https://open-energy-transition.github.io/earthpv/atlas-germany/), [France](https://open-energy-transition.github.io/earthpv/atlas-france/), [Yemen](https://open-energy-transition.github.io/earthpv/atlas-yemen/) | 400 m² and up, checked against the national register (Germany, France) and hand-mapped communes (France); Yemen's small solar-irrigation arrays calibrated on mapped farm areas. Germany also shows a small-installation estimate fitted to its register, not yet validated. Bronze until more of their leads are mapped in OpenStreetMap to localize the model |
-| Bronze | [Belgium](https://open-energy-transition.github.io/earthpv/atlas-belgium/), [California](https://open-energy-transition.github.io/earthpv/atlas-california/), [Denmark](https://open-energy-transition.github.io/earthpv/atlas-denmark/), [Egypt](https://open-energy-transition.github.io/earthpv/atlas-egypt/), [India](https://open-energy-transition.github.io/earthpv/atlas-india/), [Italy](https://open-energy-transition.github.io/earthpv/atlas-italy/), [Luxembourg](https://open-energy-transition.github.io/earthpv/atlas-luxembourg/), [Morocco](https://open-energy-transition.github.io/earthpv/atlas-morocco/), [Namibia](https://open-energy-transition.github.io/earthpv/atlas-namibia/), [Netherlands](https://open-energy-transition.github.io/earthpv/atlas-netherlands/), [Nigeria](https://open-energy-transition.github.io/earthpv/atlas-nigeria/), [Poland](https://open-energy-transition.github.io/earthpv/atlas-poland/), [Portugal](https://open-energy-transition.github.io/earthpv/atlas-portugal/), [South Africa](https://open-energy-transition.github.io/earthpv/atlas-south-africa/), [Spain](https://open-energy-transition.github.io/earthpv/atlas-spain/), [Texas](https://open-energy-transition.github.io/earthpv/atlas-texas/), [Turkey](https://open-energy-transition.github.io/earthpv/atlas-turkiye/), [Vietnam](https://open-energy-transition.github.io/earthpv/atlas-vietnam/), [Zambia](https://open-energy-transition.github.io/earthpv/atlas-zambia/) | 400 m² and up, not yet calibrated: hand-mapped installations plus what the model outlines; small installations missing |
+| Bronze, calibrated as Silver | [Germany](https://open-energy-transition.github.io/earthpv/atlas-germany/), [France](https://open-energy-transition.github.io/earthpv/atlas-france/), [Switzerland](https://open-energy-transition.github.io/earthpv/atlas-switzerland/), [United Kingdom](https://open-energy-transition.github.io/earthpv/atlas-united-kingdom/), [Yemen](https://open-energy-transition.github.io/earthpv/atlas-yemen/) | 400 m² and up, checked against the national register (Germany, France) and hand-mapped communes (France); Yemen's small solar-irrigation arrays calibrated on mapped farm areas. Germany, Switzerland and the United Kingdom also show a rooftop estimate below 400 m², roof area priced against their registers municipality by municipality, not yet validated by people. Bronze until more of their leads are mapped in OpenStreetMap to localize the model |
+| Bronze | [Australia](https://open-energy-transition.github.io/earthpv/atlas-australia/), [Austria](https://open-energy-transition.github.io/earthpv/atlas-austria/), [Belgium](https://open-energy-transition.github.io/earthpv/atlas-belgium/), [California](https://open-energy-transition.github.io/earthpv/atlas-california/), [Chile](https://open-energy-transition.github.io/earthpv/atlas-chile/), [Croatia](https://open-energy-transition.github.io/earthpv/atlas-croatia/), [Czechia](https://open-energy-transition.github.io/earthpv/atlas-czechia/), [Denmark](https://open-energy-transition.github.io/earthpv/atlas-denmark/), [Egypt](https://open-energy-transition.github.io/earthpv/atlas-egypt/), [Greece](https://open-energy-transition.github.io/earthpv/atlas-greece/), [Hungary](https://open-energy-transition.github.io/earthpv/atlas-hungary/), [India](https://open-energy-transition.github.io/earthpv/atlas-india/), [Indonesia](https://open-energy-transition.github.io/earthpv/atlas-indonesia/), [Italy](https://open-energy-transition.github.io/earthpv/atlas-italy/), [Luxembourg](https://open-energy-transition.github.io/earthpv/atlas-luxembourg/), [Mexico](https://open-energy-transition.github.io/earthpv/atlas-mexico/), [Morocco](https://open-energy-transition.github.io/earthpv/atlas-morocco/), [Namibia](https://open-energy-transition.github.io/earthpv/atlas-namibia/), [Netherlands](https://open-energy-transition.github.io/earthpv/atlas-netherlands/), [Nigeria](https://open-energy-transition.github.io/earthpv/atlas-nigeria/), [Poland](https://open-energy-transition.github.io/earthpv/atlas-poland/), [Portugal](https://open-energy-transition.github.io/earthpv/atlas-portugal/), [Slovakia](https://open-energy-transition.github.io/earthpv/atlas-slovakia/), [Slovenia](https://open-energy-transition.github.io/earthpv/atlas-slovenia/), [South Africa](https://open-energy-transition.github.io/earthpv/atlas-south-africa/), [Spain](https://open-energy-transition.github.io/earthpv/atlas-spain/), [Texas](https://open-energy-transition.github.io/earthpv/atlas-texas/), [Turkey](https://open-energy-transition.github.io/earthpv/atlas-turkiye/), [Vietnam](https://open-energy-transition.github.io/earthpv/atlas-vietnam/), [Zambia](https://open-energy-transition.github.io/earthpv/atlas-zambia/) | 400 m² and up, not yet calibrated: hand-mapped installations plus what the model outlines; small installations missing |
 
 <p align="center">
   <a href="https://open-energy-transition.github.io/earthpv/atlas/">
     <img src="docs/assets/figures/pakistan_evidence_atlas.png" width="560"
-         alt="The EarthPV evidence atlas: Pakistan's rooftop solar capacity, best estimate 34,469 MWp (90 percent range 28,626 to 41,308) and the median date of the imagery above a night-lights style map of estimated capacity per 0.1 degree cell, concentrated in the Punjab corridor and the Karachi industrial belt, beside a bar chart of the same total by installation size.">
+         alt="The EarthPV evidence atlas: Pakistan's rooftop solar capacity, best estimate 32,436 MWp (90 percent range 26,437 to 38,530) and the median date of the imagery above a night-lights style map of estimated capacity per 0.1 degree cell, concentrated in the Punjab corridor and the Karachi industrial belt, beside a bar chart of the same total by installation size.">
   </a>
 </p>
 
@@ -93,11 +93,11 @@ also map calibration areas completely, so the small-installation estimate can be
 checked, and track down the registers and statistics a country already keeps; each
 country's model is then retrained on its own labels. An LLM assistant helps at every
 step and makes none of the calls: it never edits OpenStreetMap or signs off a number. See
-[Contribute data](https://open-energy-transition.github.io/earthpv/contribute/).
+[Contribute](https://open-energy-transition.github.io/earthpv/contribute/).
 
 <p align="center">
   <img src="docs/assets/figures/osm_ai_flywheel.svg" width="720"
-       alt="The mapping flywheel: six numbered stations run clockwise round a ring with the OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model and the small-installation classifiers. 2, publish the evidence atlas with mapping leads and areas to map. 3, people map the leads of 400 square metres and more. 4, people map calibration areas completely. 5, people investigate local datasets such as registers and official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry them to the atlas as counted capacity and to retraining as labels. A dashed frame round the whole wheel marks an LLM assistant that helps at every station but never edits OpenStreetMap, declares an area complete or signs off a number.">
+       alt="The mapping flywheel: six numbered stations run clockwise round a ring with the OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model and the small-installation classifiers. 2, publish the evidence atlas with mapping leads and areas to map. 3, people check the leads, judging the largest on review pages and mapping the real ones. 4, people map calibration areas completely. 5, people investigate local datasets such as registers and official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry them to the atlas as counted capacity and to retraining as labels. A dashed frame round the whole wheel marks an LLM assistant that helps at every station but never edits OpenStreetMap, declares an area complete or signs off a number.">
 </p>
 
 **Keeping it current.** An update is a re-run on new imagery, and each round starts from a
@@ -134,13 +134,16 @@ The segmentation model is published as a
 [GitHub release](https://github.com/open-energy-transition/earthpv/releases/tag/segmentation-model-v28-2026-11-12):
 a ResNet-50 (pretrained on SSL4EO-S12) fine-tuned on OpenStreetMap solar labels from Germany,
 Pakistan, India, France and South Africa, 139 MB, and of eight checkpoints the one that found
-the most arrays in ten countries none was trained on. You need Linux and an NVIDIA GPU; a 6 GB
-GTX 1060 is enough.
+the most arrays in ten countries none was trained on. You need Linux. A 6 GB NVIDIA GTX 1060
+is enough, an AMD card works through ROCm, and without a graphics card detection runs on the
+processor, about three times slower
+([No NVIDIA card?](https://open-energy-transition.github.io/earthpv/contribute/new-atlas/#no-nvidia-card)).
 
 ```bash
 git clone https://github.com/open-energy-transition/earthpv.git && cd earthpv
 pixi install && pixi install -e ml     # data pipeline, then PyTorch and TerraTorch
 pixi run fetch-model                   # downloads the checkpoint and checks its SHA-256
+                                       # (-- --model terramind: the TerraMind alternative)
 
 pixi run python scripts/new_region.py add --aoi <aoi> --bbox <bbox> --iso3 <ISO3>
 pixi run earthpv compose --aoi <aoi> --window <clear-season START:END>    # hours

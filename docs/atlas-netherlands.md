@@ -13,23 +13,37 @@ hide:
   <span class="atlas-switch__tier atlas-switch__tier--bronze" title="400 m2 and up only, not yet calibrated, or not yet enough leads mapped in OpenStreetMap to localize the model">Bronze</span>
   <a href="../atlas-germany/">Germany</a>
   <a href="../atlas-france/">France</a>
+  <a href="../atlas-australia/">Australia</a>
+  <a href="../atlas-austria/">Austria</a>
   <a href="../atlas-belgium/">Belgium</a>
   <a href="../atlas-california/">California</a>
+  <a href="../atlas-chile/">Chile</a>
+  <a href="../atlas-croatia/">Croatia</a>
+  <a href="../atlas-czechia/">Czechia</a>
   <a href="../atlas-denmark/">Denmark</a>
   <a href="../atlas-egypt/">Egypt</a>
+  <a href="../atlas-greece/">Greece</a>
+  <a href="../atlas-hungary/">Hungary</a>
   <a href="../atlas-india/">India</a>
+  <a href="../atlas-indonesia/">Indonesia</a>
   <a href="../atlas-italy/">Italy</a>
   <a href="../atlas-luxembourg/">Luxembourg</a>
+  <a href="../atlas-mexico/">Mexico</a>
   <a href="../atlas-morocco/">Morocco</a>
   <a href="../atlas-namibia/">Namibia</a>
   <span aria-current="page">Netherlands</span>
   <a href="../atlas-nigeria/">Nigeria</a>
   <a href="../atlas-poland/">Poland</a>
   <a href="../atlas-portugal/">Portugal</a>
+  <a href="../atlas-slovakia/">Slovakia</a>
+  <a href="../atlas-slovenia/">Slovenia</a>
   <a href="../atlas-south-africa/">South Africa</a>
   <a href="../atlas-spain/">Spain</a>
+  <a href="../atlas-sweden/">Sweden</a>
+  <a href="../atlas-switzerland/">Switzerland</a>
   <a href="../atlas-texas/">Texas</a>
   <a href="../atlas-turkiye/">Turkey</a>
+  <a href="../atlas-united-kingdom/">United Kingdom</a>
   <a href="../atlas-vietnam/">Vietnam</a>
   <a href="../atlas-yemen/">Yemen</a>
   <a href="../atlas-zambia/">Zambia</a>
@@ -37,7 +51,7 @@ hide:
 </nav>
 <div class="atlas-tier-alert atlas-tier-alert--bronze" role="note">
   <p><strong>This Bronze atlas is not yet calibrated or verified.</strong> It counts only mapped installations and arrays of about 400 m&sup2; and up, so every figure is a floor.</p>
-  <p><a class="atlas-tier-cta" href="../contribute/">Contribute data: map a calibration area &rarr;</a></p>
+  <p><a class="atlas-tier-cta" href="../contribute/calibration-areas/">Contribute: map a calibration area &rarr;</a></p>
   <button class="atlas-tier-close" type="button" aria-label="Close this notice" title="Close" hidden>&times;</button>
 </div>
 <iframe src="../assets/interactive/netherlands_pv_evidence_atlas.html" title="Netherlands PV evidence atlas: verified and best estimate by 0.1-degree cell" allow="fullscreen; local-network-access; loopback-network"></iframe>

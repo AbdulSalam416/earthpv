@@ -1,5 +1,53 @@
 {
   "aois": {
+    "australia": {
+      "file": "australia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/australia_pv_polygons.parquet",
+      "size_bytes": 7230420,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-22",
+      "n_model": 12868,
+      "n_model_leads": 12183,
+      "n_model_reviewed": 0,
+      "n_osm": 77765,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-14",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 12911,
+        "n_outside": 43,
+        "pred": "data/predictions/australia",
+        "raw_osm": [
+          "data/labels/australia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-14",
+        "osm_solar": "data/labels/australia_national_osm_solar.parquet"
+      }
+    },
+    "austria": {
+      "file": "austria_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/austria_pv_polygons.parquet",
+      "size_bytes": 1341887,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-28",
+      "n_model": 5588,
+      "n_model_leads": 5117,
+      "n_model_reviewed": 0,
+      "n_osm": 5437,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-23",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 5901,
+        "n_outside": 313,
+        "pred": "data/predictions/austria",
+        "raw_osm": [
+          "data/labels/austria_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-23",
+        "osm_solar": "data/labels/austria_national_osm_solar.parquet"
+      }
+    },
     "belgium": {
       "file": "belgium_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/belgium_pv_polygons.parquet",
@@ -27,12 +75,12 @@
     "california": {
       "file": "california_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/california_pv_polygons.parquet",
-      "size_bytes": 4840904,
+      "size_bytes": 4842866,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-14",
+      "made": "2026-11-19",
       "n_model": 5270,
       "n_model_leads": 3522,
-      "n_model_reviewed": 0,
+      "n_model_reviewed": 1272,
       "n_osm": 44481,
       "n_osm_csp": 5,
       "osm_as_of": "2026-11-11",
@@ -48,23 +96,95 @@
         "osm_solar": "data/labels/california_national_osm_solar.parquet"
       }
     },
+    "chile": {
+      "file": "chile_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/chile_pv_polygons.parquet",
+      "size_bytes": 1247918,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-21",
+      "n_model": 4454,
+      "n_model_leads": 3748,
+      "n_model_reviewed": 0,
+      "n_osm": 1250,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-17",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 4457,
+        "n_outside": 3,
+        "pred": "data/predictions/chile",
+        "raw_osm": [
+          "data/labels/chile_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-17",
+        "osm_solar": "data/labels/chile_national_osm_solar.parquet"
+      }
+    },
+    "croatia": {
+      "file": "croatia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/croatia_pv_polygons.parquet",
+      "size_bytes": 475684,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-30",
+      "n_model": 2370,
+      "n_model_leads": 2270,
+      "n_model_reviewed": 0,
+      "n_osm": 369,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-10-28",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 2541,
+        "n_outside": 171,
+        "pred": "data/predictions/croatia",
+        "raw_osm": [
+          "data/labels/croatia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-10-28",
+        "osm_solar": "data/labels/croatia_national_osm_solar.parquet"
+      }
+    },
+    "czechia": {
+      "file": "czechia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/czechia_pv_polygons.parquet",
+      "size_bytes": 1539360,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-28",
+      "n_model": 3351,
+      "n_model_leads": 2247,
+      "n_model_reviewed": 0,
+      "n_osm": 10942,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 3509,
+        "n_outside": 158,
+        "pred": "data/predictions/czechia",
+        "raw_osm": [
+          "data/labels/czechia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-24",
+        "osm_solar": "data/labels/czechia_national_osm_solar.parquet"
+      }
+    },
     "denmark": {
       "file": "denmark_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/denmark_pv_polygons.parquet",
-      "size_bytes": 550702,
+      "size_bytes": 631865,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-13",
-      "n_model": 486,
-      "n_model_leads": 258,
+      "made": "2026-11-19",
+      "n_model": 1168,
+      "n_model_leads": 849,
       "n_model_reviewed": 0,
       "n_osm": 3876,
       "n_osm_csp": 1,
       "osm_as_of": "2026-11-08",
       "min_distance_m": 100,
       "sources": {
-        "n_candidates": 510,
-        "n_outside": 24,
-        "pred": "data/predictions/denmark",
+        "n_candidates": 1251,
+        "n_outside": 83,
+        "pred": "data/predictions_resnet_20261119/denmark",
         "raw_osm": [
           "data/labels/denmark_overpass_solar.parquet"
         ],
@@ -144,6 +264,54 @@
         "osm_solar": "data/labels/germany_national_osm_solar.parquet"
       }
     },
+    "greece": {
+      "file": "greece_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/greece_pv_polygons.parquet",
+      "size_bytes": 4878769,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-30",
+      "n_model": 18520,
+      "n_model_leads": 10861,
+      "n_model_reviewed": 0,
+      "n_osm": 12408,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-18",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 18635,
+        "n_outside": 115,
+        "pred": "data/predictions/greece",
+        "raw_osm": [
+          "data/labels/greece_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-18",
+        "osm_solar": "data/labels/greece_national_osm_solar.parquet"
+      }
+    },
+    "hungary": {
+      "file": "hungary_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/hungary_pv_polygons.parquet",
+      "size_bytes": 1169093,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-29",
+      "n_model": 3536,
+      "n_model_leads": 2143,
+      "n_model_reviewed": 0,
+      "n_osm": 5835,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 3649,
+        "n_outside": 113,
+        "pred": "data/predictions/hungary",
+        "raw_osm": [
+          "data/labels/hungary_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-24",
+        "osm_solar": "data/labels/hungary_national_osm_solar.parquet"
+      }
+    },
     "india": {
       "file": "india_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/india_pv_polygons.parquet",
@@ -168,15 +336,39 @@
         "osm_solar": "data/labels/india_national_osm_solar.parquet"
       }
     },
+    "indonesia": {
+      "file": "indonesia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/indonesia_pv_polygons.parquet",
+      "size_bytes": 1380013,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-27",
+      "n_model": 5835,
+      "n_model_leads": 5090,
+      "n_model_reviewed": 0,
+      "n_osm": 9601,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-26",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 5927,
+        "n_outside": 92,
+        "pred": "data/predictions/indonesia",
+        "raw_osm": [
+          "data/labels/indonesia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-26",
+        "osm_solar": "data/labels/indonesia_national_osm_solar.parquet"
+      }
+    },
     "italy": {
       "file": "italy_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/italy_pv_polygons.parquet",
-      "size_bytes": 6811766,
+      "size_bytes": 6816736,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-13",
+      "made": "2026-11-19",
       "n_model": 18558,
       "n_model_leads": 13091,
-      "n_model_reviewed": 0,
+      "n_model_reviewed": 4792,
       "n_osm": 27703,
       "n_osm_csp": 3,
       "osm_as_of": "2026-11-07",
@@ -214,6 +406,30 @@
         ],
         "raw_osm_as_of": "2026-08-14",
         "osm_solar": "data/labels/luxembourg_national_osm_solar.parquet"
+      }
+    },
+    "mexico": {
+      "file": "mexico_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/mexico_pv_polygons.parquet",
+      "size_bytes": 2807774,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-20",
+      "n_model": 10992,
+      "n_model_leads": 10834,
+      "n_model_reviewed": 0,
+      "n_osm": 1748,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-10-19",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 11246,
+        "n_outside": 254,
+        "pred": "data/predictions/mexico",
+        "raw_osm": [
+          "data/labels/mexico_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-10-19",
+        "osm_solar": "data/labels/mexico_national_osm_solar.parquet"
       }
     },
     "morocco": {
@@ -291,24 +507,24 @@
     "nigeria": {
       "file": "nigeria_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/nigeria_pv_polygons.parquet",
-      "size_bytes": 1052070,
+      "size_bytes": 1044891,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-13",
-      "n_model": 4997,
-      "n_model_leads": 4950,
-      "n_model_reviewed": 595,
-      "n_osm": 482,
+      "made": "2026-11-19",
+      "n_model": 4029,
+      "n_model_leads": 3905,
+      "n_model_reviewed": 670,
+      "n_osm": 1018,
       "n_osm_csp": 0,
-      "osm_as_of": "2026-08-13",
+      "osm_as_of": "2026-10-20",
       "min_distance_m": 100,
       "sources": {
-        "n_candidates": 5109,
-        "n_outside": 112,
-        "pred": "data/predictions_v5_nigeria/nigeria",
+        "n_candidates": 4054,
+        "n_outside": 25,
+        "pred": "data/predictions_nigeria_20261114/nigeria",
         "raw_osm": [
-          "data/labels/nigeria_overpass_solar.parquet"
+          "data/labels/nigeria_overpass_solar_pull20261114.parquet"
         ],
-        "raw_osm_as_of": "2026-09-23",
+        "raw_osm_as_of": "2026-10-20",
         "osm_solar": "data/labels/nigeria_national_osm_solar.parquet"
       }
     },
@@ -384,6 +600,54 @@
         "osm_solar": "data/labels/portugal_national_osm_solar.parquet"
       }
     },
+    "slovakia": {
+      "file": "slovakia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/slovakia_pv_polygons.parquet",
+      "size_bytes": 419986,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-30",
+      "n_model": 1611,
+      "n_model_leads": 1315,
+      "n_model_reviewed": 0,
+      "n_osm": 753,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 1738,
+        "n_outside": 127,
+        "pred": "data/predictions/slovakia",
+        "raw_osm": [
+          "data/labels/slovakia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-24",
+        "osm_solar": "data/labels/slovakia_national_osm_solar.parquet"
+      }
+    },
+    "slovenia": {
+      "file": "slovenia_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/slovenia_pv_polygons.parquet",
+      "size_bytes": 470026,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-29",
+      "n_model": 1910,
+      "n_model_leads": 1734,
+      "n_model_reviewed": 0,
+      "n_osm": 1611,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-22",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 1999,
+        "n_outside": 89,
+        "pred": "data/predictions/slovenia",
+        "raw_osm": [
+          "data/labels/slovenia_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-22",
+        "osm_solar": "data/labels/slovenia_national_osm_solar.parquet"
+      }
+    },
     "south_africa": {
       "file": "south_africa_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/south_africa_pv_polygons.parquet",
@@ -432,23 +696,47 @@
         "osm_solar": "data/labels/spain_national_osm_solar.parquet"
       }
     },
+    "switzerland": {
+      "file": "switzerland_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/switzerland_pv_polygons.parquet",
+      "size_bytes": 6709929,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-12-02",
+      "n_model": 10384,
+      "n_model_leads": 7187,
+      "n_model_reviewed": 0,
+      "n_osm": 63130,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 10889,
+        "n_outside": 505,
+        "pred": "data/predictions/switzerland",
+        "raw_osm": [
+          "data/labels/switzerland_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-24",
+        "osm_solar": "data/labels/switzerland_national_osm_solar.parquet"
+      }
+    },
     "texas": {
       "file": "texas_pv_polygons.parquet",
       "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/texas_pv_polygons.parquet",
-      "size_bytes": 4232470,
+      "size_bytes": 2803735,
       "format": "GeoParquet 1.1, zstd",
-      "made": "2026-11-13",
-      "n_model": 7435,
-      "n_model_leads": 7016,
-      "n_model_reviewed": 0,
+      "made": "2026-11-20",
+      "n_model": 3077,
+      "n_model_leads": 2505,
+      "n_model_reviewed": 347,
       "n_osm": 12948,
       "n_osm_csp": 0,
       "osm_as_of": "2026-10-29",
       "min_distance_m": 100,
       "sources": {
-        "n_candidates": 7560,
-        "n_outside": 125,
-        "pred": "data/predictions/texas",
+        "n_candidates": 3188,
+        "n_outside": 111,
+        "pred": "data/predictions_resnet_20261119/texas",
         "raw_osm": [
           "data/labels/texas_overpass_solar.parquet"
         ],
@@ -478,6 +766,30 @@
         ],
         "raw_osm_as_of": "2026-10-27",
         "osm_solar": "data/labels/turkiye_national_osm_solar.parquet"
+      }
+    },
+    "united_kingdom": {
+      "file": "united_kingdom_pv_polygons.parquet",
+      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-polygons-2026-11-11/united_kingdom_pv_polygons.parquet",
+      "size_bytes": 34101230,
+      "format": "GeoParquet 1.1, zstd",
+      "made": "2026-11-28",
+      "n_model": 9651,
+      "n_model_leads": 6481,
+      "n_model_reviewed": 0,
+      "n_osm": 577096,
+      "n_osm_csp": 0,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "sources": {
+        "n_candidates": 9722,
+        "n_outside": 71,
+        "pred": "data/predictions/united_kingdom",
+        "raw_osm": [
+          "data/labels/united_kingdom_overpass_solar.parquet"
+        ],
+        "raw_osm_as_of": "2026-11-24",
+        "osm_solar": "data/labels/united_kingdom_national_osm_solar.parquet"
       }
     },
     "vietnam": {

@@ -55,14 +55,25 @@ silently drop the section it was meant to fill):
         note: "..."                        # optional: how, where the verdicts are
       retrained_on_leads:                  # the flywheel has turned once
         leads: "2026-07-16"                # the lead file worked through, by its date
-        share: 0.5                         # share of its leads with a verdict (>= 1/3)
+        share: 0.5                         # share of its leads >= 1 ha with a verdict (>= 1/3)
         blobs_share: 0.5                   # same for its blobs; default: `share`
         model: v16_combined_pakistan       # the localized model trained on that mapping;
                                            # absent while the retrain is still to come
         by: owner                          # who declared it
         date: "2026-11-01"                 # when
         note: "..."                        # optional: how many leads, which OSM pull
+      glint_survey:                        # Gold: glint measured on the large installations
+        survey: france                     # glint_pose_survey.py --name, or a summary.csv path
+        eligible: 1612                     # installations >= 1 ha mapped in OpenStreetMap
+        measured: 1490                     # of those, read on >= 10 clear scenes
+        min_area_m2: 10000                 # the population's floor; default 10,000
+        by: owner                          # who declared it
+        date: "2026-11-19"                 # when
+        note: "..."                        # optional: which OSM pull, census or sample
     start_here: yafi_pv2_calib_1km         # the candidate to map first, drawn as a star
+    mapping_order:                         # candidates that lead the mapping order, in order
+      - {stem: huth_s1w2_calib_2km, why: "One sentence: why this box comes here."}
+      - al_bayda_s3w2_calib_2km            # a bare stem: placed, no sentence
     map_view: [-9.3, 35.1, 4.4, 43.8]      # [west, south, east, north] the map opens on
 
 `map_view` frames the map where it opens, sets its height, and is where the reset button
@@ -78,6 +89,15 @@ roofclf or groundclf is unmeasured. Once the box is registered the star moves on
 in the ranking by itself. `start_here: none` keeps the mapping order and stars nothing, for
 a country where no box should be singled out (Yemen, owner, 2026-10-31).
 
+`mapping_order` lists candidates that lead the mapping order, in that order, ahead of the
+ranking `scripts/publish_calibration_areas.py` gives the rest (`start_here`, if set, still
+goes first). It records a judgement about what the next mapped boxes should measure, which
+the default ranking (random town boxes, then start-here, then sampled boxes densest first)
+cannot know: Yemen's second wave of random boxes, sparsest first, where the level's spread
+lies (2026-12-03). An entry's `why` is the sentence the area's popup gives for its place;
+on the starred box it replaces the built-in reason. A listed stem since registered drops out
+and the order moves on; a stem that is neither a candidate nor registered is an error.
+
 `validation` exists for the cases `atlas.derive_validation_score` cannot judge from files on
 disk. Gold is one, and can only be set here or by `--validation-score`: it needs people to
 have checked the rooftop classifier by random validation and point data inspection (owner,
@@ -88,8 +108,10 @@ atlas` still wins over this.
 
 `validation.retrained_on_leads` is the other half of Silver and Gold (owner, 2026-11-01): the
 leads have been mapped in OpenStreetMap to localize the model. At least a third
-(`atlas.LEAD_SHARE_MIN`) of a lead file's leads and of its blobs have a human verdict (the
-real ones mapped, the rest judged not solar), and the localized model was trained again on
+(`atlas.LEAD_SHARE_MIN`) of a lead file's leads of 1 ha and up (`atlas.LEAD_RULE_MIN_M2`; the
+large installation review) and of its blobs (the solar farm review) have a human verdict (the
+real ones mapped, the rest judged not solar; owner, 2026-11-19, when smaller leads stopped
+reaching mappers), and the localized model was trained again on
 the OpenStreetMap solar that includes that mapping. Like a quadrat's Rule-1 status it is a
 declaration, not something code can derive. It names the lead file, the shares and the new
 model, and once declared it stays true: "at least once" does not expire with a new lead
@@ -97,6 +119,22 @@ file. Without it `atlas.resolve_validation_badge` shows Bronze whatever the tier
 (`atlas.leads_retrained`). Declared without `model`, it records the leads worked through and
 the retrain still to come: the page stays Bronze, and its badge and banner name the retrain
 as what is missing.
+
+`validation.glint_survey` is Gold's third requirement (owner, 2026-11-19): solar glint
+measured from space on a share of the country's installations of 1 ha and more mapped in
+OpenStreetMap (`atlas.glint_required`: a third, never fewer than 100 or all where there are
+fewer, 1,000 where a third would be more). scripts/glint_coverage.py computes `eligible` and
+`measured` from a survey and prints the block. Without it a Gold page shows Silver
+(`atlas.glint_surveyed`); like `retrained_on_leads` it does not lapse.
+
+`quality` says, for a check of the page's quality checklist (`earthpv.quality.CHECKS`), what
+no file on record can: `{<check>: {status, note}}`, with `status` one of done, warn, partial,
+todo or na and `note` the HTML the row shows. It replaces the row the checklist would derive,
+so keep it to facts the pipeline cannot read, such as how a country run before the held-out
+rule got its model:
+
+    quality:
+      model: {status: partial, note: "A general model; ..."}
 
 `validation.leads_checked` records that every lead in the country's current lead file has a
 human verdict, naming the file by its `made` date; the Downloads card says so. From
@@ -127,8 +165,21 @@ CONFIG_DIR = Path("configs/atlas")
 NO_STAR = "none"
 
 _TOP_KEYS = {"title", "composition_page", "cities", "calibration_boxes", "confidence", "layers",
-             "validation", "start_here", "map_view"}
-_VALIDATION_KEYS = {"score", "note", "leads_checked", "retrained_on_leads"}
+             "validation", "start_here", "mapping_order", "map_view", "quality",
+             "small_rooftop"}
+# How the rooftop estimate below 400 m2 is made: roofclf's scores (the default), or
+# `roof_area`, the roof area of a building-size band at a constant fitted against a register,
+# with no classifier (Germany since 2026-09-13, docs/results/germany.md).
+SMALL_ROOFTOP_METHODS = ("roofclf", "roof_area")
+_SMALL_ROOFTOP_KEYS = {"method", "roof_m2", "kwp_per_m2", "register", "constant_per"}
+# The checks of an atlas's quality checklist (`earthpv.quality.CHECKS`, same ids), which a
+# config's `quality` block may state where no file records them.
+QUALITY_CHECKS = ("model", "imagery", "precision", "plausibility", "osm", "ground_truth",
+                  "leads", "blobs", "large_review", "leads_mapped", "retrained", "small",
+                  "small_holds", "roofclf_checked", "glint", "official")
+_QUALITY_STATUS = {"done", "warn", "partial", "todo", "na"}
+_VALIDATION_KEYS = {"score", "note", "leads_checked", "retrained_on_leads", "glint_survey"}
+_GLINT_KEYS = {"survey", "eligible", "measured", "min_area_m2", "by", "date", "note"}
 _LEADS_CHECKED_KEYS = {"made", "by", "date", "note"}
 _RETRAINED_KEYS = {"leads", "share", "blobs_share", "model", "by", "date", "note"}
 _SCORES = {"gold", "silver", "bronze"}
@@ -170,9 +221,32 @@ class AtlasConfig:
     retrained_by: str = ""
     retrained_date: str = ""
     retrained_note: str = ""
+    # `validation.glint_survey`: a glint survey of the large installations, how many were
+    # eligible and how many measured (Gold, owner 2026-11-19). Empty: not yet.
+    glint_survey: str = ""
+    glint_eligible: int | None = None
+    glint_measured: int | None = None
+    glint_min_area_m2: float | None = None
+    glint_by: str = ""
+    glint_date: str = ""
+    glint_note: str = ""
     start_here: str = ""
+    # `mapping_order`: (stem, why) pairs that lead the candidates' mapping order, in order;
+    # `why` (may be empty) is the sentence the area's popup gives for its place.
+    mapping_order: tuple = ()
     # `map_view`: [west, south, east, north] the map opens on; empty: the whole country.
     map_view: tuple = ()
+    # `quality`: (check, status, note) rows the quality checklist takes from the config.
+    quality: tuple = ()
+    # `small_rooftop`: how the rooftop estimate below 400 m2 is made. `roof_area` also names
+    # the roof band it prices (m2), its kWp per m2 of roof and the register that constant
+    # was fitted against; the page and the composition note describe the method from these.
+    # With `constant_per` (the UK's nations) `kwp_per_m2` is {region: constant}.
+    small_rooftop_method: str = "roofclf"
+    small_rooftop_roof_m2: tuple = ()
+    small_rooftop_kwp_per_m2: float | dict | None = None
+    small_rooftop_register: str = ""
+    small_rooftop_constant_per: str = ""
 
     # Kept so a caller can tell "this country has no config" from "this country has a
     # config that supplies nothing", which read the same otherwise and mean different
@@ -197,6 +271,78 @@ def _parse_map_view(aoi: str, raw) -> tuple:
     return (w, s, e, n)
 
 
+def _parse_mapping_order(aoi: str, raw) -> tuple:
+    """`mapping_order` as ((stem, why), ...); each entry a stem or {stem, why}."""
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        _fail(aoi, "`mapping_order` must be a list of stems or {stem, why} entries")
+    out, seen = [], set()
+    for e in raw:
+        if isinstance(e, str):
+            e = {"stem": e}
+        if not isinstance(e, dict) or not isinstance(e.get("stem"), str) or set(e) - {"stem", "why"}:
+            _fail(aoi, f"`mapping_order` entry {e!r} must be a stem or {{stem, why}}")
+        stem, why = e["stem"].strip(), str(e.get("why") or "").strip()
+        if stem in seen:
+            _fail(aoi, f"`mapping_order` lists {stem!r} twice")
+        seen.add(stem)
+        out.append((stem, " ".join(why.split())))
+    return tuple(out)
+
+
+def _parse_small_rooftop(aoi: str, raw) -> dict:
+    """`small_rooftop` as the AtlasConfig fields it fills; roofclf when absent."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        _fail(aoi, "`small_rooftop` must be a mapping")
+    unknown = set(raw) - _SMALL_ROOFTOP_KEYS
+    if unknown:
+        _fail(aoi, f"unknown small_rooftop key(s) {sorted(unknown)}; "
+                   f"expected {sorted(_SMALL_ROOFTOP_KEYS)}")
+    method = raw.get("method", "roofclf")
+    if method not in SMALL_ROOFTOP_METHODS:
+        _fail(aoi, f"`small_rooftop.method` must be one of {list(SMALL_ROOFTOP_METHODS)}")
+    if method == "roofclf":
+        if set(raw) - {"method"}:
+            _fail(aoi, "`small_rooftop` takes `roof_m2`, `kwp_per_m2`, `register` and "
+                       "`constant_per` only with `method: roof_area`")
+        return {}
+    band, kwp, register = raw.get("roof_m2"), raw.get("kwp_per_m2"), raw.get("register")
+    if (not isinstance(band, list) or len(band) != 2
+            or any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in band)
+            or not 0 <= band[0] < band[1]):
+        _fail(aoi, "`small_rooftop.roof_m2` must be [smallest, largest] roof in m2")
+    per = raw.get("constant_per")
+    if per is not None and (not isinstance(per, str) or not per.strip()):
+        _fail(aoi, "`small_rooftop.constant_per` must name the regions the constant varies by")
+
+    def _rate(v) -> bool:
+        return not isinstance(v, bool) and isinstance(v, (int, float)) and 0 < v < 1
+
+    if per:
+        # One constant per region (scripts/sub400_band.py fit with the register entry's
+        # `constant_per`): {region: kWp per m2}.
+        if (not isinstance(kwp, dict) or not kwp
+                or not all(isinstance(k, str) and _rate(v) for k, v in kwp.items())):
+            _fail(aoi, "with `constant_per`, `small_rooftop.kwp_per_m2` must map each region "
+                       "to kWp per m2 of roof, between 0 and 1")
+        kwp = {k: float(v) for k, v in kwp.items()}
+    else:
+        if not _rate(kwp):
+            _fail(aoi, "`small_rooftop.kwp_per_m2` must be kWp per m2 of roof, between 0 and 1 "
+                       "(or a mapping per region with `constant_per`)")
+        kwp = float(kwp)
+    if not isinstance(register, str) or not register.strip():
+        _fail(aoi, "`small_rooftop.register` must name the register the constant was fitted on")
+    return {"small_rooftop_method": method,
+            "small_rooftop_roof_m2": (float(band[0]), float(band[1])),
+            "small_rooftop_kwp_per_m2": kwp,
+            "small_rooftop_register": register.strip(),
+            "small_rooftop_constant_per": (per or "").strip()}
+
+
 def _parse_cities(aoi: str, raw) -> tuple:
     if raw is None:
         return ()
@@ -214,6 +360,25 @@ def _parse_cities(aoi: str, raw) -> tuple:
         if not (-180 <= lon <= 180 and -90 <= lat <= 90):
             _fail(aoi, f"city {name!r} is at {lon},{lat}, which is not a lon/lat pair")
         out.append([str(name), lon, lat])
+    return tuple(out)
+
+
+def _parse_quality(aoi: str, raw) -> tuple:
+    if raw is None:
+        return ()
+    if not isinstance(raw, dict):
+        _fail(aoi, "`quality` must be a mapping of check -> {status, note}")
+    out = []
+    for check, entry in raw.items():
+        if check not in QUALITY_CHECKS:
+            _fail(aoi, f"quality check {check!r} is not one of {list(QUALITY_CHECKS)}")
+        if not isinstance(entry, dict) or set(entry) - {"status", "note"}:
+            _fail(aoi, f"quality.{check} must be a mapping of `status` and `note`")
+        if entry.get("status") not in _QUALITY_STATUS:
+            _fail(aoi, f"quality.{check}.status must be one of {sorted(_QUALITY_STATUS)}")
+        if not str(entry.get("note") or "").strip():
+            _fail(aoi, f"quality.{check} needs a `note`")
+        out.append((check, entry["status"], " ".join(str(entry["note"]).split())))
     return tuple(out)
 
 
@@ -374,6 +539,26 @@ def load(aoi: str, config_dir: Path = CONFIG_DIR) -> AtlasConfig:
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1:
             _fail(aoi, f"`validation.retrained_on_leads.{k}` must be a share between 0 and 1")
         shares[k] = float(v)
+    glint = val.get("glint_survey") or {}
+    if not isinstance(glint, dict):
+        _fail(aoi, "`validation.glint_survey` must be a mapping")
+    unknown = set(glint) - _GLINT_KEYS
+    if unknown:
+        _fail(aoi, f"unknown validation.glint_survey key(s) {sorted(unknown)}; "
+                   f"expected {sorted(_GLINT_KEYS)}")
+    if glint and not all(glint.get(k) not in (None, "") for k in
+                         ("survey", "eligible", "measured", "by", "date")):
+        _fail(aoi, "`validation.glint_survey` needs `survey`, `eligible`, `measured`, `by` "
+                   "and `date`")
+    for k in ("eligible", "measured"):
+        v = glint.get(k)
+        if v is not None and (isinstance(v, bool) or not isinstance(v, int) or v < 0):
+            _fail(aoi, f"`validation.glint_survey.{k}` must be a count")
+    if glint and glint["measured"] > glint["eligible"]:
+        _fail(aoi, "`validation.glint_survey.measured` exceeds `eligible`")
+    floor = glint.get("min_area_m2")
+    if floor is not None and (isinstance(floor, bool) or not isinstance(floor, (int, float))):
+        _fail(aoi, "`validation.glint_survey.min_area_m2` must be a number")
 
     return AtlasConfig(
         aoi=aoi,
@@ -398,7 +583,17 @@ def load(aoi: str, config_dir: Path = CONFIG_DIR) -> AtlasConfig:
         retrained_by=str(retrained.get("by") or "").strip(),
         retrained_date=str(retrained.get("date") or "").strip(),
         retrained_note=str(retrained.get("note") or "").strip(),
+        glint_survey=str(glint.get("survey") or "").strip(),
+        glint_eligible=glint.get("eligible"),
+        glint_measured=glint.get("measured"),
+        glint_min_area_m2=float(floor) if floor is not None else None,
+        glint_by=str(glint.get("by") or "").strip(),
+        glint_date=str(glint.get("date") or "").strip(),
+        glint_note=str(glint.get("note") or "").strip(),
         start_here=str(raw.get("start_here") or "").strip(),
+        mapping_order=_parse_mapping_order(aoi, raw.get("mapping_order")),
         map_view=_parse_map_view(aoi, raw.get("map_view")),
+        quality=_parse_quality(aoi, raw.get("quality")),
+        **_parse_small_rooftop(aoi, raw.get("small_rooftop")),
         path=path,
     )

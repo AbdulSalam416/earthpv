@@ -11,16 +11,24 @@
 
 title: Yemen
 
-# Al Wehdah: the first start-here box (calib-candidates --priority), mapped panel by panel
-# and declared Rule-1 complete by the owner 2026-10-23 against Esri imagery of 2025-12-29.
-# Registered, not yet fitted: Yemen has no roofclf half until a refit uses it, hence
-# `used: false` (drawn on the map; the confidence text does not claim it as ground truth).
+# Building boxes (2026-10-23/24): Al Wehdah and Sayun (start-here boxes) and seven sampled
+# boxes, all declared Rule-1 complete by the owner. roofclf was fitted on them 2026-10-25
+# (data/roofclf_yemen) and left off the page by the owner's decision: median fold AUC 0.71,
+# Huth s1 below chance, and only two boxes pass the precision gate its capacity needs.
+# Hence `used: false` (drawn on the map; the confidence text does not claim them).
 #
-# Farm areas (2026-10-24): what `groundclf` calibrates farm ground PV on. 'Amran is the
-# owner's test ground, traced panel by panel. The six Tihama areas are the owner's region
-# near Zabid (data/labels/Yemen-mixed-labels.geojson), every installation checked by the
-# owner, cut to where Esri imagery is from 2024-10-01 on and along the 0.1-degree grid; its
-# 2023 UNGSC rectangles count as site outlines at the land constant (owner decision).
+# Farm areas: what `groundclf` calibrates farm ground PV on. 'Amran is the owner's test
+# ground, traced panel by panel. The six Tihama areas are the owner's region near Zabid
+# (data/labels/Yemen-mixed-labels.geojson), every installation checked by the owner, cut to
+# where Esri imagery is from 2024-10-01 on and along the 0.1-degree grid; its 2023 UNGSC
+# rectangles count as site outlines at the land constant (owner decision). These seven are
+# the published farm figure's areas (data/predictions_v25/yemen/groundclf_capacity/
+# summary.json: `n_calibration_areas` 7, 34 cells, no slope veto). The seven 3 km boxes are
+# sampled farm candidates (2026-10-24/25), mapped and declared Rule-1; the fourteen-area
+# refits of 2026-10-25 that use them (with the 12-degree slope veto) are unpublished
+# (docs/results/yemen.md), so they stay `used: false` until a refit is published. Each
+# area's boundary carries its landscape as `region`: Tihama (the plain) or Highlands; Lawdar
+# stands alone and would price nothing (one array, no detection).
 calibration_boxes:
   - {name: "Al Wehdah, Sana'a", stem: al_wehdah_priority_calib_1km, status: rule1, used: false}
   - {name: "Bani Al Harith, Sana'a", stem: bani_al_harith_s8_calib_2km, status: rule1, used: false}
@@ -42,6 +50,14 @@ calibration_boxes:
   # 2026-10-30: swept by the owner 2026-10-31 against Esri Vivid imagery of 2025-03-05, no PV
   # found, ground or rooftop; OSM's live API and Overpass agree (a confirmed zero).
   - {name: "Ghayl Bawazir, Hadhramaut (no PV)", stem: ghayl_bawazir_fa1_calib_1km, status: rule1, used: false}
+  # The last of the eight sampled boxes (stratum 2), mapped by the owner 2026-10-25 and
+  # declared finished 2026-11-27, Esri Vivid imagery of 2025-07-26. With it every density
+  # stratum has its box.
+  - {name: "Mayfa'ah, Shabwah", stem: mayfa_ah_s2_calib_2km, status: rule1, used: false}
+  # A PV-rich town box on Sana'a's outskirts: finished by the owner 2026-11-27 against Esri
+  # Vivid Mosaic Metro imagery of 2025-12-13. Ma'in and As Sab'in (PV-rich and random town)
+  # hold only their large arrays so far and are not registered.
+  - {name: "Sanhan, Sana'a", stem: sana_a_city_outskirts_sanhan_wa_bani_bahlul_pv8_calib_1km, status: rule1, used: false}
   - {name: "Huth, 'Amran (farm)", stem: amran_huth_farm_calib_129p53km2, status: rule1}
   - {name: "At Tuhayta, Tihama (farm)", stem: tihama_tuhayta_farm_calib_104p25km2, status: rule1}
   - {name: "Al Jarrahi west, Tihama (farm)", stem: tihama_jarrahi_west_farm_calib_53p29km2, status: rule1}
@@ -56,17 +72,40 @@ calibration_boxes:
   - {name: "As Saiyani, Ibb (farm, no PV)", stem: as_saiyani_f4_farm_calib_3km, status: rule1, used: false}
   - {name: "As Sawd, 'Amran (farm)", stem: as_sawd_f1_farm_calib_3km, status: rule1, used: false}
   - {name: "Az Zaydiah, Al Hudaydah (farm)", stem: az_zaydiah_f6_farm_calib_3km, status: rule1, used: false}
+  # Mapped by the owner 2026-10-29 (changeset 191179183) and declared finished 2026-11-27,
+  # Esri Vivid imagery of 2025-09-22; boundary `region` Highlands.
+  - {name: "Dawran Anis, Dhamar (farm)", stem: dawran_anis_f5_farm_calib_3km, status: rule1, used: false}
 
 # Silver by the owner's decision (2026-10-23), kept 2026-10-24 when the farm areas went in:
 # they calibrate farm ground PV only, and household rooftops below 400 m2 are still unmeasured.
 validation:
   score: silver
-  note: "Farm solar calibrated on seven mapped areas.<br>No rooftop estimate below 400 m&sup2; yet."
+  note: "Farm solar calibrated on seven mapped areas.<br>No rooftop estimate below 400 m&sup2;."
 
-# No star (owner, 2026-10-31): the candidates keep their mapping order, but none is singled
-# out. Ghayl Bawazir, the last star, was mapped with no PV; by the default order the star
-# would have moved to a PV-rich town box, which adds ranking, not the level.
-start_here: none
+# Mapping order (owner asked 2026-12-03 for a suggested start). The household-rooftop level
+# rests on the eight boxes drawn at random by density stratum (2026-10-20), one per stratum,
+# and Huth s1 (stratum 1, 81 buildings, 9 with PV) carries about 84% of its design figure
+# (docs/results/yemen.md, "Household rooftops: what the random boxes say"). What the level
+# needs is more random boxes where its spread lies, not more PV-rich ones, so the second wave
+# (`calib-candidates --wave 2 --per-stratum 4,2,1,1,1,1,1,1`, seed 77123) leads: strata 1
+# and 2 first, cheapest and with the most at stake, in draw order, then one more box in each
+# denser stratum, sparsest first. Stratum 8 came back short (39 draws failed the imagery
+# gate, the rest the spacing, province or window rules). The six random town boxes and the
+# PV-rich town boxes follow by the default ranking. The first box is starred; from
+# 2026-10-31 to 2026-12-03 Yemen had no star (owner), since the default order would have
+# starred a PV-rich box, which adds ranking, not the level.
+mapping_order:
+  - {stem: bani_sa_d_s1w2_calib_2km, why: &s1 "A second-wave box from Yemen's most thinly settled stratum. The one box mapped there so far (Huth, 'Amran: 81 buildings, 9 with solar) carries most of the draft rooftop estimate; four more say whether it was typical. Under 80 buildings."}
+  - {stem: al_jabin_s1w2_calib_2km, why: *s1}
+  - {stem: sirwah_s1w2_calib_2km, why: *s1}
+  - {stem: al_madan_s1w2_calib_2km, why: *s1}
+  - {stem: manakhah_s2w2_calib_2km, why: &s2 "A second-wave box from the next most thinly settled stratum, where only Mayfa'ah (Shabwah) is mapped so far. Under 125 buildings."}
+  - {stem: al_arsh_s2w2_calib_2km, why: *s2}
+  - {stem: maqbanah_s3w2_calib_2km, why: &sk "The second box in its density stratum: with two mapped, the stratum's spread is measured, not assumed."}
+  - {stem: damt_s4w2_calib_2km, why: *sk}
+  - {stem: qafl_shammar_s5w2_calib_2km, why: *sk}
+  - {stem: hobeish_s6w2_calib_2km, why: *sk}
+  - {stem: dhamar_s7w2_calib_2km, why: *sk}
 
 cities:
   - [Sana'a, 44.206, 15.369]
@@ -86,18 +125,22 @@ confidence:
     'Amran, traced panel by panel, and on six areas of a Tihama region near Zabid where
     every installation was checked by hand, about 460 km&sup2; in all. Most of Tihama's
     installations were mapped in 2023 as rectangles around the whole site rather than the
-    panels; those count at the open-ground rate, not as panel area. The areas lie in two
-    regions, so the range measured over them says how much the result moves between farms
-    in those two landscapes, not across Yemen, and the estimate is only applied to map
-    cells whose share of cropland, density of buildings and elevation resemble them
-    (lowland plain for Tihama, highland for 'Amran). A further area,
-    Al Wehdah in Sana'a, is mapped panel by panel for a rooftop classifier that has not
-    been fitted yet; no figure uses it.</p>
+    panels; those count at the open-ground rate, not as panel area. The estimate is only
+    applied to map cells whose share of cropland, density of buildings and elevation
+    resemble these areas (lowland plain for Tihama, highland for 'Amran). In Tihama its
+    range comes from re-drawing the six areas there, so it says how much the result moves
+    between farms of that plain, not across Yemen; 'Amran, a single area, carries a stated
+    factor of two either way. Eight more farm areas, 3 km boxes drawn at random from
+    Yemen's farmland, have been mapped since; the figure does not use them yet. Fourteen
+    further areas were mapped house by house for a rooftop classifier, which does not yet
+    rank Yemen's roofs well enough to publish; no figure uses them.</p>
   caveats:
     - >-
-      <b>Small household systems on roofs are not on this page yet.</b> One area of
-      Yemen, Al Wehdah in Sana'a, has been mapped panel by panel, but a per-building rooftop
-      classifier has not yet been fitted to it. Rooftop solar here is either hand-mapped in
+      <b>Small household systems on roofs are not on this page.</b> Fourteen areas of Yemen
+      have been mapped house by house. A per-building rooftop classifier fitted to the first
+      nine ranks Yemen's roofs too unreliably to publish: in one of the four of them with
+      panels it does worse than chance, and its capacity scaling would rest on two areas.
+      Rooftop solar here is either hand-mapped in
       OpenStreetMap or an array the segmentation model outlined directly, which in practice
       means installations of roughly 400 m&sup2; and up. Small solar-irrigation arrays beside
       fields are estimated, but only in farm cells that resemble the mapped farm areas.

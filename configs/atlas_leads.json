@@ -1,13 +1,74 @@
 {
   "aois": {
+    "australia": {
+      "file": "australia_pv_new_leads.geojson",
+      "n": 10446,
+      "size_bytes": 9258471,
+      "osm_as_of": "2026-11-14",
+      "min_distance_m": 100,
+      "made": "2026-11-22",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 25,
+        "review": 33,
+        "no_dem": 10
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 1631
+      },
+      "blobs": {
+        "file": "australia_pv_blob_leads.geojson",
+        "n": 81,
+        "size_bytes": 476328,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "austria": {
+      "file": "austria_pv_new_leads.geojson",
+      "n": 4576,
+      "size_bytes": 4079768,
+      "osm_as_of": "2026-11-23",
+      "min_distance_m": 100,
+      "made": "2026-11-28",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 402,
+        "review": 130,
+        "no_dem": 9
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 108
+      },
+      "blobs": {
+        "file": "austria_pv_blob_leads.geojson",
+        "n": 31,
+        "size_bytes": 172546,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "belgium": {
       "file": "belgium_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/belgium_pv_new_leads.geojson",
-      "n": 974,
-      "size_bytes": 1018353,
+      "n": 722,
+      "size_bytes": 622940,
       "osm_as_of": "2026-11-07",
       "min_distance_m": 100,
-      "made": "2026-11-13",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -23,20 +84,32 @@
       },
       "blobs": {
         "file": "belgium_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/belgium_pv_blob_leads.geojson",
         "n": 4,
-        "size_bytes": 17926,
+        "size_bytes": 18106,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "belgium_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/belgium_pv_confirmed_leads.geojson",
+        "n": 224,
+        "size_bytes": 389418,
+        "n_solar_farm": 0,
+        "n_large_installation": 224,
+        "area_m2": 5983372.6,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 28,
+        "blobs": 0
       }
     },
     "california": {
       "file": "california_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/california_pv_new_leads.geojson",
-      "n": 3368,
-      "size_bytes": 3557591,
+      "n": 2220,
+      "size_bytes": 2051985,
       "osm_as_of": "2026-11-11",
       "min_distance_m": 100,
-      "made": "2026-11-14",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -52,20 +125,125 @@
       },
       "blobs": {
         "file": "california_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/california_pv_blob_leads.geojson",
-        "n": 124,
-        "size_bytes": 542248,
+        "n": 0,
+        "size_bytes": 207,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "california_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/california_pv_confirmed_leads.geojson",
+        "n": 893,
+        "size_bytes": 1522853,
+        "n_solar_farm": 70,
+        "n_large_installation": 823,
+        "area_m2": 99418066.7,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 325,
+        "blobs": 54
+      }
+    },
+    "chile": {
+      "file": "chile_pv_new_leads.geojson",
+      "n": 2426,
+      "size_bytes": 2684914,
+      "osm_as_of": "2026-11-17",
+      "min_distance_m": 100,
+      "made": "2026-11-21",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 300,
+        "review": 226,
+        "no_dem": 6
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 785
+      },
+      "blobs": {
+        "file": "chile_pv_blob_leads.geojson",
+        "n": 237,
+        "size_bytes": 2052966,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "croatia": {
+      "file": "croatia_pv_new_leads.geojson",
+      "n": 2206,
+      "size_bytes": 2088166,
+      "osm_as_of": "2026-10-28",
+      "min_distance_m": 100,
+      "made": "2026-11-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 20,
+        "review": 6,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 14
+      },
+      "blobs": {
+        "file": "croatia_pv_blob_leads.geojson",
+        "n": 30,
+        "size_bytes": 137134,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "czechia": {
+      "file": "czechia_pv_new_leads.geojson",
+      "n": 2157,
+      "size_bytes": 1879290,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-11-28",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 8,
+        "review": 1,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 68
+      },
+      "blobs": {
+        "file": "czechia_pv_blob_leads.geojson",
+        "n": 14,
+        "size_bytes": 85071,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "denmark": {
       "file": "denmark_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/denmark_pv_new_leads.geojson",
-      "n": 255,
-      "size_bytes": 255198,
+      "n": 849,
+      "size_bytes": 728622,
       "osm_as_of": "2026-11-08",
       "min_distance_m": 100,
-      "made": "2026-11-13",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -81,20 +259,22 @@
       },
       "blobs": {
         "file": "denmark_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/denmark_pv_blob_leads.geojson",
-        "n": 3,
-        "size_bytes": 7941,
+        "n": 0,
+        "size_bytes": 204,
         "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "egypt": {
       "file": "egypt_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/egypt_pv_new_leads.geojson",
-      "n": 714,
-      "size_bytes": 825317,
+      "n": 545,
+      "size_bytes": 542520,
       "osm_as_of": "2026-10-05",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -115,10 +295,23 @@
       },
       "blobs": {
         "file": "egypt_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/egypt_pv_blob_leads.geojson",
-        "n": 23,
-        "size_bytes": 142246,
+        "n": 0,
+        "size_bytes": 202,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "egypt_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/egypt_pv_confirmed_leads.geojson",
+        "n": 50,
+        "size_bytes": 110237,
+        "n_solar_farm": 4,
+        "n_large_installation": 46,
+        "area_m2": 9826880.1,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 123,
+        "blobs": 19
       }
     },
     "france": {
@@ -140,19 +333,18 @@
     },
     "germany": {
       "file": "germany_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/germany_pv_new_leads.geojson",
       "n": 14535,
-      "size_bytes": 19187980,
+      "size_bytes": 19842055,
       "osm_as_of": "2026-09-04",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
         "cap_deg": 30.0,
         "dropped": 209,
         "review": 83,
-        "no_dem": 19
+        "no_dem": 17
       },
       "lowconf": {
         "placement": "no_building",
@@ -161,20 +353,94 @@
       },
       "blobs": {
         "file": "germany_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/germany_pv_blob_leads.geojson",
-        "n": 581,
-        "size_bytes": 3472408,
+        "n": 0,
+        "size_bytes": 204,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "germany_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/germany_pv_confirmed_leads.geojson",
+        "n": 149,
+        "size_bytes": 666248,
+        "n_solar_farm": 149,
+        "n_large_installation": 0,
+        "area_m2": 32382670.9,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 432
+      }
+    },
+    "greece": {
+      "file": "greece_pv_new_leads.geojson",
+      "n": 10283,
+      "size_bytes": 12648925,
+      "osm_as_of": "2026-11-18",
+      "min_distance_m": 100,
+      "made": "2026-11-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 119,
+        "review": 266,
+        "no_dem": 15
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 303
+      },
+      "blobs": {
+        "file": "greece_pv_blob_leads.geojson",
+        "n": 156,
+        "size_bytes": 1001340,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "hungary": {
+      "file": "hungary_pv_new_leads.geojson",
+      "n": 2045,
+      "size_bytes": 2154954,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-11-29",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 0,
+        "review": 2,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 66
+      },
+      "blobs": {
+        "file": "hungary_pv_blob_leads.geojson",
+        "n": 32,
+        "size_bytes": 170614,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "india": {
       "file": "india_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/india_pv_new_leads.geojson",
-      "n": 62167,
-      "size_bytes": 59571076,
+      "n": 62169,
+      "size_bytes": 62370207,
       "osm_as_of": "2026-09-22",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -190,20 +456,63 @@
       },
       "blobs": {
         "file": "india_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/india_pv_blob_leads.geojson",
-        "n": 1637,
-        "size_bytes": 9464802,
+        "n": 0,
+        "size_bytes": 202,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "india_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/india_pv_confirmed_leads.geojson",
+        "n": 1427,
+        "size_bytes": 8583968,
+        "n_solar_farm": 1427,
+        "n_large_installation": 0,
+        "area_m2": 577133461.4,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 210
+      }
+    },
+    "indonesia": {
+      "file": "indonesia_pv_new_leads.geojson",
+      "n": 4989,
+      "size_bytes": 4268547,
+      "osm_as_of": "2026-11-26",
+      "min_distance_m": 100,
+      "made": "2026-11-27",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 81,
+        "review": 56,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 0
+      },
+      "blobs": {
+        "file": "indonesia_pv_blob_leads.geojson",
+        "n": 20,
+        "size_bytes": 94443,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "italy": {
       "file": "italy_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/italy_pv_new_leads.geojson",
-      "n": 11210,
-      "size_bytes": 13598399,
+      "n": 6794,
+      "size_bytes": 6307732,
       "osm_as_of": "2026-11-07",
       "min_distance_m": 100,
-      "made": "2026-11-13",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -219,15 +528,27 @@
       },
       "blobs": {
         "file": "italy_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/italy_pv_blob_leads.geojson",
-        "n": 377,
-        "size_bytes": 1687555,
+        "n": 1,
+        "size_bytes": 6337,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "italy_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/italy_pv_confirmed_leads.geojson",
+        "n": 3275,
+        "size_bytes": 6670851,
+        "n_solar_farm": 297,
+        "n_large_installation": 2978,
+        "area_m2": 145027673.9,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 1438,
+        "blobs": 79
       }
     },
     "luxembourg": {
       "file": "luxembourg_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/luxembourg_pv_new_leads.geojson",
       "n": 284,
       "size_bytes": 279037,
       "osm_as_of": "2026-08-14",
@@ -248,20 +569,49 @@
       },
       "blobs": {
         "file": "luxembourg_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/luxembourg_pv_blob_leads.geojson",
         "n": 1,
         "size_bytes": 3981,
         "min_area_m2": 100000.0
       }
     },
+    "mexico": {
+      "file": "mexico_pv_new_leads.geojson",
+      "n": 7674,
+      "size_bytes": 8111922,
+      "osm_as_of": "2026-10-19",
+      "min_distance_m": 100,
+      "made": "2026-11-20",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 477,
+        "review": 206,
+        "no_dem": 10
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 2021
+      },
+      "blobs": {
+        "file": "mexico_pv_blob_leads.geojson",
+        "n": 662,
+        "size_bytes": 4710364,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "morocco": {
       "file": "morocco_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/morocco_pv_new_leads.geojson",
       "n": 305,
-      "size_bytes": 394649,
+      "size_bytes": 408374,
       "osm_as_of": "2026-09-16",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -277,20 +627,32 @@
       },
       "blobs": {
         "file": "morocco_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/morocco_pv_blob_leads.geojson",
-        "n": 40,
-        "size_bytes": 213685,
+        "n": 0,
+        "size_bytes": 204,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "morocco_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/morocco_pv_confirmed_leads.geojson",
+        "n": 1,
+        "size_bytes": 2442,
+        "n_solar_farm": 1,
+        "n_large_installation": 0,
+        "area_m2": 106928.9,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 39
       }
     },
     "namibia": {
       "file": "namibia_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/namibia_pv_new_leads.geojson",
-      "n": 261,
-      "size_bytes": 348764,
+      "n": 156,
+      "size_bytes": 143266,
       "osm_as_of": "2026-10-14",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -311,20 +673,32 @@
       },
       "blobs": {
         "file": "namibia_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/namibia_pv_blob_leads.geojson",
-        "n": 28,
-        "size_bytes": 109724,
+        "n": 0,
+        "size_bytes": 204,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "namibia_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/namibia_pv_confirmed_leads.geojson",
+        "n": 10,
+        "size_bytes": 16603,
+        "n_solar_farm": 0,
+        "n_large_installation": 10,
+        "area_m2": 259547.7,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 95,
+        "blobs": 28
       }
     },
     "netherlands": {
       "file": "netherlands_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/netherlands_pv_new_leads.geojson",
-      "n": 4040,
-      "size_bytes": 3772147,
+      "n": 3492,
+      "size_bytes": 3044686,
       "osm_as_of": "2026-11-02",
       "min_distance_m": 100,
-      "made": "2026-11-13",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -340,49 +714,73 @@
       },
       "blobs": {
         "file": "netherlands_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/netherlands_pv_blob_leads.geojson",
         "n": 7,
-        "size_bytes": 24922,
+        "size_bytes": 25237,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "netherlands_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/netherlands_pv_confirmed_leads.geojson",
+        "n": 543,
+        "size_bytes": 908711,
+        "n_solar_farm": 0,
+        "n_large_installation": 543,
+        "area_m2": 11909816.0,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 5,
+        "blobs": 0
       }
     },
     "nigeria": {
       "file": "nigeria_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/nigeria_pv_new_leads.geojson",
-      "n": 1745,
-      "size_bytes": 1751868,
-      "osm_as_of": "2026-09-23",
+      "n": 1877,
+      "size_bytes": 1619797,
+      "osm_as_of": "2026-10-20",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
         "cap_deg": 30.0,
-        "dropped": 164,
-        "review": 73,
+        "dropped": 25,
+        "review": 15,
         "no_dem": 5
       },
       "lowconf": {
         "placement": "no_building",
         "max_confidence": 0.9,
-        "dropped": 2815
+        "dropped": 1333
       },
       "blobs": {
         "file": "nigeria_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/nigeria_pv_blob_leads.geojson",
-        "n": 226,
-        "size_bytes": 1110527,
+        "n": 0,
+        "size_bytes": 204,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "nigeria_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/nigeria_pv_confirmed_leads.geojson",
+        "n": 18,
+        "size_bytes": 27177,
+        "n_solar_farm": 0,
+        "n_large_installation": 18,
+        "area_m2": 531780.7,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 495,
+        "blobs": 157
       }
     },
     "pakistan": {
       "file": "pakistan_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/pakistan_pv_new_leads.geojson",
       "n": 5634,
-      "size_bytes": 5053839,
+      "size_bytes": 5307369,
       "osm_as_of": "2026-10-25",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -403,20 +801,32 @@
       },
       "blobs": {
         "file": "pakistan_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/pakistan_pv_blob_leads.geojson",
-        "n": 41,
-        "size_bytes": 376562,
+        "n": 0,
+        "size_bytes": 205,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "pakistan_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/pakistan_pv_confirmed_leads.geojson",
+        "n": 2,
+        "size_bytes": 6720,
+        "n_solar_farm": 2,
+        "n_large_installation": 0,
+        "area_m2": 277784.4,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 39
       }
     },
     "poland": {
       "file": "poland_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/poland_pv_new_leads.geojson",
       "n": 4400,
-      "size_bytes": 5632362,
+      "size_bytes": 5830362,
       "osm_as_of": "2026-10-18",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -432,20 +842,32 @@
       },
       "blobs": {
         "file": "poland_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/poland_pv_blob_leads.geojson",
-        "n": 147,
-        "size_bytes": 653934,
+        "n": 5,
+        "size_bytes": 20697,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "poland_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/poland_pv_confirmed_leads.geojson",
+        "n": 113,
+        "size_bytes": 527181,
+        "n_solar_farm": 113,
+        "n_large_installation": 0,
+        "area_m2": 26588664.6,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 29
       }
     },
     "portugal": {
       "file": "portugal_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/portugal_pv_new_leads.geojson",
-      "n": 966,
-      "size_bytes": 1155997,
+      "n": 667,
+      "size_bytes": 609765,
       "osm_as_of": "2026-11-07",
       "min_distance_m": 100,
-      "made": "2026-11-13",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -461,20 +883,94 @@
       },
       "blobs": {
         "file": "portugal_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/portugal_pv_blob_leads.geojson",
         "n": 110,
-        "size_bytes": 554629,
+        "size_bytes": 559579,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "portugal_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/portugal_pv_confirmed_leads.geojson",
+        "n": 153,
+        "size_bytes": 279862,
+        "n_solar_farm": 0,
+        "n_large_installation": 153,
+        "area_m2": 4619431.5,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 146,
+        "blobs": 0
+      }
+    },
+    "slovakia": {
+      "file": "slovakia_pv_new_leads.geojson",
+      "n": 1218,
+      "size_bytes": 1199208,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-11-30",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 42,
+        "review": 37,
+        "no_dem": 0
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 48
+      },
+      "blobs": {
+        "file": "slovakia_pv_blob_leads.geojson",
+        "n": 7,
+        "size_bytes": 39619,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
+    "slovenia": {
+      "file": "slovenia_pv_new_leads.geojson",
+      "n": 1722,
+      "size_bytes": 1525393,
+      "osm_as_of": "2026-11-22",
+      "min_distance_m": 100,
+      "made": "2026-11-29",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 11,
+        "review": 21,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 0
+      },
+      "blobs": {
+        "file": "slovenia_pv_blob_leads.geojson",
+        "n": 1,
+        "size_bytes": 4903,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "south_africa": {
       "file": "south_africa_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/south_africa_pv_new_leads.geojson",
-      "n": 5195,
-      "size_bytes": 4940297,
+      "n": 4602,
+      "size_bytes": 4139666,
       "osm_as_of": "2026-10-10",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -490,15 +986,27 @@
       },
       "blobs": {
         "file": "south_africa_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/south_africa_pv_blob_leads.geojson",
-        "n": 250,
-        "size_bytes": 1573400,
+        "n": 1,
+        "size_bytes": 3008,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "south_africa_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/south_africa_pv_confirmed_leads.geojson",
+        "n": 349,
+        "size_bytes": 595831,
+        "n_solar_farm": 5,
+        "n_large_installation": 344,
+        "area_m2": 9471732.7,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 249,
+        "blobs": 244
       }
     },
     "spain": {
       "file": "spain_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/spain_pv_new_leads.geojson",
       "n": 11929,
       "size_bytes": 16614534,
       "osm_as_of": "2026-11-02",
@@ -519,49 +1027,90 @@
       },
       "blobs": {
         "file": "spain_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/spain_pv_blob_leads.geojson",
         "n": 998,
         "size_bytes": 5610868,
         "min_area_m2": 100000.0
       }
     },
+    "switzerland": {
+      "file": "switzerland_pv_new_leads.geojson",
+      "n": 6983,
+      "size_bytes": 5854363,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-12-02",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 200,
+        "review": 186,
+        "no_dem": 7
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 0
+      },
+      "blobs": {
+        "file": "switzerland_pv_blob_leads.geojson",
+        "n": 4,
+        "size_bytes": 25500,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
+      }
+    },
     "texas": {
       "file": "texas_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/texas_pv_new_leads.geojson",
-      "n": 2963,
-      "size_bytes": 3343111,
+      "n": 1559,
+      "size_bytes": 1677805,
       "osm_as_of": "2026-11-10",
       "min_distance_m": 100,
-      "made": "2026-11-13",
+      "made": "2026-11-20",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
         "cap_deg": 30.0,
         "dropped": 0,
         "review": 0,
-        "no_dem": 8
+        "no_dem": 3
       },
       "lowconf": {
         "placement": "no_building",
         "max_confidence": 0.9,
-        "dropped": 3209
+        "dropped": 506
       },
       "blobs": {
         "file": "texas_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/texas_pv_blob_leads.geojson",
-        "n": 844,
-        "size_bytes": 5507957,
+        "n": 93,
+        "size_bytes": 460687,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "texas_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/texas_pv_confirmed_leads.geojson",
+        "n": 111,
+        "size_bytes": 827124,
+        "n_solar_farm": 63,
+        "n_large_installation": 48,
+        "area_m2": 109197327.1,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 142,
+        "blobs": 94
       }
     },
     "turkiye": {
       "file": "turkiye_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/turkiye_pv_new_leads.geojson",
       "n": 15003,
-      "size_bytes": 19835745,
+      "size_bytes": 20510880,
       "osm_as_of": "2026-10-27",
       "min_distance_m": 100,
-      "made": "2026-11-04",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -577,20 +1126,63 @@
       },
       "blobs": {
         "file": "turkiye_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/turkiye_pv_blob_leads.geojson",
-        "n": 774,
-        "size_bytes": 3886457,
+        "n": 1,
+        "size_bytes": 3701,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "turkiye_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/turkiye_pv_confirmed_leads.geojson",
+        "n": 396,
+        "size_bytes": 1991624,
+        "n_solar_farm": 396,
+        "n_large_installation": 0,
+        "area_m2": 89793000.3,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 377
+      }
+    },
+    "united_kingdom": {
+      "file": "united_kingdom_pv_new_leads.geojson",
+      "n": 6360,
+      "size_bytes": 5648951,
+      "osm_as_of": "2026-11-24",
+      "min_distance_m": 100,
+      "made": "2026-11-28",
+      "steep": {
+        "slope_deg": 15.0,
+        "max_area_m2": 1000.0,
+        "cap_deg": 30.0,
+        "dropped": 48,
+        "review": 70,
+        "no_dem": 1
+      },
+      "lowconf": {
+        "placement": "no_building",
+        "max_confidence": 0.9,
+        "dropped": 0
+      },
+      "blobs": {
+        "file": "united_kingdom_pv_blob_leads.geojson",
+        "n": 73,
+        "size_bytes": 457450,
+        "min_area_m2": 100000.0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 0
       }
     },
     "vietnam": {
       "file": "vietnam_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/vietnam_pv_new_leads.geojson",
       "n": 4328,
-      "size_bytes": 5751652,
+      "size_bytes": 5946412,
       "osm_as_of": "2026-09-18",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -606,20 +1198,32 @@
       },
       "blobs": {
         "file": "vietnam_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/vietnam_pv_blob_leads.geojson",
-        "n": 56,
-        "size_bytes": 277157,
+        "n": 0,
+        "size_bytes": 204,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "vietnam_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/vietnam_pv_confirmed_leads.geojson",
+        "n": 32,
+        "size_bytes": 149064,
+        "n_solar_farm": 32,
+        "n_large_installation": 0,
+        "area_m2": 5114557.2,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 24
       }
     },
     "yemen": {
       "file": "yemen_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/yemen_pv_new_leads.geojson",
-      "n": 1036,
-      "size_bytes": 920911,
+      "n": 931,
+      "size_bytes": 796044,
       "osm_as_of": "2026-10-31",
       "min_distance_m": 100,
-      "made": "2026-11-02",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -635,20 +1239,32 @@
       },
       "blobs": {
         "file": "yemen_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/yemen_pv_blob_leads.geojson",
-        "n": 6,
-        "size_bytes": 25053,
+        "n": 0,
+        "size_bytes": 202,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "yemen_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/yemen_pv_confirmed_leads.geojson",
+        "n": 48,
+        "size_bytes": 84183,
+        "n_solar_farm": 5,
+        "n_large_installation": 43,
+        "area_m2": 3313179.8,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 62,
+        "blobs": 1
       }
     },
     "zambia": {
       "file": "zambia_pv_new_leads.geojson",
-      "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/zambia_pv_new_leads.geojson",
       "n": 199,
-      "size_bytes": 346203,
+      "size_bytes": 355158,
       "osm_as_of": "2026-08-06",
       "min_distance_m": 100,
-      "made": "2026-11-01",
+      "made": "2026-11-19",
       "steep": {
         "slope_deg": 15.0,
         "max_area_m2": 1000.0,
@@ -664,10 +1280,23 @@
       },
       "blobs": {
         "file": "zambia_pv_blob_leads.geojson",
-        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-01b/zambia_pv_blob_leads.geojson",
-        "n": 73,
-        "size_bytes": 471992,
+        "n": 0,
+        "size_bytes": 203,
         "min_area_m2": 100000.0
+      },
+      "confirmed": {
+        "file": "zambia_pv_confirmed_leads.geojson",
+        "url": "https://github.com/open-energy-transition/earthpv/releases/download/pv-new-leads-2026-11-02/zambia_pv_confirmed_leads.geojson",
+        "n": 1,
+        "size_bytes": 2843,
+        "n_solar_farm": 1,
+        "n_large_installation": 0,
+        "area_m2": 107968.1,
+        "mapped_since": 0
+      },
+      "judged_not_pv": {
+        "leads": 0,
+        "blobs": 72
       }
     }
   },

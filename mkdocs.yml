@@ -5,14 +5,15 @@ site_url: https://open-energy-transition.github.io/earthpv/
 repo_url: https://github.com/open-energy-transition/earthpv
 repo_name: open-energy-transition/earthpv
 edit_uri: edit/main/docs/
-# Kept in the repository, not published: the open-items register (CLAUDE.md points agents
-# at it), the Gujarat page the India atlas superseded, the never-run Europe campaign plan,
-# and atlas snapshots nothing links to (owner requests 2026-10-18/19).
+# Kept in the repository, not published: the Gujarat page the India atlas superseded, the
+# never-run Europe campaign plan, and atlas snapshots nothing links to (owner requests
+# 2026-10-18/19). The open-items register is published again, outside the nav (owner,
+# 2026-12-02).
 exclude_docs: |
-  /open-questions.md
   /results/gujarat.md
   /issues/europe-download-campaign.md
   /issues/europepv-synchronous-area-plan.md
+  /issues/europepv-below-400-plan.md
   /assets/interactive/gujarat_pv_atlas.html
   /assets/interactive/pakistan_evidence_atlas_DEFECTIVE_edgeflag_20260920.html
   /assets/interactive/pakistan_evidence_atlas_EDGEFIX_20260920.html
@@ -28,9 +29,9 @@ theme:
   language: en
   logo: assets/figures/earthpv-logo-mark-white.png
   favicon: assets/figures/favicon.png
-  # No webfont: the interactive result pages embedded here set their own faces to
-  # system-ui / ui-monospace, and extra.css points Material at the same stacks so text
-  # matches across an iframe boundary. Also drops the Google Fonts request.
+  # No Google webfont: extra.css serves the atlases' own faces (Source Sans 3, Source
+  # Serif 4) from assets/fonts/ so text matches across an iframe boundary, and this drops
+  # Material's Roboto and its Google Fonts request.
   font: false
   icon:
     repo: fontawesome/brands/github
@@ -46,21 +47,23 @@ theme:
     - content.code.annotate
     - search.suggest
     - search.highlight
+  # Dark is the default (owner, 2026-11-18): the first entry, with no `media`, is what a first
+  # visit opens on, whatever the system's theme. The switch keeps the reader's choice.
+  # docs/overrides/partials/palette-default.html forgets a palette stored under the old
+  # system-keyed entries, and landing.html writes this same order (dark 0, light 1).
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
+    - scheme: slate
       primary: custom
       accent: custom
       toggle:
         icon: material/weather-sunny
         name: Switch to light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
 
 extra_css:
   - assets/stylesheets/extra.css
@@ -150,23 +153,37 @@ nav:
       - Bronze:
           - Germany: atlas-germany.md
           - France: atlas-france.md
+          - Australia: atlas-australia.md
+          - Austria: atlas-austria.md
           - Belgium: atlas-belgium.md
           - California: atlas-california.md
+          - Chile: atlas-chile.md
+          - Croatia: atlas-croatia.md
+          - Czechia: atlas-czechia.md
           - Denmark: atlas-denmark.md
           - Egypt: atlas-egypt.md
+          - Greece: atlas-greece.md
+          - Hungary: atlas-hungary.md
           - India: atlas-india.md
+          - Indonesia: atlas-indonesia.md
           - Italy: atlas-italy.md
           - Luxembourg: atlas-luxembourg.md
+          - Mexico: atlas-mexico.md
           - Morocco: atlas-morocco.md
           - Namibia: atlas-namibia.md
           - Netherlands: atlas-netherlands.md
           - Nigeria: atlas-nigeria.md
           - Poland: atlas-poland.md
           - Portugal: atlas-portugal.md
+          - Slovakia: atlas-slovakia.md
+          - Slovenia: atlas-slovenia.md
           - South Africa: atlas-south-africa.md
           - Spain: atlas-spain.md
+          - Sweden: atlas-sweden.md
+          - Switzerland: atlas-switzerland.md
           - Texas: atlas-texas.md
           - Turkey: atlas-turkiye.md
+          - United Kingdom: atlas-united-kingdom.md
           - Vietnam: atlas-vietnam.md
           - Yemen: atlas-yemen.md
           - Zambia: atlas-zambia.md
@@ -174,16 +191,25 @@ nav:
   # How the community adds the OpenStreetMap ground truth the atlases are calibrated on,
   # right after the atlases whose Silver/Bronze notes link here. contribute/index.md keeps
   # the old /contribute/ URL, which the atlas popups and the README link to.
-  - Contribute Data:
+  # Ordered by the mapping flywheel's stages (contribute/index.md): check the leads (3),
+  # map calibration areas (4), share local data (5), then running the pipeline yourself.
+  # The imagery page, the data registry and the bought-imagery page keep their old URLs
+  # (bought-imagery-calibration.md and data-registry.md sit at the docs root).
+  - Contribute:
       - contribute/index.md
-      - Build an atlas on your PC: contribute/new-atlas.md
+      - Check large installations: contribute/review.md
+      - Map the leads: contribute/leads.md
+      - Map a calibration area: contribute/calibration-areas.md
       - Map with iD: contribute/id.md
       - Map with JOSM: contribute/josm.md
-      - Map the leads with JOSM: contribute/leads.md
-      - Judge large installations: contribute/review.md
+      - Imagery you may use: contribute/imagery.md
       - Draw your own area: contribute/draw-area.md
       - Report and verify: contribute/report.md
       - Follow area activity: contribute/activity.md
+      - Share a local dataset: contribute/local-data.md
+      - Country data registry: data-registry.md
+      - Calibration data from bought imagery: bought-imagery-calibration.md
+      - Build an atlas on your PC: contribute/new-atlas.md
       - Register an area (maintainers): contribute/maintainers.md
   # Then how the shipped pipeline actually works, with its reference pages.
   - How it works:
@@ -209,7 +235,6 @@ nav:
       - Pretrained model: pretrained-model.md
       - Tutorial: tutorial.md
       - Setup New Country: reproduce.md
-      - Country data registry: data-registry.md
   # History last: what was tried, and what is still undecided. Every page under
   # Experiments carries a status banner, because several describe a pipeline that has
   # since been replaced.

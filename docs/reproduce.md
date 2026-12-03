@@ -9,9 +9,13 @@ runs here are network-bound or GPU-bound for hours.
 
 ## Requirements
 
-* An NVIDIA GPU for training and inference. The project targets a **GTX 1060 (Pascal,
-  sm_61)**, which is why PyTorch is pinned to **cu126** wheels: CUDA 13 dropped Pascal
-  support. Anything newer works and needs no change.
+* A GPU for training, and ideally for inference. The project targets an NVIDIA **GTX 1060
+  (Pascal, sm_61)**, which is why PyTorch is pinned to **cu126** wheels: CUDA 13 dropped
+  Pascal support. Anything newer works and needs no change. An AMD card works through the
+  `ml-rocm` environment (ROCm 6.3), and inference with the released model also runs on the
+  CPU (`ml-cpu`), about three times slower than the 1060 and with the same detections;
+  training on a CPU is not practical. See
+  [No NVIDIA card?](contribute/new-atlas.md#no-nvidia-card).
 * Disk. `data/` is gitignored and expected on a fast local or external drive. Chips,
   composites, models and predictions run from multi-GB to multi-hundred-GB.
 * Nothing else. The already-configured AOIs reuse imagery a sibling project downloaded on
@@ -23,7 +27,7 @@ runs here are network-bound or GPU-bound for hours.
 ```bash
 pixi install              # data pipeline: DuckDB, geopandas, rasterio, odc-stac
 pixi install -e ml        # adds PyTorch cu126 and TerraTorch, a multi-GB solve
-pixi run -e ml gpu-check  # confirms torch.cuda.is_available() and the device name
+pixi run -e ml gpu-check  # names the device infer and train will use
 ```
 
 Two environments share one solve group. `default` has no PyTorch and covers every data and
@@ -31,6 +35,13 @@ network stage; `ml` adds torch and terratorch and is only needed for `train`, `i
 `evaluate` and `hard-negatives`. On long runs, calling
 `.pixi/envs/ml/bin/python -m earthpv.cli ...` directly skips pixi's per-invocation
 overhead.
+
+Without an NVIDIA card, install `ml-cpu` (PyTorch's CPU-only wheels) or `ml-rocm` (AMD, ROCm
+6.3) instead of `ml`, and use that name wherever this page says `-e ml`. Each solves on its
+own, with the model libraries (TerraTorch, Lightning, timm, segmentation-models-pytorch)
+pinned to the versions `ml` locks. The code needs no switch: `infer`, `train` and `evaluate`
+use the GPU whenever PyTorch sees one, which a ROCm build reports for an AMD card, and the
+CPU otherwise.
 
 A third environment, `docs`, builds this site and is independent of both.
 
@@ -41,13 +52,18 @@ checkpoint is published as a GitHub release:
 pixi run fetch-model      # -> data/models/release/earthpv_segmentation_v28.ckpt, SHA-256 checked
 ```
 
+The TerraMind released before it stays available as the alternative,
+`pixi run fetch-model -- --model terramind`
+([when to use it](pretrained-model.md#the-terramind-alternative-v14)).
+
 Every `--checkpoint` below can point at it. What it was trained on, how it was chosen and
 where it is weak are on [Pretrained model](pretrained-model.md).
 
 ## Smoke test first
 
 A complete, minutes-long pass through every stage that touches the GPU. Do this on a fresh
-checkout before committing to a multi-hour run.
+checkout before committing to a multi-hour run. Without a GPU the training step can take an
+hour or more: skip it, and run `evaluate` on the released checkpoint instead.
 
 ```bash
 pixi run earthpv labels --aoi freiburg                    # tiny bbox, seconds
@@ -190,19 +206,24 @@ the [experiments register](experiments.md) are optional extras, not alternative 
     # The solar farm review, a step of every run. Model outlines above the 100,000 m² merge
     # cap with no mapped solar nearby count only once a person judges them solar or they are
     # mapped. `draw` queues every one, largest first, and writes a review package on disk:
-    # four panels per outline (Sentinel-2 composite, its 10 m detail, false colour, Esri with
-    # its capture date) and a page to judge them in, one key per verdict.
+    # three Sentinel-2 panels per outline (the composite, its 10 m detail, false colour) and
+    # a page to judge them in, one key per verdict, plus a JOSM layer of the same outlines.
+    # A verdict rests on Sentinel-2 alone (owner, 2026-11-20): `apply` refuses the export
+    # of an older page, which showed Esri imagery.
     pixi run blob-review draw --aoi india
     #   open data/oversize_review/index.html (every country), judge as many as you like, export
     pixi run blob-review apply --aoi india --reviewer "<name>" --verdicts <the export>
     pixi run blob-review status                         # what each country has left
-    # The large installation review, a step of every run too: the same page for the leads
-    # from 10,000 m² up to the cap, rooftop and ground. These already count at their size
-    # bin's P(real); a verdict replaces it for its own lead (solar 1, not solar 0), and the
-    # bin's recall still applies. Any named reviewer's verdict counts.
+    # The large installation review, a step of every run too, for the leads from 10,000 m²
+    # up to the cap, rooftop and ground: reviewed in JOSM while mapping them into
+    # OpenStreetMap. `draw` writes the JOSM layer (no upload, no download); a lead mapped
+    # counts from the map once the country's solar is pulled again, one marked
+    # earthpv:review=not_pv leaves the review and keeps its size bin's P(real).
     pixi run large-review draw --aoi india
-    #   open data/large_review/index.html, judge, export
-    pixi run large-review apply --aoi india --reviewer "<name>" --verdicts <the export>
+    #   open data/large_review/india/india_large_review.osm in JOSM, map, mark, save the layer
+    pixi run large-review apply --aoi india --reviewer "<name>" --josm <the saved layer>
+    #   after a new OpenStreetMap pull, apply again with it as --labels <the new pull>
+    #   (`package --page` adds a Sentinel-2 page whose verdicts replace a lead's P(real))
     pixi run earthpv density --aoi india --districts    # no --force: the cells stay valid
 
     # Optional precision upgrade for the bins below 1,000 m², where glint is blind:
@@ -219,6 +240,11 @@ the [experiments register](experiments.md) are optional extras, not alternative 
     yet, stop here and run step 15 without any `--sub400-*`/`--ge400-roof-cells` flag:
     that gives the &ge; 400 m&sup2;-only atlas, which is still this workflow's output
     for that country -- steps 10-14 need quadrats to exist first.
+
+    Calibration areas are mapped in OpenStreetMap ([Map a calibration
+    area](contribute/calibration-areas.md)), the recommended way. Where the free imagery is
+    too old or too soft to map from, [Calibration data from bought
+    imagery](bought-imagery-calibration.md) describes the alternative.
 
 === "10. Roof classifier"
 
@@ -313,7 +339,17 @@ the [experiments register](experiments.md) are optional extras, not alternative 
     in step 14's `ge400_roof_incremental_buildings.parquet` and says so when it is missing.
     `--legacy-seg-dedup` reproduces the earlier figures.
 
+    **Then decide the roof size floor** (since 2026-12-03). Below some roof size the score
+    prices PV no better than the roof's area alone; `scripts/roofclf_size_floor_test.py`
+    finds that size, holding out one pricing area at a time against a roof-area null (the
+    rule is in the script's header), and writes it to
+    `results/roofclf_size_floor_test/<aoi>/summary.json`. This step applies it by default
+    and refuses to run when the test is missing or was run on another fit; roofs under the
+    floor are not priced, and the atlas says "not measured" there. `--size-floor-m2` overrides
+    it for a research run.
+
     ```bash
+    pixi run python scripts/roofclf_size_floor_test.py --aoi pakistan
     pixi run earthpv sub400-capacity --aoi pakistan \
         --osm-solar data/labels/pakistan_overpass_solar.parquet
     ```
@@ -605,6 +641,10 @@ re-parses the file so a malformed insert fails immediately rather than three sta
   surat_thani:
     bbox: [98.5, 7.8, 101.0, 10.2]
     division: { name: Surat Thani, country: TH, subtype: region, iso3: THA }
+    # On the global 0.1 degree lattice (earthpv.global_grid), so this country's cells are
+    # global cells and its atlas combines with its neighbours' without re-binning. Never
+    # change it once compose has run: it names every cell.
+    grid_origin: [98.5, 7.8]
 ```
 
 The absence of a `source_region` key is what routes everything through the open fetchers.
@@ -616,6 +656,14 @@ specific to the development machine and not something a new region needs.
     `buildings.py` only covers the countries that predate this script, so a new area
     without an explicit `iso3` will fail at the density stage rather than at setup.
     `new_region.py add` writes it for you.
+
+!!! tip "Keep `grid_origin` on whole tenths of a degree"
+    Compose names every 0.1 degree cell from the area's lower-left corner. With the corner
+    on a whole tenth of a degree, the cells are the same global cells every other country
+    uses, so a regional atlas (`earthpv combine-atlas`) can sum neighbours cell by cell.
+    `new_region.py add` writes such a corner, and `compose` refuses to start an area whose
+    grid is off it (`EARTHPV_ALLOW_OFF_LATTICE=1` overrides). Never change it after the
+    first compose: it would rename every cell.
 
 ### Step 2: get the runbook
 
@@ -735,6 +783,7 @@ what actually uses it:
 ```bash
 pixi run earthpv roof-classifier --aoi surat_thani
 pixi run earthpv roofclf-score-national --aoi surat_thani     # long: hours at country scale
+pixi run python scripts/roofclf_size_floor_test.py --aoi surat_thani   # the roof size floor
 pixi run earthpv sub400-capacity --aoi surat_thani \
     --osm-solar <national OSM/Overpass solar pull>
 pixi run earthpv atlas --aoi surat_thani \
@@ -765,6 +814,18 @@ Its leads (`ground_leads.geojson`) are useful at once for mapping. Pass
 `--ground-cells data/groundclf/surat_thani/capacity/ground_cells.parquet` to
 `earthpv atlas` to add its capacity to Best inside its calibration domain; with fewer than
 three completely mapped farm areas the page carries a stated judgement for its interval.
+
+### Combine it with its neighbours
+
+A country's atlas can join a regional one: list it under `members` in a
+`configs/combined/<name>.yaml` and run `earthpv combine-atlas --config <that file>`. Each
+member is first rebuilt from its own density run and must reproduce its published Verified
+and Best, then is rebuilt on the global grid with its detections and mapped installations
+counted inside its own border only (its own page keeps the cells touching the border
+whole, so it also counts the strip just beyond). The members are summed per cell with one
+joint 90% interval. Output: `data/combined/<name>/` (`cells.geoparquet`, `totals.json` and a
+map page). `earthpv atlas` records its inputs in `<density dir>/evidence_atlas_inputs.json`,
+so a member needs no config keys beyond those that differ.
 
 ### Step 7: publish it on this site
 
@@ -886,9 +947,10 @@ without it a number has no evidence behind it, and it is the one step no agent c
 you. The solar farm review (`pixi run blob-review`, in the density step) is the other step of
 that kind, but you can stop it whenever you like: a very large outline nobody has judged
 stays out of the capacity figures, so the atlas is honest at any point, and each park judged
-adds to it. The large installation review (`pixi run large-review`) is its companion for the
-outlines from 1 ha up to 10 ha: those already count at their size class's share, so it can
-be left at any point too ([Judge large installations](contribute/review.md)).
+adds to it. The large installation review (`pixi run large-review`, in JOSM, mapping the real
+installations into OpenStreetMap) is its companion for the outlines from 1 ha up to 10 ha:
+those already count at their size class's share, so it can be left at any point too
+([Check large installations](contribute/review.md)).
 
 ### 3. Build the data pack
 
@@ -1032,6 +1094,28 @@ These are the things that cost time on this project.
       -p WorkingDirectory=/path/to/earthpv bash scripts/compose_loop.sh
     ```
 
+**Pause the downloads, not the training.** When the network is needed for something else,
+freeze every running download and let it continue later:
+
+```bash
+pixi run pause-downloads     # freeze compose, the country queues, label pulls and fetches
+pixi run downloads-status    # each download unit, paused or not, with compose's cell count
+pixi run resume-downloads    # continue where they stopped
+```
+
+`scripts/downloads.sh` finds the jobs by unit name (`earthpv-compose-*`, the queues,
+`*-labels*`, `*-vida`, `earthpv-geofabrik-*`, `*-fetch*`), so it covers units launched with
+`systemd-run --user` as above, including the next country's compose, without naming them. It
+uses systemd's freezer (`systemctl --user freeze` and `thaw`): processes stop where they are
+and nothing is killed. Training, inference and every other compute step keep running. A unit
+with a process on the GPU is never frozen, because a frozen trainer was once killed by
+systemd-oomd and its unit could neither thaw nor restart; to pause training, stop it cleanly
+and resume from `last.ckpt`. Each compose pass runs under a wall-clock `timeout` (an hour in
+the country queue) whose clock keeps running while frozen, so after a longer pause the pass
+exits as soon as it thaws and `compose_loop.sh` starts a fresh one with a new signing token;
+finished cells are kept. A unit killed while frozen, for example by the out-of-memory killer,
+has to be relaunched, and compose resumes where it stopped.
+
 **Planetary Computer has frequent multi-hour outages**, either Azure Front Door 504s or
 requests that hang with no error at all. Every network-bound stage is resumable by design,
 with temp-then-rename writes and per-cell or per-target skip-if-exists. The practical
@@ -1066,6 +1150,7 @@ burned masks, not a runtime parameter.
 | `screenshot_pages.py` | Render the interactive HTML pages to PNG with headless Firefox, for the README. |
 | `new_region.py` | Preflight the four open data sources for a new area, register it in `configs/aoi.yaml`, print its runbook. See [Scale to a new country](#scale-to-a-new-country). |
 | `compose_loop.sh` | Auto-restarts `compose` every 30 minutes for a fresh token; exits on target reached, clean completion, or three no-progress cycles. Takes `[AOI] [TARGET_CELLS] [MIN_BUILDINGS]`. |
+| `downloads.sh` | `pause`, `resume` or `status` of every running download unit (`pixi run pause-downloads`, `resume-downloads`, `downloads-status`). Never freezes a unit on the GPU. |
 | `rebuild_training.sh` | Rebuilds an area's chips after its compose finishes, then remerges the combined training index. |
 | `infer_after_compose.sh` | Waits for compose, then chains infer into postprocess into export. |
 | `run_preboom_pipeline.sh` | The full two-epoch pipeline behind marker-file resumability. |

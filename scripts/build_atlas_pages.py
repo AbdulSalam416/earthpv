@@ -21,14 +21,15 @@ the navigation and the badge on the map cannot disagree:
 - **Bronze**: 400 m2 and up only, with no local calibration.
 
 Gold and Silver also need the leads mapped in OpenStreetMap to localize the model (owner,
-2026-11-01; `atlas.leads_retrained`): a third of a lead file's leads and of its very large
-outlines with a verdict, and the segmentation model retrained on that mapping once, one turn
-of the mapping flywheel. It replaced "every lead checked" (2026-10-31). A page whose
+2026-11-01; `atlas.leads_retrained`): a third of a lead file's leads of 1 ha and up and of
+its very large outlines with a verdict (owner, 2026-11-19: the two review pages' outlines),
+and the segmentation model retrained on that mapping once, one turn of the mapping flywheel.
+It replaced "every lead checked" (2026-10-31). A page whose
 calibration earns more than Bronze but lacks it shows Bronze, and its badge keeps the earned
 tier as `data-earned`; its banner says what is missing (`atlas.lead_rule_gaps`).
 
 Silver and Bronze pages open with a banner of two short sentences saying what is not yet
-calibrated or verified, and one link to where a reader can help in the Contribute Data
+calibrated or verified, and one link to where a reader can help in the Contribute
 section (docs/contribute/; owner, 2026-11-06).
 `docs/atlas-quality-levels.md` lists every criterion and ends on the flywheel figure the
 levels follow (`quality_page`); the switcher links it.
@@ -65,23 +66,37 @@ ATLASES = [
      "Pakistan PV evidence atlas: best estimate by 0.1-degree cell"),
     ("atlas-germany", "Germany", "germany_pv_evidence_atlas.html", None),
     ("atlas-france", "France", "france_pv_evidence_atlas.html", None),
+    ("atlas-australia", "Australia", "australia_pv_evidence_atlas.html", None),
+    ("atlas-austria", "Austria", "austria_pv_evidence_atlas.html", None),
     ("atlas-belgium", "Belgium", "belgium_pv_evidence_atlas.html", None),
     ("atlas-california", "California", "california_pv_evidence_atlas.html", None),
+    ("atlas-chile", "Chile", "chile_pv_evidence_atlas.html", None),
+    ("atlas-croatia", "Croatia", "croatia_pv_evidence_atlas.html", None),
+    ("atlas-czechia", "Czechia", "czechia_pv_evidence_atlas.html", None),
     ("atlas-denmark", "Denmark", "denmark_pv_evidence_atlas.html", None),
     ("atlas-egypt", "Egypt", "egypt_pv_evidence_atlas.html", None),
+    ("atlas-greece", "Greece", "greece_pv_evidence_atlas.html", None),
+    ("atlas-hungary", "Hungary", "hungary_pv_evidence_atlas.html", None),
     ("atlas-india", "India", "india_pv_evidence_atlas.html", None),
+    ("atlas-indonesia", "Indonesia", "indonesia_pv_evidence_atlas.html", None),
     ("atlas-italy", "Italy", "italy_pv_evidence_atlas.html", None),
     ("atlas-luxembourg", "Luxembourg", "luxembourg_pv_evidence_atlas.html", None),
+    ("atlas-mexico", "Mexico", "mexico_pv_evidence_atlas.html", None),
     ("atlas-morocco", "Morocco", "morocco_pv_evidence_atlas.html", None),
     ("atlas-namibia", "Namibia", "namibia_pv_evidence_atlas.html", None),
     ("atlas-netherlands", "Netherlands", "netherlands_pv_evidence_atlas.html", None),
     ("atlas-nigeria", "Nigeria", "nigeria_pv_evidence_atlas.html", None),
     ("atlas-poland", "Poland", "poland_pv_evidence_atlas.html", None),
     ("atlas-portugal", "Portugal", "portugal_pv_evidence_atlas.html", None),
+    ("atlas-slovakia", "Slovakia", "slovakia_pv_evidence_atlas.html", None),
+    ("atlas-slovenia", "Slovenia", "slovenia_pv_evidence_atlas.html", None),
     ("atlas-south-africa", "South Africa", "south_africa_pv_evidence_atlas.html", None),
     ("atlas-spain", "Spain", "spain_pv_evidence_atlas.html", None),
+    ("atlas-sweden", "Sweden", "sweden_pv_evidence_atlas.html", None),
+    ("atlas-switzerland", "Switzerland", "switzerland_pv_evidence_atlas.html", None),
     ("atlas-texas", "Texas", "texas_pv_evidence_atlas.html", None),
     ("atlas-turkiye", "Turkey", "turkiye_pv_evidence_atlas.html", None),
+    ("atlas-united-kingdom", "United Kingdom", "united_kingdom_pv_evidence_atlas.html", None),
     ("atlas-vietnam", "Vietnam", "vietnam_pv_evidence_atlas.html", None),
     ("atlas-yemen", "Yemen", "yemen_pv_evidence_atlas.html", None),
     ("atlas-zambia", "Zambia", "zambia_pv_evidence_atlas.html", None),
@@ -159,6 +174,11 @@ TIER_NOTE = {
 # 2026-11-01; it replaced "every lead checked"). SMALL_GAP says what its calibration leaves
 # out; LEADS_NEED what the lead rule still asks, keyed by `atlas.lead_rule_gaps`.
 LEADS_WARNING = "<strong>This Bronze atlas is not yet verified.</strong> {small}, and {needs}."
+# A page that earned Gold but shows Silver because solar glint has not yet been measured on
+# enough of its large installations (owner, 2026-11-19; atlas.glint_surveyed).
+GLINT_WARNING = ("<strong>This atlas earned Gold on its calibration.</strong> It shows Silver "
+                 "until solar glint has been measured from space on enough of its large "
+                 "installations.")
 SMALL_GAP = {
     # Germany: none since the owner declared its half below 400 m2 validated (2026-11-13), so
     # its banner reads "It earned Silver on its calibration".
@@ -166,15 +186,17 @@ SMALL_GAP = {
     "Yemen": "Small rooftop systems are not estimated",
 }
 LEADS_NEED = {
-    ("leads_mapped", "leads_retrained"): "too few of its leads are mapped in OpenStreetMap",
+    ("leads_mapped", "leads_retrained"): "too few of its large leads have been checked",
     ("leads_retrained",): "the model is not yet retrained on the mapped leads",
 }
-# Where a reader can help: the Contribute Data section (docs/contribute/).
+# Where a reader can help: the Contribute section (docs/contribute/).
 CTA = {
-    "calibrate": '<a class="atlas-tier-cta" href="../contribute/">Contribute data: map a '
-                 'calibration area &rarr;</a>',
-    "leads": '<a class="atlas-tier-cta" href="../contribute/leads/">Contribute data: map the '
-             'model\'s leads &rarr;</a>',
+    "calibrate": '<a class="atlas-tier-cta" href="../contribute/calibration-areas/">Contribute: '
+                 'map a calibration area &rarr;</a>',
+    # The lead rule counts the review pages' outlines (owner, 2026-11-19), so a reader
+    # helps it most by judging them.
+    "leads": '<a class="atlas-tier-cta" href="../contribute/review/">Contribute: judge the '
+             'large installations &rarr;</a>',
 }
 
 def _href(stem: str) -> str:
@@ -222,7 +244,14 @@ def page(stem: str, country: str, html: str, title: str | None) -> str:
     parts = ["---", f'title: "EarthPV: {country}"', "hide:", "  - navigation", "  - toc",
              "---", "", '<div class="page-full-bleed fit" markdown>', switcher(stem)]
     earned = earned_of(html)
-    if earned != tier:
+    if earned == "gold" and tier == "silver" and not atlas.lead_rule_gaps(aoi_of(html)):
+        # Gold's glint rule (atlas.glint_surveyed): not a reader's to do, so the usual link.
+        if atlas.glint_surveyed(aoi_of(html))["met"]:
+            raise SystemExit(f"{html}: its badge shows silver below the gold it earned, but "
+                             "its config meets the glint rule; re-badge it first "
+                             "(scripts/patch_atlas_leads.py)")
+        parts.append(banner(tier, GLINT_WARNING, CTA["calibrate"]))
+    elif earned != tier:
         gaps = tuple(atlas.lead_rule_gaps(aoi_of(html)))
         if not gaps:
             raise SystemExit(f"{html}: its badge shows {tier}, below the {earned} it earned, "
@@ -294,17 +323,18 @@ CRITERIA = {
          "bright and touching into one shape, so it is as often a sheet of false alarms as a "
          "solar park the map does not have yet. A blob counts towards capacity only once it "
          "is mapped in OpenStreetMap or a person has judged it solar on the Sentinel-2 "
-         "imagery the model saw; until then it is a lead in a file of its own.",
+         "imagery the model saw; until then it is an unchecked lead.",
          "`density.load_oversize_admission`, `scripts/oversize_review.py`"),
         ("Plausibility gate",
          "Before publication each region's ground-mount to rooftop ratio and its "
          "single-cell concentration are checked; a failure is looked at and stated on the "
          "page.",
          "`earthpv check-density`"),
-        ("Mapping leads published",
+        ("Mapping leads drawn up",
          "The model's outlines more than 100 m from any solar installation in "
-         "OpenStreetMap, in two files: the leads, most promising first, and the very large "
-         "outlines, largest first. Leads under 1,000 m&sup2; on ground steeper "
+         "OpenStreetMap. Mappers are offered only those a person has judged solar on the "
+         "country's review pages, in one file, largest first; an outline judged not solar "
+         "is dropped. Leads under 1,000 m&sup2; on ground steeper "
          "than 15&deg; are left out (shaded slopes and cliff edges read like panels); "
          "larger ones on steep ground stay, marked <code>steep_review</code>, because a "
          "solar farm can stand on a mountainside, unless the ground is steeper than 30&deg;, "
@@ -319,12 +349,12 @@ CRITERIA = {
          "where every visible panel is mapped (Rule 1).",
          "`atlas.derive_validation_score`"),
         ("Leads mapped to localize the model",
-         "The mapping flywheel has turned at least once: people have checked about a third "
-         "of a lead file's leads, working down from the top, and a third of its very large "
-         "outlines, largest first, mapping the real installations in OpenStreetMap and "
-         "judging the rest not solar; and the localized segmentation model has been trained "
-         "again on the country's OpenStreetMap solar, now holding that mapping. Until this is "
-         "recorded the atlas shows Bronze, whatever its calibration earns.",
+         "The mapping flywheel has turned at least once: people have checked a third of a "
+         "lead file's leads of 1 ha and up, largest first, reviewing them in JOSM and "
+         "mapping the real installations into OpenStreetMap, and a third of its very large "
+         "outlines, judged on Sentinel-2 or mapped; and the localized segmentation model has "
+         "been trained again on the country's OpenStreetMap solar, now holding that mapping. "
+         "Until this is recorded the atlas shows Bronze, whatever its calibration earns.",
          "`validation.retrained_on_leads` in `configs/atlas/<aoi>.yaml`"),
     ],
     "gold": [
@@ -350,6 +380,18 @@ CRITERIA = {
          "`scripts/tile_roofclf_detections_geojson.py`, "
          "`results/roofclf_random_validation_log.csv`, `scripts/export_roofclf_points.py`; "
          "owner judgement, `validation.score`"),
+        ("Solar glint measured on the large installations",
+         "Sentinel-2 catches the sun's reflection off a panel on the few dates when sun, panel "
+         "and satellite line up: a check from space that is independent of the model and of "
+         "the mappers, and the only one that measures how the panels are tilted and turned. A "
+         "glint survey has read at least ten clear scenes over a census or a random draw of "
+         "the installations of 1 ha and more mapped in OpenStreetMap, which carry most of the "
+         "capacity: at least a third of them, never fewer than 100 (all of them where a "
+         "country has fewer), and 1,000 where a third would be more. Whether a panel pose "
+         "then fits depends on latitude, season and tilt, so it is reported, not required. "
+         "Until this is recorded the atlas shows Silver.",
+         "`scripts/glint_pose_survey.py`, `scripts/glint_coverage.py`; "
+         "`validation.glint_survey` in `configs/atlas/<aoi>.yaml`"),
     ],
 }
 # The flywheel figure's alt text, as docs/how-it-works.md carries it (build_docs_figures.py
@@ -358,7 +400,8 @@ FLYWHEEL_ALT = (
     "The mapping flywheel: six numbered stations run clockwise round a ring with the "
     "OpenStreetMap logo at the hub. 1, detect from space with each country's TerraMind model "
     "and the small-installation classifiers. 2, publish the evidence atlas with mapping leads"
-    " and areas to map. 3, people map the leads of 400 square metres and more. 4, people map "
+    " and areas to map. 3, people check the leads, judging the largest on review pages and "
+    "mapping the real ones. 4, people map "
     "calibration areas completely. 5, people investigate local datasets such as registers and"
     " official statistics. 6, retrain the model and recalibrate on what was mapped. Arrows "
     "from stations 3 and 4 carry mapped panels into OpenStreetMap, and arrows out of it carry"
@@ -378,38 +421,68 @@ def quality_page() -> str:
            "against installations mapped by hand and by people looking at what the model "
            "found, not how much solar a country has. The levels add up: Silver needs everything Bronze asks for, and Gold "
            "everything Silver asks for. A country shows the highest level whose every "
-           "criterion it meets.", ""]
+           "criterion it meets.", "",
+           "Near its end, below the panel orientation, every atlas also carries a checklist, "
+           "*What has been checked so "
+           "far, and what is still open*: each step below and the two reviews, marked "
+           "done, under way or not yet, with the numbers behind it and the level that needs "
+           "it. It is read from the country's records (review verdicts, declarations, the "
+           "checks the pipeline ran) and refreshed whenever the page is patched, so it can be "
+           "ahead of the badge: a step done but not yet recorded shows as under way.", ""]
     heads = {"bronze": "Bronze: every published atlas",
              "silver": "Silver: Bronze, plus local ground truth and leads mapped to "
                        "localize the model",
-             "gold": "Gold: Silver, plus installations below 400 m&sup2;, checked by people"}
+             "gold": "Gold: Silver, plus installations below 400 m&sup2; checked by people, "
+                     "and glint measured from space"}
     for tier in ("bronze", "silver", "gold"):
         out += [f"## {heads[tier]}", "", "| Criterion | What it means | Where it is set |",
                 "| --- | --- | --- |"]
         out += [f"| **{n}** | {w} | {where} |" for n, w, where in CRITERIA[tier]]
         out.append("")
+    # Verdicts rest on imagery EarthPV may use for them (owner, 2026-11-20; 7705a24 wrote
+    # this section into the page, here it is the generator's own).
     out += ["## When a lead counts as checked", "",
-            "A lead is checked when a person has looked at it on recent high-resolution "
-            "imagery and either mapped the installation in OpenStreetMap or judged it not "
-            "solar. Rooftop leads in towns and leads beside roads deserve the same look as "
-            "the rest: dark asphalt junctions and shadows are the model's commonest false "
-            "alarms. Leads marked <code>steep_review</code> need a look at the terrain as "
-            "well. A very large outline is checked on the Sentinel-2 imagery the model saw as "
-            "well as on recent high-resolution imagery, since a park built after the "
-            "high-resolution capture shows only there; map the panels or the park's outline, "
-            "not the blob. The [lead mapping guide](contribute/leads.md) walks through a lead "
-            "file in JOSM.", "",
-            "## How much to map: a third", "",
-            "Mapping every lead does not pay: the real installations sit near the top of a "
-            "lead file, which is sorted most promising first, and the bottom is mostly false "
-            "alarms, above all among the small ones. Where people have worked through a lead "
-            "file, the top third held more than two thirds of the leads they went on to map in "
-            "Pakistan (385 of v3's 4,435 leads of July 2026) and nearly nine in ten in Yemen (246 of "
-            "2,259 in a week of October 2026); below it only 2 to 4% of leads were real. In "
-            "Germany, whose register locates every installation of 30 kW or more, the top "
-            "third holds 46% of the leads with a registered unit inside. So a third of the "
-            "leads, worked from the top, and a third of the very large outlines, largest "
-            "first, give the model most of what a full pass would. A maintainer records it as "
+            "A lead is checked when a person has looked at it and either mapped the "
+            "installation in OpenStreetMap or found it not solar. **A check EarthPV uses rests "
+            "on imagery it may use for that**: the Sentinel-2 imagery the model saw, free "
+            "Copernicus data, or the high-resolution imagery of an OpenStreetMap editor used "
+            "for what its licence allows, tracing into OpenStreetMap, so that what EarthPV "
+            "takes from it is the mapped installation. Since 20 November 2026 no verdict on "
+            "EarthPV's own figures is drawn from Google, Bing, Esri or Mapbox imagery; the "
+            "rooftop classifier's random-cell check under Gold still shows Esri and Mapbox and "
+            "has yet to move to imagery or mapping that allows it.", "",
+            "- **The large installations, 1 to 10 ha**, are reviewed in "
+            "[JOSM](contribute/review.md#the-large-installation-review-review-in-josm-while-mapping)"
+            " while mapping: the real ones are mapped into OpenStreetMap and from then on count "
+            "from the map at their real shape; a lead with no solar is marked so it leaves the "
+            "review, and keeps the share its size class turns out real. Rooftop leads in towns "
+            "and leads beside roads deserve the same look as the rest: dark asphalt junctions "
+            "and shadows are the model's commonest false alarms. Leads marked "
+            "<code>steep_review</code> need a look at the terrain as well.",
+            "- **The very large outlines, above 10 ha**, are judged on the country's "
+            "[solar farm review](contribute/review.md#the-solar-farm-review-judge-on-sentinel-2),"
+            " three Sentinel-2 pictures of the imagery the model saw, which also shows a park "
+            "built after any high-resolution capture. One judged not solar is dropped from the "
+            "lead files; one judged solar moves to the country's confirmed-lead file, the only "
+            "lead file mappers are offered, and is mapped from there: map the panels or the "
+            "park's outline, never the blob. What 10 m pixels cannot settle is left unsure, or "
+            "mapped.", "",
+            "Verdicts given on the review pages before 20 November 2026, which showed Esri "
+            "World Imagery beside Sentinel-2, stand as they were given; the checklist on each "
+            "atlas names them as given on the earlier review page. The "
+            "[lead mapping guide](contribute/leads.md) walks through mapping in JOSM.", "",
+            "## How much to check: a third of the large leads", "",
+            "Only the leads of 1 ha and up count, and the very large outlines above 10 ha: "
+            "they are the outlines of the two reviews, the large ones reviewed in JOSM and the "
+            "very large ones judged on Sentinel-2. Smaller leads reach neither, so they are "
+            "not counted. Checking "
+            "everything does not pay: where people worked through a whole ranked lead file, "
+            "the top third held more than two thirds of the leads they went on to map in "
+            "Pakistan (385 of v3's 4,435 leads of July 2026) and nearly nine in ten in Yemen "
+            "(246 of 2,259 in a week of October 2026), and below it only 2 to 4% of leads "
+            "were real. So a third of the large leads and a third of the very large outlines, "
+            "largest first, checked and the real ones mapped, is what a retrain needs. "
+            "A maintainer records it as "
             "`validation.retrained_on_leads`, naming the lead file, the shares checked and "
             "the model trained on the result. It needs doing once: it does not lapse when a "
             "new lead file is made.", "",
@@ -422,8 +495,9 @@ def quality_page() -> str:
             "- **Bronze: the wheel is set up.** A model trained on the country's own "
             "OpenStreetMap solar detects arrays from space (station 1), and the atlas is "
             "published with its mapping leads and the areas to map (station 2).",
-            "- **Silver: the wheel has turned once.** People check a third of the leads and "
-            "map the real installations (station 3), and the model is retrained on what they mapped "
+            "- **Silver: the wheel has turned once.** People check a third of the large leads, "
+            "reviewing them in JOSM and mapping the real installations, the very largest "
+            "judged on Sentinel-2 (station 3), and the model is retrained on what they mapped "
             "(station 6), so its next leads come from a model that has learned the country's "
             "own false alarms and missed arrays. The figures are checked against local "
             "ground truth: mapped installations, complete calibration areas (station 4) or a "
@@ -433,7 +507,8 @@ def quality_page() -> str:
             "mapped panel by panel (station 4), or a legally complete register (station 5), "
             "are what the small-installation estimate is fitted on and checked against. People "
             "then check the rooftop classifier's results directly, on cells drawn at random and "
-            "on its score for every building.", "",
+            "on its score for every building, and solar glint, caught from space, corroborates "
+            "the large installations and measures how their panels are mounted.", "",
             "Each further turn adds labels the model learns from and areas the estimates are "
             "fitted on, so a country moves up by being mapped. The first turn counts for good.",
             ""]

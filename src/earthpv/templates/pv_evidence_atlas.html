@@ -7,6 +7,10 @@
      by scripts/build_docs_figures.py, this one is configuration and can be refreshed by
      scripts/retemplate_atlas.py without touching a single figure. -->
 <script id="pv-layers" type="application/json">__LAYERS_JSON__</script>
+<!-- How the rooftop estimate below 400 m2 is made (`small_rooftop` in configs/atlas/<aoi>.yaml,
+     `atlas.small_rooftop_json`): roofclf's scores unless the config says otherwise. Germany's
+     is roof area priced against its register, with no classifier, and the page says so. -->
+<script id="pv-smallroof" type="application/json">__SMALL_ROOF_JSON__</script>
 <!-- Visualization stack (2026-10-19). Map: MapLibre GL JS (BSD-3), the open WebGL web-map
      engine -- vector-style layers, any raster/WMS/GeoJSON source, pan and zoom to the
      roof. Charts: Observable Plot on D3 (ISC), a grammar of graphics from the D3 authors
@@ -21,9 +25,65 @@
       integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 
 <style>
+  /* Type (owner, 2026-11-27: "professional, natural and scientific", easier to read, less
+     technical). Two faces of one family: Source Serif 4 is the atlas's voice (title, section
+     titles, the large numbers, longer explanations), Source Sans 3 the voice of data and
+     interface (captions, labels, legends, tables, chart text). Both SIL OFL 1.1, variable,
+     from the same CDN as the map and chart libraries (no Google Fonts request; mkdocs.yml
+     sets `font: false` for that reason), pinned to an exact version, split by unicode-range
+     so a page fetches only the Latin, Latin Extended or Vietnamese files its text needs.
+     Offline the stacks fall back to Georgia and the system sans. Monospace is left to code,
+     and the map card (title, toolbar, legend), its tooltip and popups keep
+     --font-display / --font-mono exactly as they were (owner: the map is not touched). */
+  @font-face { font-family: "Source Serif 4 Atlas"; font-style: normal; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.2.8/files/source-serif-4-latin-opsz-normal.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Serif 4 Atlas"; font-style: normal; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.2.8/files/source-serif-4-latin-ext-opsz-normal.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Serif 4 Atlas"; font-style: normal; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.2.8/files/source-serif-4-vietnamese-opsz-normal.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Serif 4 Atlas"; font-style: italic; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.2.8/files/source-serif-4-latin-opsz-italic.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Serif 4 Atlas"; font-style: italic; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.2.8/files/source-serif-4-latin-ext-opsz-italic.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Serif 4 Atlas"; font-style: italic; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-serif-4@5.2.8/files/source-serif-4-vietnamese-opsz-italic.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Sans 3 Atlas"; font-style: normal; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.2.8/files/source-sans-3-latin-wght-normal.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Sans 3 Atlas"; font-style: normal; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.2.8/files/source-sans-3-latin-ext-wght-normal.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Sans 3 Atlas"; font-style: normal; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.2.8/files/source-sans-3-vietnamese-wght-normal.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Sans 3 Atlas"; font-style: italic; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.2.8/files/source-sans-3-latin-wght-italic.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Sans 3 Atlas"; font-style: italic; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.2.8/files/source-sans-3-latin-ext-wght-italic.woff2) format("woff2-variations"); }
+  @font-face { font-family: "Source Sans 3 Atlas"; font-style: italic; font-weight: 200 900;
+    font-display: swap; unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB;
+    src: url(https://cdn.jsdelivr.net/npm/@fontsource-variable/source-sans-3@5.2.8/files/source-sans-3-vietnamese-wght-italic.woff2) format("woff2-variations"); }
+
   :root {
     --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --font-serif: "Source Serif 4 Atlas", "Source Serif 4", "Iowan Old Style", "Sitka Text",
+      Georgia, serif;
+    --font-text: "Source Sans 3 Atlas", "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+    /* Spacing on an 8 px scale, and a reading measure for prose. */
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+    --sp-7: 48px; --sp-8: 72px;
+    --measure: 68ch;
+    /* Colour means data: links read as ink, underlined in the accent. */
+    --link-line: color-mix(in srgb, var(--accent) 65%, transparent);
 
     /* dark = the primary "night lights" world */
     --page: #100d09;
@@ -105,16 +165,17 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--page); color: var(--ink);
-    font-family: var(--font-display);
-    -webkit-font-smoothing: antialiased; line-height: 1.5;
+    font-family: var(--font-text); font-size: 16px; font-kerning: normal;
+    font-optical-sizing: auto; -webkit-font-smoothing: antialiased; line-height: 1.6;
   }
   /* The page runs to 1920 px on a wide screen (owner, 2026-11-13): the map with the size
      chart beside it at the top, and below it sections side by side in pairs (`.pair`) where
      each still gets about 600 px, stacked as before where not. */
   .wrap { max-width: 1920px; margin: 0 auto; padding: clamp(16px, 3.5vw, 48px); }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr));
-    gap: 44px 22px; align-items: start; margin-top: 44px; }
+    gap: var(--sp-8) var(--sp-6); align-items: start; margin-top: var(--sp-8); }
   .pair > .sec { margin-top: 0; }
+  .pair[hidden] { display: none; }
   /* The national comparison beside the provincial one, the download files side by side, and
      the three background panels in columns; a hidden card leaves the row to the others. */
   .ref-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 620px), 1fr));
@@ -131,32 +192,42 @@
     text-transform: uppercase; color: var(--accent); margin: 0 0 10px;
   }
   h1 {
-    font-size: clamp(26px, 4.4vw, 46px); line-height: 1.05; margin: 0;
-    font-weight: 780; letter-spacing: -0.02em; text-wrap: balance; max-width: 24ch;
+    font-family: var(--font-serif); font-size: clamp(36px, 4.8vw, 64px); line-height: 1.02;
+    margin: 0; font-weight: 600; letter-spacing: -0.018em; text-wrap: balance; max-width: 20ch;
   }
-  .comp-legend-size { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+  .comp-legend-size { font-family: var(--font-text); font-size: 13px; color: var(--muted);
     margin-left: 6px; white-space: nowrap; }
   /* ── section scaffolding ─────────────────────────────────────────── */
-  .sec { margin-top: 44px; }
+  /* Each section opens on a hairline, a small-caps kicker and a serif title. */
+  .sec { margin-top: var(--sp-8); }
   .sec-head { display: flex; align-items: baseline; justify-content: space-between;
-    gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-  .sec-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.18em;
-    text-transform: uppercase; color: var(--accent); }
-  .sec-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin: 2px 0 0; }
-  .sec-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+    gap: 12px; margin-bottom: var(--sp-5); flex-wrap: wrap;
+    border-top: 1px solid var(--hair); padding-top: var(--sp-4); }
+  .sec-label { font-family: var(--font-text); font-size: 15px; font-weight: 600;
+    font-variant-caps: all-small-caps; letter-spacing: 0.09em; color: var(--muted); }
+  .sec-title { font-family: var(--font-serif); font-size: clamp(25px, 2.2vw, 32px); font-weight: 500;
+    line-height: 1.18; letter-spacing: -0.012em; margin: var(--sp-1) 0 0; text-wrap: balance; }
+  .sec-sub { font-family: var(--font-text); font-size: 14px; color: var(--muted); }
+  .sec-head a { color: var(--ink-2); font-size: 14px; text-decoration-color: var(--link-line);
+    text-underline-offset: 3px; }
 
   /* ── kpi strip ───────────────────────────────────────────────────── */
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 26px; }
   @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 520px) { .kpis { grid-template-columns: 1fr; } }
-  .kpi { background: var(--panel); border: 1px solid var(--card-ring); border-radius: 14px;
-    padding: 15px 16px; box-shadow: var(--shadow); }
-  .kpi .v { font-size: 25px; font-weight: 780; letter-spacing: -0.01em; color: var(--accent); }
-  .kpi .v small { font-size: 0.52em; font-weight: 650; color: var(--ink-2); margin-left: 4px; }
-  .kpi .r { font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); margin-top: 4px;
-    font-variant-numeric: tabular-nums; }
-  .kpi .k { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em;
-    text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.5; }
+  .kpi { background: var(--panel); border: 1px solid var(--card-ring); border-radius: 12px;
+    padding: 20px 22px 22px; }
+  .kpi .v { font-family: var(--font-serif); font-size: 36px; font-weight: 500; line-height: 1.05;
+    letter-spacing: -0.015em; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  .kpi .v small { font-family: var(--font-text); font-size: 15px; font-weight: 500;
+    color: var(--muted); margin-left: 6px; letter-spacing: 0; }
+  /* A figure the page cannot give reads as a statement, not as a zero (as on the tiles). */
+  .kpi .v.nm { font-size: 22px; font-style: italic; font-weight: 400; color: var(--muted);
+    padding-top: 6px; }
+  .kpi .r { font-family: var(--font-text); font-size: 14px; color: var(--muted);
+    margin-top: var(--sp-2); font-variant-numeric: tabular-nums; }
+  .kpi .k { font-family: var(--font-text); font-size: 14.5px; color: var(--ink-2);
+    margin-top: var(--sp-3); line-height: 1.45; }
 
   .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 22px;
     align-items: start; margin-top: 16px; }
@@ -165,22 +236,24 @@
   /* ── headline: the total and how old the imagery is, above the map ───────────── */
   /* Each figure is a label, a value and a line beneath it; the date's box is as tall as
      the total's, so the two labels, values and lines each share a row. */
-  #capacity { margin-top: 30px; }
-  .headline { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 44px;
-    margin: 0 4px 18px; }
+  #capacity { margin-top: var(--sp-6); }
+  .headline { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-5) var(--sp-8);
+    margin: 0 4px var(--sp-6); }
   .hl-stat .hero-label { margin: 0 0 8px; }
-  .hl-stat .hero-ci, .hl-stat .hero-freshness { margin-top: 8px; }
+  .hl-stat .hero-ci, .hl-stat .hero-freshness { margin-top: 10px; }
   /* The total's scope beside its label, where nothing below 400 m2 is measured (owner,
      2026-11-14). Not uppercased: "M²" would misread. */
-  .hero-scope { display: inline-block; margin-left: 10px; padding: 1px 7px; border-radius: 4px;
-    border: 1px solid var(--accent-dim); color: var(--accent); font-size: 11px;
+  .hero-scope { display: inline-block; margin-left: 10px; padding: 1px 8px; border-radius: 999px;
+    border: 1px solid var(--accent-dim); color: var(--accent); font-size: 12.5px;
     letter-spacing: 0.02em; text-transform: none; white-space: nowrap; cursor: help;
     vertical-align: 1px; }
   .hero-scope[hidden] { display: none; }
-  .hl-img { padding-left: 44px; border-left: 1px solid var(--card-ring); }
-  .hl-date { height: clamp(34px, 5.13vw, 51px); display: flex; align-items: flex-end;
-    font-size: clamp(24px, 3.4vw, 36px); font-weight: 760; letter-spacing: -0.02em;
-    line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hl-img { padding-left: var(--sp-8); border-left: 1px solid var(--card-ring); }
+  /* As tall as .hero-num's line, so the two values share a baseline row. */
+  .hl-date { height: clamp(48px, 6vw, 80px); display: flex; align-items: flex-end;
+    font-family: var(--font-serif); font-size: clamp(32px, 3.9vw, 52px); font-weight: 500;
+    letter-spacing: -0.015em; line-height: 1; color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums; }
   /* Where the two may wrap onto two rows, the rule between them would hang on its own. */
   @media (max-width: 1100px) { .hl-img { padding-left: 0; border-left: 0; } }
   /* The map, and beside it the same total by installation size (owner, 2026-11-13: the map
@@ -188,13 +261,13 @@
   .grid.top { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); margin-top: 0; }
   .grid.top.solo { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 900px) { .grid.top { grid-template-columns: minmax(0, 1fr); } }
-  .size-col > .card + .card { margin-top: 14px; }
+  .size-col > .card + .card { margin-top: var(--sp-4); }
   /* Under the map: the KPI boxes beside the provinces, on the same two columns (owner,
      2026-11-13, in place of the description and its tiles). */
   .grid.under { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start;
-    margin-top: 22px; }
+    margin-top: var(--sp-5); }
   @media (max-width: 900px) { .grid.under { grid-template-columns: minmax(0, 1fr); } }
-  .under .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+  .under .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; gap: var(--sp-4); }
   @media (max-width: 520px) { .under .kpis { grid-template-columns: minmax(0, 1fr); } }
   .under .rank { margin-top: 0; }
 
@@ -203,6 +276,10 @@
     box-shadow: var(--shadow); border: 1px solid var(--card-ring);
   }
   .map-card { padding: 14px; position: relative; }
+  .card:not(.map-card) { border-radius: 12px; padding: var(--sp-5) 28px; box-shadow: none; }
+  /* The map is not part of the 2026-11-27 type change (owner): its card, its tooltip, its
+     popups and its add-a-layer dialog keep the faces and line height they had. */
+  .map-card, .tip, dialog.dlg { font-family: var(--font-display); line-height: 1.5; }
 
   .map-head, .fig-head { display: flex; justify-content: space-between; align-items: baseline;
     gap: 12px; margin: 4px 6px 12px; flex-wrap: wrap; }
@@ -210,6 +287,13 @@
   .map-title { font-weight: 640; font-size: 15px; }
   .map-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
     letter-spacing: 0.02em; }
+  /* A chart's title and subtitle outside the map card: serif title, plain sentence beneath. */
+  .card:not(.map-card) .fig-head { margin: 0 0 var(--sp-4); gap: var(--sp-3) var(--sp-4); }
+  .card:not(.map-card) .map-title, .rank h3 { font-family: var(--font-serif); font-weight: 600;
+    font-size: 19px; line-height: 1.3; letter-spacing: -0.004em; }
+  .card:not(.map-card) .map-sub { font-family: var(--font-text); font-size: 14px; letter-spacing: 0;
+    margin-top: var(--sp-1); line-height: 1.45; }
+  .card:not(.map-card) .map-sub::first-letter { text-transform: uppercase; }
 
   /* ── map toolbar: the one row of controls that scopes the map below it ───── */
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center;
@@ -248,6 +332,13 @@
     padding: 4px 8px; cursor: pointer; }
   .dlbar button:hover { background: var(--hair); border-color: var(--prov-stroke); }
   .dlbar button[disabled] { opacity: 0.5; cursor: progress; }
+  :is(.card:not(.map-card), .pose-native) .dlbar { gap: 2px; }
+  :is(.card:not(.map-card), .pose-native) .dlbar .dl-k { font-family: var(--font-text); font-size: 12.5px; }
+  :is(.card:not(.map-card), .pose-native) .dlbar button { font: 600 12.5px var(--font-text);
+    letter-spacing: 0.02em; color: var(--muted); background: transparent;
+    border-color: transparent; padding: 3px 7px; }
+  :is(.card:not(.map-card), .pose-native) .dlbar button:hover { color: var(--ink);
+    background: var(--hair); border-color: transparent; }
 
   /* Layers popover */
   .pop-wrap { position: relative; }
@@ -429,42 +520,51 @@
   .ap-start { display: inline-flex; align-items: center; gap: 5px; margin: 0 0 6px;
     font: 600 10.5px var(--font-mono); letter-spacing: 0.04em; color: var(--accent); }
 
-  .hero-num { font-size: clamp(36px, 5.4vw, 54px); font-weight: 800; letter-spacing: -0.03em;
-    line-height: 0.95; color: var(--accent); }
-  .hero-unit { font-size: 0.34em; font-weight: 700; color: var(--ink-2); letter-spacing: 0;
-    margin-left: 6px; }
-  .hero-label { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.14em;
-    text-transform: uppercase; color: var(--muted); margin-top: 8px; }
-  .hero-ci { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); margin-top: 7px;
+  .hero-num { font-family: var(--font-serif); font-size: clamp(48px, 6vw, 80px); font-weight: 500;
+    letter-spacing: -0.025em; line-height: 1; color: var(--accent);
+    font-variant-numeric: lining-nums tabular-nums; }
+  .hero-unit { font-family: var(--font-text); font-size: 0.26em; font-weight: 500; color: var(--ink-2);
+    letter-spacing: 0; margin-left: 10px; }
+  .hero-label { font-family: var(--font-text); font-size: 15px; font-weight: 500;
+    letter-spacing: 0.005em; color: var(--ink-2); margin-top: 0; }
+  .hero-ci { font-family: var(--font-text); font-size: 15px; color: var(--ink-2); margin-top: 10px;
     font-variant-numeric: tabular-nums; }
   /* How old is this: the Sentinel-2 composite window the model actually read, and when
      this specific page was last built -- two different ages, so two different numbers. */
-  .hero-freshness { font-family: var(--font-mono); font-size: 11px; color: var(--muted);
-    margin-top: 6px; font-variant-numeric: tabular-nums; }
-  .hero-desc { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); min-height: 3.2em; }
-  .hero-desc b { color: var(--ink); font-weight: 660; }
-  .hero-desc a { color: var(--accent); }
+  .hero-freshness { font-family: var(--font-text); font-size: 14px; color: var(--muted);
+    margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .hero-desc { margin-top: 10px; font-size: 15.5px; line-height: 1.6; color: var(--ink-2);
+    max-width: var(--measure); }
+  .hero-desc b { color: var(--ink); font-weight: 600; }
+  /* Links in prose read as ink with an accent underline, so colour stays with the data. */
+  :is(.hero-desc, .ref-lede, .ref-src, .xbody, .qa-foot, .dl-note, .foot) a {
+    color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px; text-decoration-color: var(--link-line); }
+  :is(.hero-desc, .ref-lede, .ref-src, .xbody, .qa-foot, .dl-note, .foot) a:hover {
+    text-decoration-color: var(--accent); }
 
-  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--sp-3); margin-top: var(--sp-4); }
   /* The hero tiles are every addend of Best: model >=400m2, rooftop <400m2, farm ground
      <400m2 (since 2026-10-24) and the OSM contribution -- four tiles that sum exactly to
      the headline number above them. */
   /* A field the page cannot fill reads as a statement, not as a zero. */
-  .tile .v.nm { font-size: 14px; font-weight: 600; color: var(--muted); padding-top: 7px; }
-  .tile { background: var(--panel-2); border-radius: 12px; padding: 12px 13px;
+  .tile .v.nm { font-size: 20px; font-style: italic; font-weight: 400; color: var(--muted);
+    padding-top: 4px; }
+  .tile { background: var(--panel-2); border-radius: 10px; padding: 16px 18px;
     border: 1px solid var(--card-ring); }
-  .tile .v { font-size: 22px; font-weight: 740; letter-spacing: -0.01em; }
-  .tile .k { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;
-    text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .tile .v { font-family: var(--font-serif); font-size: 28px; font-weight: 500; letter-spacing: -0.01em;
+    font-variant-numeric: lining-nums tabular-nums; }
+  .tile .k { font-family: var(--font-text); font-size: 14px; color: var(--ink-2); margin-top: var(--sp-1); }
 
   /* ── composition by method. Colour is the METHOD everywhere on this page: OSM teal,
      segmentation blue, roofclf amber, farm ground-PV green -- the
      map's OSM rings and the uncertainty chart use the same four. Hatching is ground-mount,
      everywhere. ── */
-  .comp-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 4px 6px 12px; }
-  .comp-legend-item { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono);
-    font-size: 11px; color: var(--ink-2); }
-  .comp-swatch { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
+  .comp-legend { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0 0 var(--sp-4); }
+  .comp-legend-item { display: flex; align-items: center; gap: 7px; font-family: var(--font-text);
+    font-size: 14px; color: var(--ink-2); }
+  .comp-swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; display: inline-block; }
   .comp-swatch.osm { background: var(--domain); }
   .comp-swatch.seg { background: var(--large); }
   .comp-swatch.roofclf { background: var(--accent); }
@@ -483,38 +583,36 @@
      (customs imports) rather than a count of what is installed. */
   .comp-swatch.ref-atlas { background: var(--accent); }
   .comp-swatch.ref-official { background: var(--ref); }
-  .ref-lede { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; margin: 2px 0 12px; max-width: 72ch; }
-  .ref-lede b { color: var(--ink); font-weight: 650; }
-  .ref-src { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+  .ref-lede { font-size: 15.5px; color: var(--ink-2); line-height: 1.6; margin: 2px 0 var(--sp-4);
+    max-width: var(--measure); }
+  .ref-lede b { color: var(--ink); font-weight: 600; }
+  .ref-src { margin: 8px 0 0; padding-left: 18px; font-size: 14.5px; color: var(--ink-2); line-height: 1.55; }
   .ref-src li { margin: 6px 0; }
   .ref-src b { color: var(--ink); }
-  .ref-src a { color: var(--accent); }
   .ref-pick[hidden] { display: none; }
-  .ref-pick { display: inline-flex; align-items: center; gap: 8px; margin: 2px 6px 10px;
-    font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); }
+  .ref-pick { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 var(--sp-3);
+    font-family: var(--font-text); font-size: 14px; color: var(--ink-2); }
   .ref-pick select { font: inherit; color: var(--ink); background: var(--panel-2);
     border: 1px solid var(--hair); border-radius: 6px; padding: 3px 6px; }
-  .comp-methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
-  @media (max-width: 700px) { .comp-methods { grid-template-columns: repeat(2, 1fr); } }
-  .comp-method-card { background: var(--panel-2); border: 1px solid var(--card-ring);
-    border-radius: 10px; padding: 12px 13px; }
-  .comp-method-card .m-name { display: flex; align-items: center; gap: 7px; font-family: var(--font-mono);
-    font-size: 10.5px; letter-spacing: 0.04em; color: var(--ink-2); margin-bottom: 8px; }
-  .comp-method-card .m-pct { font-size: 19px; font-weight: 740; letter-spacing: -0.01em; }
-  .comp-method-card .m-mwp { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  /* A part of the capacity and uncertainty charts: the whole row (name and bar) is the hover
+     target, so a part too small to see still answers. */
   .comp-seg-g { cursor: pointer; outline: none; }
+  .comp-seg-g .hit { fill: transparent; }
+  .comp-seg-g:hover .hit, .comp-seg-g:focus .hit { fill: var(--hair); }
   .comp-seg-g:hover rect.base, .comp-seg-g:focus rect.base { filter: brightness(1.15); }
-  .comp-seg-g:focus-visible rect.base { stroke: var(--ink); stroke-width: 1.5; }
+  .comp-seg-g:focus-visible .hit { stroke: var(--ink); stroke-width: 1; }
 
   /* ── charts drawn by Observable Plot ───────────────────────────────── */
   .chart-card { padding: 14px 18px; position: relative; }
-  .plot-host { --plot-background: var(--panel); position: relative; min-height: 40px; }
+  .card.chart-card:not(.map-card) { padding: 22px 28px 20px; }
+  .plot-host { --plot-background: var(--panel); position: relative; min-height: 40px;
+    font-family: var(--font-text); }
   .plot-host svg { display: block; overflow: visible; max-width: 100%; height: auto; }
   .plot-host [aria-label="tip"] { filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)); }
-  .chart-fallback { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+  .chart-fallback { font-family: var(--font-text); font-size: 14px; color: var(--muted);
     padding: 18px 4px; }
-  .chart-legend { display: flex; align-items: center; gap: 8px 16px; margin: 4px 6px 10px;
-    flex-wrap: wrap; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); }
+  .chart-legend { display: flex; align-items: center; gap: var(--sp-2) var(--sp-5); margin: 0 0 var(--sp-3);
+    flex-wrap: wrap; font-family: var(--font-text); font-size: 14px; color: var(--ink-2); }
   .chart-legend .lk { display: flex; align-items: center; gap: 6px; }
   .chart-legend .lk[hidden] { display: none; }
 
@@ -524,46 +622,50 @@
   /* `display: flex` would otherwise show a card the page left `hidden` (a country with no
      polygons release showed an empty one). */
   .dl-item[hidden] { display: none; }
-  .dl-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
-    padding: 12px 14px; background: var(--panel-2); border: 1px solid var(--card-ring);
-    border-radius: 10px; }
+  .dl-item { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-5);
+    padding: 18px 22px; background: var(--panel-2); border: 1px solid var(--card-ring);
+    border-radius: 12px; }
   .dl-main { min-width: 0; }
-  .dl-name { font-weight: 640; font-size: 13.5px; }
-  .dl-note { font-size: 12px; color: var(--ink-2); margin-top: 4px; line-height: 1.5; }
+  .dl-name { font-family: var(--font-serif); font-weight: 600; font-size: 18px; line-height: 1.3; }
+  .dl-note { font-size: 14.5px; color: var(--ink-2); margin-top: 6px; line-height: 1.55; }
   .dl-link { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  .dl-link a { color: var(--accent); font-family: var(--font-mono); font-size: 12px;
-    font-weight: 650; text-decoration: none; white-space: nowrap; }
-  .dl-link a:hover { text-decoration: underline; }
-  .dl-size { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+  .dl-link a { color: var(--ink); font-family: var(--font-text); font-size: 14.5px;
+    font-weight: 600; white-space: nowrap; text-decoration: underline;
+    text-decoration-color: var(--link-line); text-underline-offset: 3px; }
+  .dl-link a:hover { text-decoration-color: var(--accent); }
+  .dl-size { font-family: var(--font-text); font-size: 13px; color: var(--muted); }
   /* Mapping leads: a release file linked from the page (scripts/release_leads.py). */
   .leads-item { margin-bottom: 14px; }
-  .leads-item .dl-note a { color: var(--accent); }
   @media (max-width: 560px) {
     .leads-item { flex-direction: column; }
     .leads-item .dl-link { align-items: flex-start; }
   }
-  .dl-query-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em;
-    text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+  .dl-query-label { font-family: var(--font-text); font-size: 13.5px; font-weight: 600;
+    color: var(--muted); margin: 18px 0 8px; }
+  /* The per-cell download block (the builder's download section) brings its own style after
+     this one; `.wrap` outranks it. */
+  .wrap .dl-btn { font-family: var(--font-text); font-size: 14.5px; font-weight: 600; }
   .dl-query { background: var(--panel-2); border: 1px solid var(--card-ring); border-radius: 8px;
     padding: 12px 14px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2);
     overflow-x: auto; white-space: pre; line-height: 1.5; }
 
   .rank { margin-top: 4px; }
-  .prov-more { margin-top: 6px; background: none; border: 0; padding: 4px 2px; cursor: pointer;
-    font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em;
-    text-transform: uppercase; color: var(--accent); }
-  .prov-more:hover { text-decoration: underline; }
-  .rank h3 { font-size: 14px; font-weight: 640; margin: 2px 2px 12px; }
+  /* "Show more" controls and table toggles: sentence case, in ink. */
+  .prov-more { margin-top: var(--sp-2); background: none; border: 0; padding: 4px 2px; cursor: pointer;
+    font-family: var(--font-text); font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
+  .prov-more:hover { color: var(--ink); text-decoration: underline; }
+  .rank h3 { margin: 2px 2px 12px; }
 
-  details.tablewrap { margin-top: 14px; }
-  details.tablewrap summary { font-family: var(--font-mono); font-size: 11.5px;
-    letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); cursor: pointer; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
-  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--hair);
+  details.tablewrap { margin-top: var(--sp-4); }
+  details.tablewrap summary { font-family: var(--font-text); font-size: 14.5px; font-weight: 600;
+    color: var(--ink-2); cursor: pointer; }
+  details.tablewrap summary:hover { color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; margin-top: var(--sp-3); font-size: 14px; }
+  th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--hair);
     font-variant-numeric: tabular-nums; }
   th:first-child, td:first-child { text-align: left; }
-  th { font-family: var(--font-mono); font-weight: 500; color: var(--muted);
-    font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; }
+  th { font-family: var(--font-text); font-weight: 600; color: var(--muted);
+    font-size: 13px; vertical-align: bottom; }
 
   .tip { position: fixed; pointer-events: none; z-index: 40; opacity: 0;
     transform: translate(-50%, calc(-100% - 12px)); transition: opacity .1s;
@@ -599,8 +701,8 @@
      every class is `.pose-*`, and even the bare `svg text` rule the standalone page uses
      is scoped to this section only. ── */
   .pose-native {
-    font-family: Iowan Old Style, Sitka Text, Georgia, "Noto Serif", serif;
-    font-size: 16px; line-height: 1.55; color: var(--pose-ink);
+    font-family: var(--font-serif);
+    font-size: 16.5px; line-height: 1.6; color: var(--pose-ink);
     --pose-bg: #f1ebdd; --pose-bg-panel: #faf6ec; --pose-bg-chart: #f3ecdb;
     --pose-ink: #2a2216; --pose-ink-dim: #5f5540; --pose-ink-faint: #857a61;
     --pose-rule: #cfc0a5; --pose-accent-sun: #c25e12; --pose-accent-glint: #1f9b8a;
@@ -628,22 +730,21 @@
     --pose-excluded: #e6dcc7; --pose-excluded-line: #c3b492;
     --pose-card-shadow: 0 1px 2px rgba(80,55,15,0.07);
   }
-  .pose-native .pose-mono { font-family: ui-monospace, SFMono-Regular, "Cascadia Code",
-    "Roboto Mono", Consolas, monospace; }
+  .pose-native .pose-mono { font-family: var(--font-text); font-variant-numeric: tabular-nums; }
   .pose-native .pose-grid { display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr); gap: 22px; align-items: start; }
   @media (max-width: 860px) { .pose-native .pose-grid { grid-template-columns: minmax(0, 1fr); } }
   .pose-native .pose-panel { background: var(--pose-bg-panel); border: 1px solid var(--pose-rule);
-    border-radius: 10px; box-shadow: var(--pose-card-shadow); }
+    border-radius: 12px; }
   .pose-native .pose-chart-panel { padding: 18px 18px 14px; }
   .pose-native .pose-chart-head { display: flex; justify-content: space-between;
     align-items: baseline; margin-bottom: 4px; flex-wrap: wrap; gap: 8px; }
-  .pose-native .pose-chart-title { font-size: 11.5px; text-transform: uppercase;
-    letter-spacing: 0.1em; color: var(--pose-ink-dim); }
-  .pose-native .pose-chart-n { font-size: 12px; color: var(--pose-ink-faint); }
+  .pose-native .pose-chart-title { font-family: var(--font-text); font-size: 15px; font-weight: 600;
+    font-variant-caps: all-small-caps; letter-spacing: 0.08em; color: var(--pose-ink-dim); }
+  .pose-native .pose-chart-n { font-size: 13px; color: var(--pose-ink-faint); }
   #pose-polar-wrap { position: relative; width: 100%; }
   .pose-native .pose-legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 6px;
-    padding-top: 14px; border-top: 1px solid var(--pose-rule); font-size: 12.5px;
+    padding-top: 14px; border-top: 1px solid var(--pose-rule); font-family: var(--font-text); font-size: 14px;
     color: var(--pose-ink-dim); }
   .pose-native .pose-legend-item { display: flex; align-items: center; gap: 7px; }
   .pose-native .pose-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block;
@@ -662,27 +763,28 @@
   .pose-native .pose-tooltip b { font-weight: 600; }
   .pose-native .pose-sidebar { display: flex; flex-direction: column; gap: 14px; }
   .pose-native .pose-stat-big { padding: 16px 18px; }
-  .pose-native .pose-num { font-size: 30px; font-weight: 600;
-    line-height: 1; color: var(--pose-ink); }
+  .pose-native .pose-num { font-size: 36px; font-weight: 500;
+    line-height: 1; color: var(--pose-ink); font-variant-numeric: lining-nums; }
   .pose-native .pose-num small { font-size: 15px; font-weight: 400; color: var(--pose-ink-dim); }
-  .pose-native .pose-num-label { font-size: 12.5px; color: var(--pose-ink-dim); margin-top: 6px; }
+  .pose-native .pose-num-label { font-family: var(--font-text); font-size: 14px; color: var(--pose-ink-dim);
+    margin-top: 6px; }
   .pose-native .pose-stat-card { padding: 14px 18px; }
   .pose-native .pose-stat-row { display: flex; justify-content: space-between;
     align-items: baseline; gap: 12px; padding: 6px 0; }
   .pose-native .pose-stat-row + .pose-stat-row { border-top: 1px dashed var(--pose-rule); }
-  .pose-native .pose-stat-label { font-size: 12.5px; color: var(--pose-ink-dim); }
-  .pose-native .pose-stat-val { font-size: 14.5px; font-variant-numeric: tabular-nums;
+  .pose-native .pose-stat-label { font-family: var(--font-text); font-size: 14px; color: var(--pose-ink-dim); }
+  .pose-native .pose-stat-val { font-family: var(--font-text); font-size: 15px; font-variant-numeric: tabular-nums;
     white-space: nowrap; color: var(--pose-ink); }
   .pose-native .pose-callout { padding: 16px 18px; border-left: 3px solid var(--pose-accent-sun); }
-  .pose-native .pose-callout-h { font-size: 11.5px; text-transform: uppercase;
-    letter-spacing: 0.1em; color: var(--pose-ink-dim); margin: 0 0 10px; font-family: inherit; }
-  .pose-native .pose-callout p { margin: 0 0 10px; font-size: 14px; }
+  .pose-native .pose-callout-h { font-size: 15px; font-weight: 600; font-variant-caps: all-small-caps;
+    letter-spacing: 0.08em; color: var(--pose-ink-dim); margin: 0 0 10px; font-family: var(--font-text); }
+  .pose-native .pose-callout p { margin: 0 0 10px; font-size: 16px; }
   .pose-native .pose-callout p:last-child { margin-bottom: 0; }
   .pose-native .pose-fig { font-weight: 600; color: var(--pose-ink); }
   .pose-native svg text { fill: var(--pose-ink-dim); }
-  .pose-native .pose-footnote { margin-top: 16px; font-size: 12px; color: var(--pose-ink-faint);
-    line-height: 1.6; }
-  .pose-native .dlbar { font-family: var(--font-display); }
+  .pose-native .pose-footnote { margin-top: 16px; font-family: var(--font-text); font-size: 13.5px;
+    color: var(--pose-ink-faint); line-height: 1.6; max-width: 120ch; }
+  .pose-native .dlbar { font-family: var(--font-text); }
   /* On a wide screen: the polar plot, then the figures and the explanation in two columns.
      After the rules above, which it overrides. */
   @media (min-width: 1400px) {
@@ -692,40 +794,93 @@
     .pose-native .pose-sidebar > .pose-callout { grid-column: 2; grid-row: 1 / span 4; }
   }
 
-  .foot { margin-top: 34px; font-family: var(--font-mono); font-size: 11px; color: var(--muted);
-    letter-spacing: 0.03em; line-height: 1.7; }
-  .foot a { color: var(--ink-2); }
+  .foot { margin-top: var(--sp-8); font-family: var(--font-text); font-size: 13.5px; color: var(--muted);
+    line-height: 1.7; border-top: 1px solid var(--hair); padding-top: var(--sp-5); max-width: 120ch; }
   summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
   /* ── expandable background sections ─────────────────────────────── */
   .xdetails { background: var(--panel); border: 1px solid var(--card-ring);
-    border-radius: 14px; margin-top: 12px; overflow: hidden; }
-  .xdetails summary { list-style: none; cursor: pointer; padding: 15px 18px;
+    border-radius: 12px; margin-top: var(--sp-3); overflow: hidden; }
+  .xdetails summary { list-style: none; cursor: pointer; padding: 20px 24px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .xdetails summary::-webkit-details-marker { display: none; }
-  .xdetails summary .xt { font-weight: 650; font-size: 14px; }
-  .xdetails summary .xs { display: block; font-family: var(--font-mono); font-size: 10.5px;
-    letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-top: 3px;
-    font-weight: 500; }
-  .xdetails summary .xi { font-family: var(--font-mono); color: var(--accent); font-size: 17px;
-    flex: none; }
+  .xdetails summary .xt { font-family: var(--font-serif); font-weight: 600; font-size: 19px; }
+  .xdetails summary .xs { display: block; font-family: var(--font-text); font-size: 14px;
+    color: var(--muted); margin-top: var(--sp-1); font-weight: 400; }
+  .xdetails summary .xs::first-letter { text-transform: uppercase; }
+  .xdetails summary .xi { font-family: var(--font-text); font-weight: 300; color: var(--ink-2);
+    font-size: 26px; flex: none; }
   .xdetails[open] summary .xi { transform: rotate(45deg); }
-  .xdetails .xbody { padding: 0 18px 18px; color: var(--ink-2); font-size: 13.5px; line-height: 1.65; }
+  .xdetails .xbody { padding: 0 24px 26px; color: var(--ink-2); font-family: var(--font-serif);
+    font-size: 17px; line-height: 1.68; max-width: 78ch; }
   .xdetails .xbody p { margin: 0 0 12px; }
   .xdetails .xbody p:last-child { margin-bottom: 0; }
-  .xdetails .xbody b { color: var(--ink); font-weight: 650; }
-  .xdetails .xbody a { color: var(--accent); }
+  .xdetails .xbody b { color: var(--ink); font-weight: 600; }
   .xdetails .xbody ul { margin: 0 0 14px; padding-left: 20px; }
   .xdetails .xbody ul:last-child { margin-bottom: 0; }
   .xdetails .xbody li { margin: 0 0 9px; }
   .xdetails .xbody li:last-child { margin-bottom: 0; }
-  .xdetails .xbody li::marker { color: var(--accent); }
+  .xdetails .xbody li::marker { color: var(--muted); }
   /* "How the estimate is built": one step per method, edged in that method's colour. */
   .unit-case { text-transform: none; }
   .method-body .m-steps { list-style: none; margin: 0 0 14px; padding: 0; }
   .method-body .m-steps > li { margin: 0 0 12px; padding-left: 14px;
     border-left: 3px solid var(--m, var(--hair)); }
+  /* ── quality checklist (`earthpv.quality.checklist_html`) ────────── */
+  .qa { --qa-bronze: #d97c3f; --qa-silver: #a9b6c7; --qa-gold: #e0a521; }
+  @media (prefers-color-scheme: light) {
+    .qa { --qa-bronze: #8a3f10; --qa-silver: #4d5a6b; --qa-gold: #8a6108; }
+  }
+  :root[data-theme="light"] .qa { --qa-bronze: #8a3f10; --qa-silver: #4d5a6b; --qa-gold: #8a6108; }
+  :root[data-theme="dark"] .qa { --qa-bronze: #d97c3f; --qa-silver: #a9b6c7; --qa-gold: #e0a521; }
+  .qa-sum { margin: 0 0 var(--sp-5); color: var(--ink-2); font-size: 16.5px; line-height: 1.6;
+    max-width: 80ch; }
+  .qa-sum b { color: var(--ink); font-weight: 600; }
+  /* Balanced columns, not a grid: the five stages differ in length, and a grid row is as
+     tall as its tallest card. */
+  .qa-grid { columns: 300px 4; column-gap: var(--sp-4); }
+  .qa-stage { break-inside: avoid; margin: 0 0 var(--sp-4); background: var(--panel);
+    border: 1px solid var(--card-ring); border-radius: 12px; padding: 18px 20px 8px; }
+  .qa-h { font-family: var(--font-serif); font-size: 18px; font-weight: 600; color: var(--ink);
+    margin-bottom: var(--sp-1); }
+  .qa-list { list-style: none; margin: 0; padding: 0; }
+  .qa-row { display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px;
+    align-items: start; padding: 12px 0; border-top: 1px solid var(--hair); }
+  .qa-row:first-child { border-top: 0; }
+  .qa-ic { width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; box-sizing: border-box;
+    display: grid; place-items: center; font-size: 10.5px; font-weight: 800; line-height: 1; }
+  .qa--done .qa-ic { background: var(--domain); color: var(--page); }
+  .qa--done .qa-ic::after { content: "\2713"; }
+  .qa--warn .qa-ic { background: var(--accent); color: var(--page); }
+  .qa--warn .qa-ic::after { content: "!"; }
+  .qa--partial .qa-ic { border: 2px solid var(--accent);
+    background: conic-gradient(var(--accent) 0 50%, transparent 50% 100%); }
+  .qa--todo .qa-ic { border: 2px solid var(--muted); }
+  .qa--na .qa-ic { border: 2px dashed var(--muted); opacity: 0.6; }
+  .qa-lb { font-weight: 600; font-size: 15px; color: var(--ink); line-height: 1.35; }
+  .qa-dt { font-size: 14px; color: var(--ink-2); line-height: 1.55; margin-top: var(--sp-1); }
+  .qa-st { grid-column: 2; font-family: var(--font-text); font-size: 13px; font-weight: 600;
+    letter-spacing: 0.01em; color: var(--muted); margin-top: 6px; }
+  .qa--done .qa-st { color: var(--domain); }
+  .qa--warn .qa-st, .qa--partial .qa-st { color: var(--accent); }
+  .qa--na .qa-lb, .qa--na .qa-dt { opacity: 0.7; }
+  .qa-tier { display: inline-block; margin-left: 7px; padding: 0 6px; border-radius: 999px;
+    border: 1px solid currentColor; font-family: var(--font-text); font-size: 12.5px;
+    font-variant-caps: all-small-caps; letter-spacing: 0.07em; font-weight: 600; vertical-align: 1px;
+    line-height: 1.4; }
+  .qa-tier--bronze { color: var(--qa-bronze); }
+  .qa-tier--silver { color: var(--qa-silver); }
+  .qa-tier--gold { color: var(--qa-gold); }
+  .qa-foot { margin: 0; font-size: 14px; color: var(--muted); }
+  /* The calibration badge (the builder's validation badge) brings its own style after this
+     one; under `header` these outrank it. */
+  header .vscore { max-width: 270px; padding: 10px 16px 10px 11px; }
+  header .vscore-label { font-family: var(--font-text); font-size: 11.5px; text-transform: none;
+    font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
+  header .vscore-tier { font-family: var(--font-serif); font-weight: 600; font-size: 18px; }
+  header .vscore-sub { font-family: var(--font-text); font-size: 13px; line-height: 1.4; }
+  header .vscore-cta { font-family: var(--font-text); font-size: 13px; font-weight: 600; }
 </style>
 
 <div class="wrap" data-aoi="__AOI_TITLE__" data-aoi-key="__AOI_KEY__">
@@ -815,7 +970,7 @@
           <div class="fig-head">
             <div>
               <div class="map-title">The same Sentinel-2-detectable total, by installation size</div>
-              <div class="map-sub">rooftop and ground-mount stacked &middot; linear scale &middot; MWp &middot; hover a bar for detail</div>
+              <div class="map-sub">Rooftop and ground-mount stacked, in MWp. Hover a bar for its count and notes.</div>
             </div>
             <div class="dlbar" data-fig="sizes"></div>
           </div>
@@ -856,7 +1011,7 @@
           <div class="r" id="kOsmSplit"></div>
           <div class="k">Training data hand-mapped in OpenStreetMap</div></div>
         <div class="kpi"><div class="v" id="kDomain">0</div>
-          <div class="k">of 0.1&deg; cells within the calibrated building-density range</div></div>
+          <div class="k" id="kDomainK">of 0.1&deg; cells within the calibrated building-density range</div></div>
         <div class="kpi" id="kpiCover" hidden><div class="v" id="kCover">0</div>
           <div class="k" id="kCoverK"></div></div>
         <div class="kpi" id="kpiGen" hidden><div class="v" id="kGen">0</div>
@@ -885,35 +1040,50 @@
     </div>
   </section>
 
-  <div class="pair">
+  <!-- Capacity and Uncertainty are off the page until the owner signs them off (2026-11-25:
+       "We have to work on this further before publishing"). The pair starts hidden and is
+       shown only when SHOW_CAP_UNC is true in the script; check_atlas_templates.py holds
+       every published atlas to the template's value, so a page built from an older template
+       cannot show them. -->
+  <div class="pair" id="capUnc" hidden>
   <section class="sec" id="composition">
     <div class="sec-head">
       <div>
         <div class="sec-label">Capacity</div>
-        <div class="sec-title">The same total, by method</div>
+        <div class="sec-title">What the Best estimate is made of</div>
       </div>
     </div>
 
-    <div class="card">
+    <!-- Both cards of this pair draw in the idiom of "Against official and published
+         figures" (owner, 2026-10-29, and again 2026-11-22: the earlier in-bar labels, small
+         monospace and log-scale dot plot were hard to read): each name ABOVE its bar in the
+         page's text face, the value at the bar's end, no text inside a coloured bar. Both
+         list the same parts in the same order under the same method headings, so a part
+         read on the left is found on the right. -->
+    <div class="card chart-card">
       <div class="fig-head">
         <div>
-          <div class="map-title" id="compTitle">Total Capacity</div>
+          <div class="map-title" id="compTitle">Best estimate, by method</div>
           <div class="map-sub" id="compSub"></div>
         </div>
         <div class="dlbar" data-fig="composition"></div>
       </div>
-      <div class="comp-legend" id="compLegend"></div>
-      <!-- Under each bar, `comp-sizes` brackets mark the installation-size range each run
-           of components covers, so a reader sees which share of the total sits above the
-           400 m2 floor and which below it, which the method colours alone do not say. -->
-      <div id="compMount"></div>
-
-      <div class="comp-methods" id="compMethods"></div>
       <!-- Written by `atlas._composition_note` from THIS page's own components, not
            typed here: the static version named roofclf as the dominant method and linked
            Pakistan's composition page, on every country's atlas, including the ones with
            no roofclf half at all. -->
-      <div class="hero-desc" style="margin-top:16px;">__COMPOSITION_NOTE__</div>
+      <p class="ref-lede">__COMPOSITION_NOTE__</p>
+      <!-- Under the Best bar, brackets mark the installation-size range each run of parts
+           covers, so a reader sees which share of the total sits above the 400 m2 floor and
+           which below it, which the method colours alone do not say. -->
+      <div id="compMount" class="plot-host"></div>
+      <details class="tablewrap">
+        <summary>All parts, in MWp</summary>
+        <div style="overflow-x:auto;"><table id="ctable">
+          <thead><tr><th>Part</th><th>MWp</th><th>Share of Best</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
     </div>
   </section>
 
@@ -927,25 +1097,20 @@
     <div class="card chart-card">
       <div class="fig-head">
         <div>
-          <div class="map-title">Point estimate and 90% credible interval, per component</div>
-          <div class="map-sub">log scale &middot; MWp &middot; hover a row for detail</div>
+          <div class="map-title">90% range of each part, around its own figure</div>
+          <div class="map-sub">% below and above each figure &middot; the wider the bar, the less
+            certain &middot; hover a row for detail</div>
         </div>
         <div class="dlbar" data-fig="uncertainty"></div>
       </div>
-      <div class="comp-legend" id="uncLegend"></div>
+      <p class="ref-lede" id="uncLede"></p>
       <div id="uncMount" class="plot-host"></div>
-      <div class="hero-desc" style="margin-top:12px;">Each row is one addend of the Best
-      estimate; the top row is their sum. The intervals do not add up to the total's:
-      components that share an error source were drawn together (one area-to-capacity
-      constant for every rooftop figure, one for every ground-mount figure, one re-draw of
-      the calibration areas for every roofclf figure), so the total's interval is narrower
-      than the sum of the parts' intervals would suggest. A row without a whisker is a
-      deterministic correction rather than a modelled quantity. The intervals cover measured
-      errors only; "How confident should you be in this?" below lists what they leave out.</div>
+      <p class="ref-lede" id="uncNote" style="margin-top:14px;">The ranges cover measured
+      errors only; <i>How confident should you be in this?</i> below lists what they leave out.</p>
       <details class="tablewrap">
-        <summary>All component intervals</summary>
+        <summary>All ranges, in MWp</summary>
         <div style="overflow-x:auto;"><table id="utable">
-          <thead><tr><th>Component</th><th>MWp</th><th>90% low</th><th>90% high</th></tr></thead>
+          <thead><tr><th>Part</th><th>MWp</th><th>90% low</th><th>90% high</th><th>Range</th></tr></thead>
           <tbody></tbody>
         </table></div>
       </details>
@@ -1094,6 +1259,21 @@
     </p>
   </section>
 
+  <!-- Written by `earthpv.quality.checklist_html` from this page's data, its config and the
+       review, decision and validation records; refreshed whenever a page is patched. Below
+       the panel orientation (owner, 2026-11-19). -->
+  <section class="sec" id="quality">
+    <div class="sec-head">
+      <div>
+        <div class="sec-label">Quality</div>
+        <div class="sec-title">What has been checked so far, and what is still open</div>
+      </div>
+    </div>
+    <div class="qa">
+    __QUALITY_HTML__
+    </div>
+  </section>
+
   <section class="sec" id="background">
     <div class="sec-head">
       <div>
@@ -1139,7 +1319,11 @@
         this page was built.</p>
         <p><b>Exports.</b> Every figure downloads as PNG (for slides), SVG (vector, for
         papers) and CSV (the numbers behind it); the map as PNG with its legend and
-        attribution, and the grid as GeoJSON or CSV. Basemap imagery and tiles keep their
+        attribution, and the grid as GeoJSON or CSV. Every export carries this atlas's
+        quality level (Gold, Silver or Bronze, the badge at the top): in its file name, on
+        the figure and as an <code>earthpv_quality_level</code> column or property, so a
+        figure or table taken from here still says how far its numbers have been checked.
+        Basemap imagery and tiles keep their
         own providers' terms: OpenStreetMap data is &copy; OpenStreetMap contributors (ODbL),
         the grey canvas and the satellite imagery &copy; Esri and its partners.</p>
       </div>
@@ -1160,7 +1344,7 @@
     <div class="sec-head">
       <div>
         <div class="sec-label">Data</div>
-        <div class="sec-title">Download the data behind this atlas</div>
+        <div class="sec-title">Download the raw data and new OpenStreetMap hints behind this atlas</div>
       </div>
       <div class="sec-sub" id="dlRelease"></div>
     </div>
@@ -1168,7 +1352,7 @@
     <div class="dl-pair">
     <div class="dl-item leads-item" id="leadsItem" hidden>
       <div class="dl-main">
-        <div class="dl-name">Mapping leads: solar arrays the model found that OpenStreetMap does not have yet</div>
+        <div class="dl-name">Mapping leads: solar installations a person has checked that OpenStreetMap does not have yet</div>
         <div class="dl-note" id="leadsNote"></div>
       </div>
       <div class="dl-link" id="leadsLink"></div>
@@ -1303,10 +1487,51 @@ out geom;</div>
   // no measurement, so the tile, the cell hover and the province table say "not measured"
   // rather than 0. A page built before the status was written counts as measured when its
   // figure is non-zero.
+  // How the rooftop estimate below 400 m2 is made (the `pv-smallroof` block): roofclf unless
+  // the config names `roof_area`, the roof area of a building-size band at a constant fitted
+  // against a register (Germany), which no text on this page may then call roofclf.
+  const SMALL_ROOF = (() => {
+    try { return JSON.parse(document.getElementById("pv-smallroof").textContent) || {}; }
+    catch (e) { return {}; }
+  })();
+  const ROOF_AREA = SMALL_ROOF.method === "roof_area";
+  // The Capacity and Uncertainty pair (#capUnc): hidden until the owner signs the two charts
+  // off (2026-11-25). Nothing is drawn, registered for download or written into it while
+  // this is false. check_atlas_templates.py reads this line.
+  const SHOW_CAP_UNC = false;
+  const roofAreaBand = () => `${fmt(SMALL_ROOF.roof_m2[0])} to ${fmt(SMALL_ROOF.roof_m2[1])} m²`;
+  // One constant per region when the config gives `constant_per` (the United Kingdom's
+  // nations, 2026-12-03): `kwp_per_m2` is then {region: constant}, listed in this order.
+  const ROOF_RATES = SMALL_ROOF.constant_per && SMALL_ROOF.kwp_per_m2
+      && typeof SMALL_ROOF.kwp_per_m2 === "object"
+    ? Object.entries(SMALL_ROOF.kwp_per_m2).map(([r, v]) => `${r} ${v}`).join(", ") : null;
+  // Whether roofclf replaces segmentation's rooftop figure for roofs of 400 m2 and more.
+  const HAS_GE400 = ((((T.uncertainty || {}).components || {}).ge400_roof || {}).mwp || 0) > 0;
   const HAS_SMALL_ROOF = T.small_rooftop_status
     ? !!T.small_rooftop_status.measured
     : (T.small_central || 0) > 0;
   T.small_all = HAS_SMALL_ROOF ? (T.small_central || 0) : null;
+  // Roofs below roofclf's size floor are priced nowhere: `sub400-capacity` applies the floor
+  // the country's size-floor test decided (scripts/roofclf_size_floor_test.py, 2026-12-03)
+  // and the builder records it as `small_rooftop_status.size_floor_m2`, one per density band.
+  // Rooftop PV on those roofs is not measured, never 0, on every surface that names the
+  // rooftop estimate. Only a roofclf half carries a floor: a register-priced half's band edge
+  // is a stand-in whose constant carries the roofs below it, so a roof-area page never reads it.
+  const ROOF_FLOORS = HAS_SMALL_ROOF && !ROOF_AREA
+    ? ((T.small_rooftop_status || {}).size_floor_m2 || []).map(Number) : [];
+  const ROOF_FLOOR = Math.max(0, ...ROOF_FLOORS);
+  const ROOF_FLOOR_UNIFORM = ROOF_FLOOR > 0 && ROOF_FLOORS.every(f => f === ROOF_FLOOR);
+  // "roofs under 50 m²", and where, when the density bands carry different floors.
+  function roofFloorText(){
+    if (ROOF_FLOOR_UNIFORM) return `roofs under ${fmt(ROOF_FLOOR)} m²`;
+    const br = (T.small_rooftop_status || {}).size_floor_density_breaks || [];
+    const where = i => i === 0 ? `fewer than ${fmt(br[0])}`
+      : i === ROOF_FLOORS.length - 1 ? `${fmt(br[i - 1])} or more`
+      : `${fmt(br[i - 1])} to ${fmt(br[i])}`;
+    return "roofs " + ROOF_FLOORS.map((f, i) => f > 0
+      ? `under ${fmt(f)} m² in cells with ${where(i)} buildings per km²` : null)
+      .filter(Boolean).join(" and ");
+  }
   // The two model-detection tiles never summed to the headline number on their own --
   // Best also folds in OSM installations the model hadn't already found plus a per-cell
   // floor correction, both literally OSM-sourced capacity, so they are one tile and the
@@ -1333,10 +1558,19 @@ out geom;</div>
   // Sentinel-2's size limits, stated on every atlas (owner, 2026-10-29). Where rooftops
   // below 400 m2 are not measured, the note says what the sensor could reach and that this
   // page does not yet.
-  const SIZE_NOTE = "<b>Size limits:</b> " + (HAS_SMALL_ROOF
+  const SIZE_NOTE = "<b>Size limits:</b> " + (HAS_SMALL_ROOF && ROOF_AREA
+    // Roof area priced against a register registers no installation itself (2026-11-25).
+    ? "Sentinel-2 can register installations down to about 25-50 m², depending on the size "
+      + "of the roof they sit on, but nothing below 400 m² is detected in this atlas: rooftop "
+      + `capacity there is roof area priced against ${SMALL_ROOF.register}, and no `
+      + "installation of that size is seen individually."
+    : HAS_SMALL_ROOF
     ? "the smallest installations this estimate registers are about 25-50 m², depending on "
       + "the size of the roof they sit on, and individual installations are estimated "
       + "precisely only from about 100 m² up."
+      + (ROOF_FLOOR > 0 ? ` Rooftop PV on ${roofFloorText()} is not measured: tested on the `
+        + "calibration areas, each left out in turn, the score prices the panels on such roofs "
+        + "no better than their roof area alone, so the estimate leaves them out." : "")
     : "Sentinel-2 can register installations down to about 25-50 m², depending on the size "
       + "of the roof they sit on, and individual installations precisely from about 100 m² "
       + "up. Rooftop installations below 400 m² are not measured in this atlas yet: areas "
@@ -1360,7 +1594,7 @@ out geom;</div>
   function palette(){
     const names = ["page", "panel", "panel-2", "land", "map-bg", "ink", "ink-2", "muted", "hair",
       "prov-stroke", "accent", "accent-dim", "domain", "large", "ground", "ref", "user", "city",
-      "city-halo", "font-mono", "font-display"];
+      "city-halo", "font-mono", "font-display", "font-serif", "font-text"];
     const P = {};
     for (const n of names) P[n.replace(/-(\w)/g, (_, c) => c.toUpperCase())] = tok("--" + n);
     P.dark = isDark();
@@ -1420,10 +1654,119 @@ out geom;</div>
     const s = String(v);
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }
+  // Every CSV leads with the page's quality level, one column on every row, so the level
+  // survives a sort, a filter or a copy of a few rows into another sheet.
   function saveCSV(cols, rows, name){
-    const out = [cols.join(",")];
-    for (const r of rows) out.push(cols.map((c, i) => csvCell(Array.isArray(r) ? r[i] : r[c])).join(","));
+    const q = qualityLevel();
+    const lead = q ? [csvCell(q.name)] : [];
+    const out = [(q ? [QUALITY_COL] : []).concat(cols).join(",")];
+    for (const r of rows)
+      out.push(lead.concat(cols.map((c, i) => csvCell(Array.isArray(r) ? r[i] : r[c]))).join(","));
     saveBlob(new Blob([out.join("\n") + "\n"], {type: "text/csv;charset=utf-8"}), name);
+  }
+
+  // ── the quality level every export carries ───────────────────────────────────────
+  // A figure or table lifted off this page travels without the badge at its top, so each
+  // export carries the level itself: in its file name (`exportName`), as the badge's
+  // medallion in the header of a PNG or SVG with a line under the figure saying what the
+  // level means, as the first column of a CSV and as a property of every GeoJSON feature.
+  // It is read off the badge the page shows (`atlas.resolve_validation_badge`, which
+  // scripts/patch_atlas_leads.py rewrites in place), so an export never claims a level the
+  // page does not, and a re-badged page exports its new level without a rebuild.
+  const QUALITY_URL = "https://open-energy-transition.github.io/earthpv/atlas-quality-levels/";
+  const QUALITY_COL = "earthpv_quality_level";
+  function qualityLevel(){
+    const b = document.querySelector(".vscore");
+    const key = b && (b.className.match(/\bvscore--(gold|silver|bronze)\b/) || [])[1];
+    if (!key) return null;
+    let note = "";
+    const sub = b.querySelector(".vscore-sub");
+    if (sub){
+      const c = sub.cloneNode(true);
+      c.querySelectorAll("br").forEach(br => br.replaceWith(" "));
+      note = c.textContent.replace(/[ \t\r\n]+/g, " ").trim();
+      if (note && !/[.!?]$/.test(note)) note += ".";
+    }
+    // The EarthPV mark the badge masks into its medallion, as a data URI.
+    let logo = null;
+    const mark = b.querySelector(".vscore-mark");
+    if (mark){
+      const cs = getComputedStyle(mark, "::after");
+      const img = cs.getPropertyValue("mask-image") || cs.getPropertyValue("-webkit-mask-image") || "";
+      logo = (img.match(/url\(["']?(data:[^"')]+)["']?\)/) || [])[1] || null;
+    }
+    const v = (n, dflt) => tok(n, b) || dflt;
+    return {key, name: key[0].toUpperCase() + key.slice(1), note, logo,
+      fill: v("--vs", "#888888"), hi: v("--vs-hi", "#aaaaaa"), lo: v("--vs-lo", "#666666"),
+      ink: v("--vs-ink", "#111111"), text: v("--vs-text", "#888888")};
+  }
+  // `<country>_pv_atlas_<level>_<what>.<ext>`, e.g. pakistan_pv_atlas_silver_provinces.png.
+  function exportName(what, ext){
+    const q = qualityLevel();
+    return `${SLUG}_pv_atlas_${q ? q.key + "_" : ""}${what}.${ext}`;
+  }
+  function qualityLine(){
+    const q = qualityLevel();
+    if (!q) return null;
+    return `EarthPV quality level: ${q.name}.${q.note ? " " + q.note : ""} `
+      + `What the levels mean: ${QUALITY_URL.replace(/^https:\/\//, "")}`;
+  }
+  const QUALITY_MARK_H = 44;
+  // The badge's medallion and level as a standalone SVG, QUALITY_MARK_H tall: nested as is
+  // into an exported figure, drawn as an image onto the map's PNG. `logo: false` leaves the
+  // mark out of the disc, for a browser that will not rasterise an SVG holding an image.
+  function qualityMarkSvg(P, q, logo = true){
+    const h = QUALITY_MARK_H, r = 15, padL = 9, gap = 10, padR = 14;
+    const label = "EARTHPV CALIBRATION", spacing = 1.2;
+    const m = document.createElement("canvas").getContext("2d");
+    m.font = `8.5px ${P.fontMono}`;
+    const labelW = m.measureText(label).width + label.length * spacing;
+    m.font = `800 15px ${P.fontDisplay}`;
+    const nameW = m.measureText(q.name).width;
+    const w = Math.ceil(padL + 2 * r + gap + Math.max(labelW, nameW) + padR);
+    const svg = el("svg", {width: w, height: h, viewBox: `0 0 ${w} ${h}`});
+    const id = `earthpv-quality-${q.key}`;
+    const defs = el("defs", {});
+    const grad = el("linearGradient", {id: `${id}-disc`, x1: 0.2, y1: 0, x2: 0.8, y2: 1});
+    for (const [o, c] of [[0, q.hi], [0.58, q.fill], [1, q.lo]])
+      grad.appendChild(el("stop", {offset: o, "stop-color": c}));
+    defs.appendChild(grad);
+    // The mark is black on transparency; flood it with the tier's ink through its alpha.
+    const ink = el("filter", {id: `${id}-ink`, x: 0, y: 0, width: 1, height: 1,
+      "color-interpolation-filters": "sRGB"});
+    ink.appendChild(el("feFlood", {"flood-color": q.ink, result: "ink"}));
+    ink.appendChild(el("feComposite", {in: "ink", in2: "SourceAlpha", operator: "in"}));
+    defs.appendChild(ink);
+    svg.appendChild(defs);
+    svg.appendChild(el("rect", {x: 0.5, y: 0.5, width: w - 1, height: h - 1, rx: 12,
+      fill: q.fill, "fill-opacity": 0.12, stroke: q.fill, "stroke-opacity": 0.5}));
+    const cx = padL + r, cy = h / 2;
+    svg.appendChild(el("circle", {cx, cy, r, fill: `url(#${id}-disc)`,
+      stroke: q.fill, "stroke-opacity": 0.6, "stroke-width": 1.5}));
+    if (logo && q.logo){
+      const im = el("image", {x: cx - 9.5, y: cy - 9.5, width: 19, height: 19,
+        filter: `url(#${id}-ink)`, href: q.logo});
+      im.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", q.logo);
+      svg.appendChild(im);
+    }
+    const tx = padL + 2 * r + gap;
+    const t1 = el("text", {x: tx, y: 18, fill: P.muted, "font-size": 8.5,
+      "font-family": P.fontMono, "letter-spacing": spacing});
+    t1.textContent = label;
+    const t2 = el("text", {x: tx, y: 34, fill: q.text, "font-size": 15, "font-weight": 800,
+      "font-family": P.fontDisplay});
+    t2.textContent = q.name;
+    svg.append(t1, t2);
+    return svg;
+  }
+  // Where a figure's title block and the mark go: the mark top right with the text beside
+  // it, or, on a figure too narrow for both, the mark on a row of its own above the title.
+  function markLayout(mark, width){
+    if (!mark) return {textW: width, markRow: false, top: 0};
+    const mw = +mark.getAttribute("width");
+    const markRow = width - mw - 16 < 260;
+    return {mw, markRow, textW: markRow ? width : width - mw - 16,
+      top: markRow ? QUALITY_MARK_H + 10 : 0};
   }
   const ATTRIBUTION =
     '<a href="https://open-energy-transition.github.io/earthpv/" target="_blank" rel="noopener">EarthPV</a>, '
@@ -1466,25 +1809,39 @@ out geom;</div>
     const h = +svg.getAttribute("height") || vb[3] || 400;
     return [w, h];
   }
-  // Wrap a chart SVG as a self-describing figure.
-  function figureSvg(chart, meta){
+  // Wrap a chart SVG as a self-describing figure: title, subtitle and the quality level's
+  // medallion above the chart, the level, any note and the source line below it.
+  function figureSvg(chart, meta, logo = true){
     const P = palette();
     const [cw, ch] = svgSize(chart);
     const pad = 24, W = cw + 2 * pad;
-    const maxChars = Math.floor((W - 2 * pad) / 6.6);
-    const sub = meta.subtitle ? wrapText(meta.subtitle, maxChars) : [];
-    const foot = wrapText((meta.note ? meta.note + " " : "") + sourceLine(), Math.floor((W - 2 * pad) / 6.9));
-    const headH = 22 + 26 + sub.length * 16 + 8;
-    const footH = 12 + foot.length * 14 + 14;
+    const q = qualityLevel();
+    const mark = q ? qualityMarkSvg(P, q, logo) : null;
+    const L = markLayout(mark, W - 2 * pad);
+    const title = wrapText(meta.title, Math.floor(L.textW / 9.4));
+    const sub = meta.subtitle ? wrapText(meta.subtitle, Math.floor(L.textW / 6.6)) : [];
+    const footChars = Math.floor((W - 2 * pad) / 6.9);
+    const qual = q ? wrapText(qualityLine(), footChars) : [];
+    const foot = wrapText((meta.note ? meta.note + " " : "") + sourceLine(), footChars);
+    const titleY = L.top + 22 + 17, subY = titleY + (title.length - 1) * 21 + 21;
+    const headH = Math.max(subY - 12 + sub.length * 16 + 8, mark && !L.markRow ? QUALITY_MARK_H + 20 : 0);
+    const footH = 12 + (qual.length + foot.length) * 14 + 14;
     const H = headH + ch + footH;
     const svg = el("svg", {width: W, height: H, viewBox: `0 0 ${W} ${H}`,
       "font-family": P.fontDisplay});
     svg.appendChild(el("rect", {x: 0, y: 0, width: W, height: H, fill: P.panel}));
-    const t = el("text", {x: pad, y: 22 + 17, fill: P.ink, "font-size": 17, "font-weight": 700});
-    t.textContent = meta.title;
-    svg.appendChild(t);
+    if (mark){
+      mark.setAttribute("x", L.markRow ? pad : W - pad - L.mw);
+      mark.setAttribute("y", 10);
+      svg.appendChild(mark);
+    }
+    title.forEach((line, i) => {
+      const t = el("text", {x: pad, y: titleY + i * 21, fill: P.ink, "font-size": 17, "font-weight": 700});
+      t.textContent = line;
+      svg.appendChild(t);
+    });
     sub.forEach((line, i) => {
-      const s = el("text", {x: pad, y: 22 + 26 + 12 + i * 16, fill: P.ink2, "font-size": 12});
+      const s = el("text", {x: pad, y: subY + i * 16, fill: P.ink2, "font-size": 12});
       s.textContent = line;
       svg.appendChild(s);
     });
@@ -1496,9 +1853,9 @@ out geom;</div>
     // the figure. Inline size beats any stylesheet rule.
     c.style.width = cw + "px"; c.style.height = ch + "px"; c.style.maxWidth = "none";
     svg.appendChild(c);
-    foot.forEach((line, i) => {
-      const s = el("text", {x: pad, y: headH + ch + 12 + 10 + i * 14, fill: P.muted, "font-size": 10.5,
-        "font-family": P.fontMono});
+    qual.concat(foot).forEach((line, i) => {
+      const s = el("text", {x: pad, y: headH + ch + 12 + 10 + i * 14, fill: i < qual.length ? P.ink2 : P.muted,
+        "font-size": 10.5, "font-family": P.fontMono});
       s.textContent = line;
       svg.appendChild(s);
     });
@@ -1521,11 +1878,39 @@ out geom;</div>
         const ctx = cv.getContext("2d");
         ctx.drawImage(img, 0, 0, cv.width, cv.height);
         URL.revokeObjectURL(url);
-        cv.toBlob(b => b ? resolve(b) : reject(new Error("PNG encoding failed")), "image/png");
+        // A browser that counts an image inside an SVG as foreign taints the canvas and
+        // throws here (a SecurityError), which the caller answers by drawing it without one.
+        try { cv.toBlob(b => b ? resolve(b) : reject(new Error("PNG encoding failed")), "image/png"); }
+        catch (err) { reject(err); }
       };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("SVG could not be rasterised")); };
       img.src = url;
     });
+  }
+  // An SVG element as a decoded image, its pixel size `scale` times its own, for a canvas.
+  function svgImage(svg, scale){
+    const [w, h] = svgSize(svg);
+    const c = svg.cloneNode(true);
+    c.setAttribute("width", w * scale); c.setAttribute("height", h * scale);
+    const url = URL.createObjectURL(new Blob([serialize(c)], {type: "image/svg+xml;charset=utf-8"}));
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = async () => {
+        try { if (img.decode) await img.decode(); } catch (e) { /* drawn as loaded */ }
+        URL.revokeObjectURL(url); resolve(img);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("SVG could not be rasterised")); };
+      img.src = url;
+    });
+  }
+  // A PNG drawn with the EarthPV mark in the quality medallion, or without it where the
+  // browser will not export a canvas that drew an SVG holding an image (`svgToPngBlob`).
+  async function withMarkFallback(make){
+    try { return await make(true); }
+    catch (err) {
+      if (err && err.name === "SecurityError") return make(false);
+      throw err;
+    }
   }
   const DL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>';
   // fig: {name, formats: {PNG: fn, SVG: fn, ...}} where each fn returns a Promise or nothing.
@@ -1548,11 +1933,12 @@ out geom;</div>
   }
   function chartDownloads(key, spec){
     // spec: {title, subtitle(), note?, render(width) -> SVG, csv() -> [cols, rows]}
-    const file = ext => `${SLUG}_pv_atlas_${key}.${ext}`;
-    const fig = () => figureSvg(spec.render(EXPORT_W), {title: spec.title(), subtitle: spec.subtitle(), note: spec.note});
+    const file = ext => exportName(key, ext);
+    const fig = (logo = true) => figureSvg(spec.render(EXPORT_W),
+      {title: spec.title(), subtitle: spec.subtitle(), note: spec.note}, logo);
     const formats = {};
     if (spec.render){
-      formats.PNG = async () => saveBlob(await svgToPngBlob(fig(), 2), file("png"));
+      formats.PNG = async () => saveBlob(await withMarkFallback(logo => svgToPngBlob(fig(logo), 2)), file("png"));
       formats.SVG = async () => saveBlob(new Blob([serialize(fig())], {type: "image/svg+xml"}), file("svg"));
     }
     if (spec.csv) formats.CSV = async () => { const [cols, rows] = spec.csv(); saveCSV(cols, rows, file("csv")); };
@@ -1578,9 +1964,16 @@ out geom;</div>
     {id: "osm", prop: "o", label: "OSM-mapped",
      desc: "Installations mapped by hand in OpenStreetMap, at the atlas's conversion constants"},
     {id: "large", prop: "l", label: "Satellite-detected, ≥ 400 m²",
-     desc: "Sentinel-2 segmentation and roofclf estimates for arrays of 400 m² and larger"},
-    {id: "small", prop: "s", label: "Satellite rooftop, < 400 m²",
-     desc: "Sentinel-2 roofclf density estimate for rooftop arrays below the 400 m² segmentation floor"},
+     desc: "Sentinel-2 segmentation" + (HAS_GE400 ? " and roofclf estimates" : "")
+       + " for arrays of 400 m² and larger"},
+    // A roof-area half is no satellite figure (owner, 2026-11-25: name it correctly).
+    {id: "small", prop: "s",
+     label: ROOF_AREA ? `Roof area priced against ${SMALL_ROOF.register}, < 400 m²`
+       : ROOF_FLOOR_UNIFORM ? `Satellite rooftop, ${fmt(ROOF_FLOOR)}–400 m²` : "Satellite rooftop, < 400 m²",
+     desc: ROOF_AREA
+       ? `Roof area priced against ${SMALL_ROOF.register} for rooftop PV below the 400 m² segmentation floor, no classifier`
+       : "Sentinel-2 roofclf density estimate for rooftop arrays below the 400 m² segmentation floor"
+         + (ROOF_FLOOR > 0 ? `; rooftop PV on ${roofFloorText()} is not measured` : "")},
     {id: "ground", prop: "f", label: "Satellite farm ground, < 400 m²",
      desc: "Farm ground-PV detector: arrays beside fields below 400 m², where it is calibrated"},
     {id: "csp", prop: "t", label: "Solar thermal power (CSP)", unit: "MW",
@@ -2161,7 +2554,9 @@ out geom;</div>
     }
     h += row(VIEW.label, `${fmt5(c[BEST_IDX])} MWp`, def.id === "best" ? "sel" : "");
     h += row("satellite-detected &ge;400 m²", `${fmt5(c[LARGE_IDX])} MWp`);
-    h += row("satellite rooftop &lt;400 m²", HAS_SMALL_ROOF ? `${fmt5(smallTotal)} MWp` : "not measured");
+    h += row(ROOF_FLOOR_UNIFORM ? `satellite rooftop ${fmt(ROOF_FLOOR)}–400 m²` : "satellite rooftop &lt;400 m²",
+      HAS_SMALL_ROOF ? `${fmt5(smallTotal)} MWp` : "not measured");
+    if (ROOF_FLOOR > 0) h += row(esc(roofFloorText()), "not measured");
     if ((c[GROUND_IDX] || 0) > 0) h += row("satellite farm ground &lt;400 m²", `${fmt5(c[GROUND_IDX])} MWp`);
     if (osmOnly > 0.05) h += row("added from OSM mapping", `${fmt5(osmOnly)} MWp`);
     if (cspOf(c) > 0) h += row("solar thermal power (CSP), OSM", `${fmt5(cspOf(c))} MW`);
@@ -2500,7 +2895,7 @@ out geom;</div>
       + `<button type="button" class="btn" data-act="dl"${off}>GeoJSON</button></div>`
       + `<div class="ap-msg" role="status" aria-live="polite">${esc(spec.idNote || "")}</div>`
       + (spec.cmd ? `<details><summary>Register it (maintainers)</summary><div class="ap-cmd">${esc(spec.cmd)}</div></details>` : "")
-      + `<div class="foot"><a href="${siteRoot()}contribute/" target="_top">How to map a calibration area</a>`
+      + `<div class="foot"><a href="${siteRoot()}contribute/calibration-areas/" target="_top">How to map a calibration area</a>`
       + ` &middot; <a href="${esc(reportUrl(spec))}" target="_blank" rel="noopener">Report progress</a></div>`;
     const msg = d.querySelector(".ap-msg");
     // Re-fitted on every status line too: the popup grows upward from its anchor.
@@ -2564,7 +2959,8 @@ out geom;</div>
   // where a reviewer saw no solar on those roofs), a farm box (--farmland) its cropland
   // share and cropland stratum, and on an atlas where roofclf or groundclf is unmeasured, or
   // one whose country config names a start_here, every candidate its place in the mapping
-  // order.
+  // order. A box the config's `mapping_order` gives a `why` says it first; on the starred
+  // box it replaces the reason by kind.
   function candSpec(f){
     const p = f.properties, bbox = featureBounds(f), [cx, cy] = centerOf(bbox);
     const stratum = /stratum (\d+ of \d+)/.exec(p.stratum || "");
@@ -2584,7 +2980,8 @@ out geom;</div>
              ...(p.imagery_date ? [["Esri imagery", p.imagery_date]] : []),
              ...(p.priority ? [["Mapping order", `${p.priority} of ${AREAS.nRanked}`]] : []),
              ["Area", `${p.area_km2} km²`]],
-      warn: (!p.start_here ? "" : farm ? "Map this area first: of the farm candidates, it holds "
+      warn: (p.why ? (p.start_here ? "Map this area first. " : "") + esc(p.why) + " "
+          : !p.start_here ? "" : farm ? "Map this area first: of the farm candidates, it holds "
           + "the most cropland, where farm solar is most likely to be found. "
           : falseAlarm ? "Map this area first: it tests where the rooftop classifier goes wrong. "
           : pvRich ? "Map this area first: of the candidates, it shows the "
@@ -3034,27 +3431,44 @@ out geom;</div>
     const m = MAP.map;
     await new Promise(r => { if (m.loaded() && m.areTilesLoaded()) r(); else m.once("idle", r); });
     await new Promise(r => { m.once("render", r); m.triggerRepaint(); });
+    const def = LAYERS.find(d => d.id === STATE.layer) || LAYERS[0];
+    const blob = await withMarkFallback(logo => mapPngBlob(def, logo));
+    saveBlob(blob, exportName(`map_${def.id}`, "png"));
+  }
+  async function mapPngBlob(def, logo){
+    const m = MAP.map;
     const P = palette();
     const src = m.getCanvas();
     const w = src.clientWidth, h = src.clientHeight, S = 2, pad = 24;
-    const def = LAYERS.find(d => d.id === STATE.layer) || LAYERS[0];
     const unit = `${def.unit || "MWp"} per 0.1° cell`;
     const attribution = [...document.querySelectorAll(".maplibregl-ctrl-attrib-inner")]
       .map(n => n.textContent.replace(/\s+/g, " ").trim()).join(" ")
       .split("|").map(t => t.trim()).filter(t => t && t !== ATTRIBUTION_TEXT && !/^(EarthPV|MapLibre)$/.test(t)).join(" · ");
+    const q = qualityLevel();
+    const mark = q ? qualityMarkSvg(P, q, logo) : null;
+    const markImg = mark ? await svgImage(mark, S) : null;
+    const L = markLayout(mark, w);
     const measure = document.createElement("canvas").getContext("2d");
+    measure.font = `700 17px ${P.fontDisplay}`;
+    const title = wrapMeasured(measure, `${AOI}: ${def.label}`, L.textW);
+    measure.font = `12px ${P.fontDisplay}`;
+    const desc = wrapMeasured(measure, `${def.desc}. ${unit}, log scale.`, L.textW);
     measure.font = `10.5px ${P.fontMono}`;
+    const qual = q ? wrapMeasured(measure, qualityLine(), w) : [];
     const foot = wrapMeasured(measure, [sourceLine(), attribution].filter(Boolean).join(" · "), w);
-    const headH = 64, legendH = 58, footH = 16 + foot.length * 14;
+    const titleY = L.top + 32, descY = titleY + (title.length - 1) * 21 + 19;
+    const headH = Math.max(descY + (desc.length - 1) * 15 + 13, mark && !L.markRow ? QUALITY_MARK_H + 20 : 0);
+    const legendH = 58, footH = 16 + (qual.length + foot.length) * 14;
     const cv = document.createElement("canvas");
     cv.width = (w + 2 * pad) * S; cv.height = (headH + h + legendH + footH) * S;
     const ctx = cv.getContext("2d");
     ctx.scale(S, S);
     ctx.fillStyle = P.panel; ctx.fillRect(0, 0, w + 2 * pad, headH + h + legendH + footH);
+    if (markImg) ctx.drawImage(markImg, L.markRow ? pad : pad + w - L.mw, 10, L.mw, QUALITY_MARK_H);
     ctx.fillStyle = P.ink; ctx.font = `700 17px ${P.fontDisplay}`;
-    ctx.fillText(`${AOI}: ${def.label}`, pad, 32);
+    title.forEach((line, i) => ctx.fillText(line, pad, titleY + i * 21));
     ctx.fillStyle = P.ink2; ctx.font = `12px ${P.fontDisplay}`;
-    ctx.fillText(`${def.desc}. ${unit}, log scale.`, pad, 51);
+    desc.forEach((line, i) => ctx.fillText(line, pad, descY + i * 15));
     ctx.drawImage(src, pad, headH, w, h);
     if (OV.cities.on){
       ctx.save();
@@ -3103,15 +3517,17 @@ out geom;</div>
       ctx.fillStyle = P.ink2;
       ctx.fillText(ctx.measureText(long).width <= w + pad - hx - 17 ? long : "not imaged", hx + 17, hy + 9);
     }
-    ctx.fillStyle = P.muted; ctx.font = `10.5px ${P.fontMono}`;
-    foot.forEach((line, i) => ctx.fillText(line, pad, headH + h + legendH + 6 + i * 14));
-    const blob = await new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("the map canvas could not be read")), "image/png"));
-    saveBlob(blob, `${SLUG}_pv_atlas_map_${def.id}.png`);
+    ctx.fillStyle = P.ink2; ctx.font = `10.5px ${P.fontMono}`;
+    qual.forEach((line, i) => ctx.fillText(line, pad, headH + h + legendH + 6 + i * 14));
+    ctx.fillStyle = P.muted;
+    foot.forEach((line, i) => ctx.fillText(line, pad, headH + h + legendH + 6 + (qual.length + i) * 14));
+    return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("the map canvas could not be read")), "image/png"));
   }
   function exportCellsGeoJSON(){
     const cols = DATA.cell_cols || [];
+    const q = qualityLevel();
     const fc = {type: "FeatureCollection", features: DATA.cells.map(c => {
-      const props = {};
+      const props = q ? {[QUALITY_COL]: q.name} : {};
       cols.forEach((k, i) => props[k] = c[i]);
       props.area_km2 = +cellKm2(c[1]).toFixed(3);
       const x = c[0], y = c[1];
@@ -3119,11 +3535,13 @@ out geom;</div>
         coordinates: [[[x, y], [+(x + 0.1).toFixed(4), y], [+(x + 0.1).toFixed(4), +(y + 0.1).toFixed(4)],
           [x, +(y + 0.1).toFixed(4)], [x, y]]]}};
     })};
-    saveBlob(new Blob([JSON.stringify(fc)], {type: "application/geo+json"}), `${SLUG}_pv_atlas_cells.geojson`);
+    // Also once for the whole file (a foreign member, which RFC 7946 allows), with its meaning.
+    if (q) Object.assign(fc, {[QUALITY_COL]: q.name, earthpv_quality_levels: QUALITY_URL});
+    saveBlob(new Blob([JSON.stringify(fc)], {type: "application/geo+json"}), exportName("cells", "geojson"));
   }
   function exportCellsCSV(){
     const cols = (DATA.cell_cols || []).concat(["area_km2"]);
-    saveCSV(cols, DATA.cells.map(c => c.concat([+cellKm2(c[1]).toFixed(3)])), `${SLUG}_capacity_by_cell.csv`);
+    saveCSV(cols, DATA.cells.map(c => c.concat([+cellKm2(c[1]).toFixed(3)])), exportName("capacity_by_cell", "csv"));
   }
 
   // `data-atlas-ready` on <html> marks the moment the map has drawn its first complete
@@ -3184,7 +3602,14 @@ out geom;</div>
     map.on("styleimagemissing", (e) => { if (CALIB_ICONS.includes(e.id)) ensureCalibIcon(map); });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({showCompass: false}), "top-right");
-    map.addControl(new maplibregl.FullscreenControl({container: shell}), "top-right");
+    // A fullscreen map is painted alone (only the fullscreen element and what is inside
+    // it), so the shared tooltip, which sits on <body>, would update unseen: it moves into
+    // the map for as long as the map is fullscreen. MapLibre fires these events for the
+    // Fullscreen API and for its CSS fallback alike (iPhone Safari).
+    const fullscreen = new maplibregl.FullscreenControl({container: shell});
+    fullscreen.on("fullscreenstart", () => { hideTip(); shell.appendChild(tip); });
+    fullscreen.on("fullscreenend", () => { hideTip(); document.body.appendChild(tip); });
+    map.addControl(fullscreen, "top-right");
     map.addControl({
       onAdd(){
         const d = document.createElement("div");
@@ -3281,7 +3706,8 @@ out geom;</div>
   // Charts (Observable Plot).
   // ════════════════════════════════════════════════════════════════════════════════
   function plotStyle(P){
-    return {color: P.ink2, background: "transparent", fontFamily: P.fontMono, fontSize: "10.5px",
+    return {color: P.ink2, background: "transparent", fontFamily: P.fontText, fontSize: "13px",
+      fontVariantNumeric: "tabular-nums",
       overflow: "visible"};
   }
   function noPlot(mount){
@@ -3308,14 +3734,14 @@ out geom;</div>
     const longest = Math.min(maxChars, Math.max(4, ...rows.map(r => r.Province.length)));
     const nTicks = Math.max(2, Math.floor(width / 110));
     return Plot.plot({
-      width, height: rows.length * 22 + 36, marginLeft: Math.round(longest * 6.5 + 10),
-      marginRight: 54, marginTop: 4, marginBottom: 26, style: plotStyle(P),
+      width, height: rows.length * 28 + 10, marginLeft: Math.round(longest * 7 + 14),
+      marginRight: 60, marginTop: 4, marginBottom: 6, style: plotStyle(P),
       ariaLabel: `Best-estimate PV capacity by province, ${AOI}`,
-      x: {label: "MWp", tickFormat: compact, ticks: nTicks, nice: true},
+      // Every bar carries its value at its end, so the chart needs no axis and no grid.
+      x: {axis: null, nice: true},
       y: {domain: rows.map(r => r.Province), label: null, tickSize: 0, padding: 0.3,
           tickFormat: d => trunc(d, maxChars)},
       marks: [
-        Plot.gridX({ticks: nTicks, stroke: P.hair, strokeOpacity: 1}),
         Plot.barX(rows, {x: "mwp", y: "Province", fill: P.accent,
           tip: interactive ? {format: {x: v => `${fmt5(v)} MWp`, y: true}} : undefined}),
         Plot.text(rows, {x: "mwp", y: "Province", text: d => fmt(d.mwp), dx: 5, textAnchor: "start", fill: P.ink2}),
@@ -3340,6 +3766,15 @@ out geom;</div>
   // installation (farm ground PV; a rooftop half priced per cell), gets a column of its own
   // (`totals.size_unbinned_*_mwp`), not a share of the two bins it cannot be split between.
   const SIZE_UNSPLIT = "<400 m², not split";
+  // Where the rooftop estimate has a size floor (ROOF_FLOOR), the rooftop part of every bin
+  // reaching below it counts larger roofs only: it fades like a missing detector's (roofclf
+  // bins its capacity by the building's roof area).
+  function binLower(label){
+    if (label === SIZE_UNSPLIT || label.startsWith("<")) return 0;
+    const m = /^([\d.]+)(k?)–/.exec(label);
+    return m ? +m[1] * (m[2] ? 1000 : 1) : Infinity;
+  }
+  const roofFloorBin = bin => ROOF_FLOOR > 0 && bin !== SIZE_UNSPLIT && binLower(bin) < ROOF_FLOOR;
   function sizeMissing(){
     return [HAS_SMALL_ROOF ? null : "rooftop", HAS_GROUND ? null : "farm ground"].filter(Boolean);
   }
@@ -3362,6 +3797,7 @@ out geom;</div>
     if (!binBelow400(bin)) return null;
     const ground = part === "Ground-mount";
     if (!ground && !HAS_SMALL_ROOF) return `rooftop PV below 400 m² not measured: ${SIZE_FLOOR_NOTE}`;
+    if (!ground && roofFloorBin(bin)) return `rooftop PV on ${roofFloorText()} not measured`;
     if (ground && !HAS_GROUND) return `farm ground PV not measured: ${SIZE_FLOOR_NOTE}`;
     return null;
   }
@@ -3369,28 +3805,25 @@ out geom;</div>
   // shortest bar and an empty bin included. The unsplit column is never one: its capacity
   // has no size to continue.
   function sizeFadeBins(){
-    if (!sizeMissing().length) return [];
+    if (!sizeMissing().length) return sizeDomain().filter(b => binBelow400(b) && roofFloorBin(b));
     return sizeDomain().filter(b => b !== SIZE_UNSPLIT && binBelow400(b));
   }
-  // The chart's own header: what is missing, then what the bars hold.
+  // What is missing below 400 m², then what the bars there hold: read by the chart's aria
+  // label, an exported figure's subtitle and the size table's note (no longer drawn inside
+  // the chart, owner 2026-11-27).
   function sizeHeadLines(){
     const missing = sizeMissing();
-    if (!missing.length) return [];
+    if (!missing.length) return ROOF_FLOOR > 0
+      ? [`Rooftop PV on ${roofFloorText()} not measured`,
+        `The rooftop part of the bins reaching below ${fmt(ROOF_FLOOR)} m² counts larger roofs only`
+        + (sizeFadeBins().length ? "; a fading top means more is missing, by an unknown amount" : "")]
+      : [];
     const what = !HAS_SMALL_ROOF && !HAS_GROUND ? "The bars hold"
       : !HAS_SMALL_ROOF ? "Rooftop here is" : "Ground-mount here is";
-    return [`Below 400 m²: ${missing.join(" and ")} PV not measured`,
+    return [`Below 400 m²: ${missing.join(" and ")} PV not measured`
+      + (ROOF_FLOOR > 0 ? `, nor rooftop PV on ${roofFloorText()}` : ""),
       `${what} only OSM-mapped installations and arrays the model outlines`
       + (sizeFadeBins().length ? "; a fading top means more is missing, by an unknown amount" : "")];
-  }
-  function wrapWords(text, maxChars){
-    const out = [];
-    let line = "";
-    for (const w of text.split(" ")){
-      if (line && (line + " " + w).length > maxChars){ out.push(line); line = w; }
-      else line = line ? line + " " + w : w;
-    }
-    if (line) out.push(line);
-    return out;
   }
   function sizeRows(){
     const rows = [];
@@ -3434,22 +3867,26 @@ out geom;</div>
     const parts = ["Rooftop", "Ground-mount"];
     // Bin labels run up to ~11 characters (the unsplit column's in two lines); below ~78 px
     // a column they would collide, so they turn instead.
-    const rotate = band < 78;
-    // The header over the band sits in the top margin, below the y axis's label and above
-    // every bar and total label; on a narrow chart it may run past the band.
+    const rotate = band < 50;
+    // No header inside the chart (owner, 2026-11-27): what is not measured below 400 m² is
+    // said by the legend, the "?" over each fading bar and the paragraph under the chart;
+    // the aria label and an exported figure's subtitle still carry the sentence.
     const small = domain.filter(binBelow400);
     const head = small.length ? sizeHeadLines() : [];
-    const maxChars = Math.max(16, Math.floor((width - mL - mR - 34) / 6.7));
-    const headLines = head.flatMap((t, i) => wrapWords(t, maxChars).map(text => ({text, strong: i === 0})));
-    const HEAD_Y0 = 18;
-    const headH = headLines.length ? HEAD_Y0 + headLines.length * 13 + 6 : 0;
     const fadeBins = sizeFadeBins();
     const totalOf = bin => totals.find(d => d.bin === bin).total;
-    // Room above the tallest bar that fades, so the fade is never cut off.
-    const yTop = Math.max(0, ...totals.map(d => d.total), ...fadeBins.map(b => totalOf(b) * 1.2));
+    // The top margin holds the y axis's label clear of the highest tick.
+    const height = rotate ? 372 : 342, marginTop = 30,
+      marginBottom = rotate ? 76 : 46;
+    const FADE_H = 46, Q_H = 20;
+    // Room above the tallest bar that fades for the fade and the question mark over it,
+    // in pixels of the plot's own height, so neither is ever cut off.
+    const fadeRoom = (FADE_H + Q_H) / (height - marginTop - marginBottom);
+    const yTop = Math.max(0, ...totals.map(d => d.total),
+      ...fadeBins.map(b => totalOf(b) / (1 - fadeRoom)));
     // Rooftop's colour where rooftop is missing, ground-mount's where only that is.
-    const fadeColour = HAS_SMALL_ROOF ? P.accentDim : P.accent;
-    const FADE_H = 46;
+    // (and rooftop's where the rooftop estimate stops at a size floor)
+    const fadeColour = HAS_SMALL_ROOF && !ROOF_FLOOR ? P.accentDim : P.accent;
     const fades = (index, scales) => {
       const g = el("g", {"aria-label": "bars below 400 m² continue by an unknown amount"});
       const defs = el("defs", {});
@@ -3464,34 +3901,25 @@ out geom;</div>
         // One pixel into the bar, so no seam shows at its measured top.
         g.appendChild(el("rect", {x: scales.x(bin), y: yBar - FADE_H, width: scales.x.bandwidth(),
           height: FADE_H + 1, fill: `url(#${id})`}));
-      });
-      return g;
-    };
-    const caption = (index, scales) => {
-      const g = el("g", {"aria-label": "not measured below 400 m²"});
-      const x = scales.x, x0 = x(small[0]) - (x.step() - x.bandwidth()) / 2;
-      headLines.forEach((l, i) => {
-        // Plot sets text-anchor: middle on its svg; the header reads from the first bin's edge.
-        const t = el("text", {x: x0 + 2, y: HEAD_Y0 + 10 + i * 13, "text-anchor": "start",
-          fill: l.strong ? P.ink2 : P.muted, "font-weight": l.strong ? 600 : null});
-        t.textContent = l.text;
-        g.appendChild(t);
+        // Where the fade runs out: how much more there is, nobody measured.
+        const q = el("text", {x: scales.x(bin) + scales.x.bandwidth() / 2, y: yBar - FADE_H - 5,
+          "text-anchor": "middle", fill: P.muted, "font-size": 16, "font-weight": 700});
+        q.textContent = "?";
+        g.appendChild(q);
       });
       return g;
     };
     return Plot.plot({
-      width, height: (rotate ? 360 : 330) + headH, marginLeft: mL, marginRight: mR,
-      marginTop: 18 + headH, marginBottom: rotate ? 76 : 46,
+      width, height, marginLeft: mL, marginRight: mR, marginTop, marginBottom,
       style: plotStyle(P), ariaLabel: `PV capacity by installation size, rooftop and ground-mount, ${AOI}`
         + (head.length ? `. ${head[0]}.` : ""),
-      x: {domain, label: "Installation size", padding, tickSize: 0,
-          tickFormat: d => d === SIZE_UNSPLIT ? "<400 m²\nnot split" : d,
+      x: {domain, label: "Installation size (m²)", padding, tickSize: 0,
+          tickFormat: d => d === SIZE_UNSPLIT ? "<400\nnot split" : d.replace(/\s*m²$/, ""),
           tickRotate: rotate ? -38 : 0, labelOffset: rotate ? 70 : 36},
-      y: {label: "MWp", tickFormat: compact, nice: true, domain: [0, yTop]},
+      y: {label: "Capacity (MWp)", tickFormat: compact, nice: true, domain: [0, yTop]},
       color: {domain: parts, range: [P.accent, `url(#${sid})`]},
       marks: [
         hatchDefs(sid, P.accentDim, "rgba(0,0,0,0.38)", -45),
-        headLines.length ? caption : null,
         Plot.gridY({stroke: P.hair, strokeOpacity: 1}),
         fadeBins.length ? fades : null,
         Plot.barY(rows, Plot.stackY({x: "bin", y: "mwp", fill: "part", order: parts,
@@ -3525,10 +3953,15 @@ out geom;</div>
   // method contributes over: the split between these methods is a size split first.
   // Named by SOURCE first: hand-mapped in OpenStreetMap, or detected from Sentinel-2.
   const COMP_METHOD_META = {
-    osm:     { name: "OSM-mapped", cls: "osm", size: "any size" },
-    seg:     { name: "Satellite: TerraMind segmentation", cls: "seg", size: "≥ 400 m²" },
-    roofclf: { name: "Satellite: roofclf", cls: "roofclf", size: "any size, where calibrated" },
-    ground:  { name: "Satellite: farm ground PV", cls: "ground", size: "< 400 m², where calibrated" },
+    // The method headings of the capacity and uncertainty charts, in the words of "How the
+    // estimate is built" below. No model name: the segmentation is a TerraMind on some
+    // atlases and a ResNet-50 on others.
+    osm:     { name: "Mapped by hand in OpenStreetMap", cls: "osm", size: "any size" },
+    seg:     { name: "Outlined from Sentinel-2 (segmentation)", cls: "seg", size: "≥ 400 m²" },
+    roofclf: { name: ROOF_AREA ? `Roof area priced against ${SMALL_ROOF.register}`
+      : "Estimated building by building (roofclf)", cls: "roofclf",
+      size: ROOF_FLOOR > 0 ? `any size where calibrated, except ${roofFloorText()}` : "any size, where calibrated" },
+    ground:  { name: "Small arrays beside fields, from Sentinel-2", cls: "ground", size: "< 400 m², where calibrated" },
   };
   const COMP_METHOD_ORDER = ["osm", "seg", "roofclf", "ground"];
 
@@ -3550,233 +3983,307 @@ out geom;</div>
       ? `, converted to panel area with the calibration areas${detail}` : ", converted to panel area by its calibration";
     const best = [
       { key: "osm_unmatched_roof", method: "osm", placement: "roof", mwp: comp("osm_unmatched_roof").mwp, ci: comp("osm_unmatched_roof").ci,
-        short: "OSM-mapped rooftop, counted from the map",
+        short: "Rooftop installations",
         label: "OSM-mapped rooftop PV that Best counts from the map: no satellite detection nearby, or one "
           + "whose figure Best does not use. Where it uses a satellite figure that covers a mapped "
           + "installation, it counts that figure instead, so nothing is counted twice.", size: "any size" },
       { key: "osm_unmatched_ground", method: "osm", placement: "ground", mwp: comp("osm_unmatched_ground").mwp, ci: comp("osm_unmatched_ground").ci,
-        short: "OSM-mapped ground-mount, counted from the map",
+        short: "Ground-mounted installations",
         label: "OSM-mapped ground-mount PV that Best counts from the map: no satellite detection nearby, or one "
           + "whose figure Best does not use. Where it uses a satellite figure that covers a mapped "
           + "installation, it counts that figure instead, so nothing is counted twice.", size: "any size" },
       { key: "osm_unmatched_csp", method: "osm", placement: "ground", mwp: comp("osm_unmatched_csp").mwp, ci: comp("osm_unmatched_csp").ci,
-        short: "Solar thermal power plants (CSP), from the map",
+        short: "Solar thermal power plants (CSP)",
         label: "Concentrated solar power plants mapped in OpenStreetMap, at their electric rating in MW: "
           + "the map's own figure where it gives one, otherwise "
           + `${(T.csp_status || {}).mw_per_km2 || 27.2} MW per km² of site. Not photovoltaic, and no `
           + "satellite figure stands in for them.", size: "any size" },
       { key: "floor_offset", method: "osm", mwp: floorOffset, ci: null, texture: true,
-        short: "OSM-mapped above the satellite figure",
+        short: "Top-up where the map holds more than the satellite figure",
         label: "Cells where the OSM-mapped capacity exceeds the satellite estimate: Best takes the mapped "
           + "figure there, so it never reads below what is already mapped.", size: "any size" },
       { key: "seg_roof_outdomain", method: "seg", placement: "roof", mwp: comp("seg_roof_outdomain").mwp, ci: comp("seg_roof_outdomain").ci,
-        short: "Satellite segmentation, rooftop",
-        label: "TerraMind segmentation of Sentinel-2, rooftop arrays in cells outside roofclf's calibrated "
-          + "density range; scaled up for the arrays it misses, minus those already counted from the map",
+        short: "Rooftop arrays, 400 m² and more",
+        label: "Segmentation of Sentinel-2, rooftop arrays"
+          + (HAS_GE400 ? " in cells outside roofclf's calibrated density range" : "")
+          + "; scaled up for the arrays it misses, minus those already counted from the map",
         size: "≥ 400 m²" },
       { key: "seg_ground", method: "seg", placement: "ground", mwp: comp("seg_ground").mwp, ci: comp("seg_ground").ci,
-        short: "Satellite segmentation, ground-mount",
-        label: "TerraMind segmentation of Sentinel-2, ground-mounted arrays in every cell (there is no roof "
-          + "for roofclf to score); scaled up for the arrays it misses, minus those already counted from the map",
+        short: "Ground-mounted arrays, 400 m² and more",
+        label: "Segmentation of Sentinel-2, ground-mounted arrays in every cell"
+          + (HAS_GE400 ? " (there is no roof for roofclf to score)" : "")
+          + "; scaled up for the arrays it misses, minus those already counted from the map",
         size: "≥ 400 m²" },
       { key: "ge400_roof", method: "roofclf", placement: "roof", mwp: comp("ge400_roof").mwp, ci: comp("ge400_roof").ci,
-        short: "Satellite roofclf, rooftop ≥ 400 m²",
+        short: "Buildings of 400 m² and more",
         label: "roofclf, rooftops of 400 m² and more" + byScore("ge400_roof") + converted("")
           + "; replaces the segmentation figure in cells inside the calibrated density range", size: "≥ 400 m²" },
       { key: "small_central", method: "roofclf", placement: "roof", mwp: comp("small_central").mwp, ci: comp("small_central").ci,
-        short: "Satellite roofclf, rooftop < 400 m²",
-        label: "roofclf, rooftops under 400 m²" + byScore("small_central")
-          + converted(" (per building size and density)") + " and scaled up for the panel area the "
-          + "scores miss; cells inside the calibrated density range only",
-        size: "< 400 m²" },
+        short: ROOF_AREA ? "Rooftop PV below 400 m²"
+          : ROOF_FLOOR_UNIFORM ? `Buildings of ${fmt(ROOF_FLOOR)}–400 m²` : "Buildings under 400 m²",
+        label: ROOF_AREA
+          ? `The roof area of buildings of ${roofAreaBand()}, at `
+            + (ROOF_RATES
+              ? `one constant per ${SMALL_ROOF.constant_per} (kWp per m² of roof: ${ROOF_RATES}), `
+                + `each fitted against ${SMALL_ROOF.register}`
+              : `${SMALL_ROOF.kwp_per_m2} kWp per m² of roof, a constant fitted against `
+                + `${SMALL_ROOF.register}`)
+            + ` so that this band stands for `
+            + `rooftop PV below 400 m²; roofs already counted from the map or by segmentation are left `
+            + `out. No classifier: nothing is observed on any one roof.`
+          : "roofclf, rooftops under 400 m²" + byScore("small_central")
+            + converted(" (per building size and density)") + " and scaled up for the panel area the "
+            + "scores miss; cells inside the calibrated density range only"
+            + (ROOF_FLOOR > 0 ? `; ${roofFloorText()} are left out, not measured` : ""),
+        size: ROOF_FLOOR_UNIFORM ? `${fmt(ROOF_FLOOR)}–400 m²` : "< 400 m²" },
       { key: "small_ground", method: "ground", placement: "ground", mwp: comp("small_ground").mwp, ci: comp("small_ground").ci,
-        short: "Satellite farm ground PV, < 400 m²",
-        label: "Farm ground-PV detector - arrays beside fields, which have no roof for roofclf to score, below "
+        short: "Arrays under 400 m²",
+        label: "Farm ground-PV detector - arrays beside fields, which have no roof to score, below "
           + "400 m², inside its own calibration domain"
           + (T.uncertainty.small_ground_interval ? `; interval: ${T.uncertainty.small_ground_interval}` : ""),
         size: "< 400 m²" },
     ];
     const verified = [
       { key: "osm_roof", method: "osm", placement: "roof", mwp: comp("osm_roof").mwp, ci: comp("osm_roof").ci,
-        short: "OSM-mapped rooftop", label: "OSM-mapped rooftop PV, all of it, whether or not a satellite detection covers it", size: "any size" },
+        short: "Rooftop installations", label: "OSM-mapped rooftop PV, all of it, whether or not a satellite detection covers it", size: "any size" },
       { key: "osm_ground", method: "osm", placement: "ground", mwp: comp("osm_ground").mwp, ci: comp("osm_ground").ci,
-        short: "OSM-mapped ground-mount", label: "OSM-mapped ground-mount PV, all of it, whether or not a satellite detection covers it", size: "any size" },
+        short: "Ground-mounted installations", label: "OSM-mapped ground-mount PV, all of it, whether or not a satellite detection covers it", size: "any size" },
       { key: "osm_csp", method: "osm", placement: "ground", mwp: comp("osm_csp").mwp, ci: comp("osm_csp").ci,
         short: "Solar thermal power plants (CSP)", label: "Concentrated solar power plants mapped in OpenStreetMap, at their electric rating in MW", size: "any size" },
     ];
     return { best: best.filter(r => r.mwp > 0), verified: verified.filter(r => r.mwp > 0) };
   }
 
-  function compMethodTotals(rows, total){
-    const sums = {}; COMP_METHOD_ORDER.forEach(m => sums[m] = 0);
-    rows.forEach(r => sums[r.method] += r.mwp);
-    return COMP_METHOD_ORDER.filter(m => sums[m] > 0).map(m =>
-      ({ method: m, ...COMP_METHOD_META[m], mwp: sums[m], pct: 100 * sums[m] / total }));
+  // ── the capacity and uncertainty charts: shared row layout ───────────────────────
+  // Both are drawn in the idiom of "Against official and published figures" (owner,
+  // 2026-10-29; asked again for this pair 2026-11-22): each name ABOVE its bar in the
+  // page's text face, the value at the bar's end, no text inside a coloured bar, so every
+  // label sits on the card's own background in ink. Both list the same parts in the same
+  // order under the same method headings. Drawn in plain SVG, not Plot, so they render
+  // without the CDN and wrap long names by measured width rather than truncating them.
+  const CU = {size: 12.5, line: 16, bar: 14, tier: 20, gap: 12, swatch: 10};
+  const cuMeasure = document.createElement("canvas").getContext("2d");
+  function cuFont(P, weight, size){ return `${weight} ${size || CU.size}px ${P.fontDisplay}`; }
+  function cuWidth(P, text, weight, size){
+    cuMeasure.font = cuFont(P, weight, size);
+    return cuMeasure.measureText(text).width;
   }
-  function niceStep(max, n){
-    const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
-    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
-  }
-  // Text inside a coloured segment picks white or ink by the fill's luminance, so it
-  // clears contrast on every method colour in both themes.
-  function inkOn(hex){
-    const h = hex.replace("#", "");
-    if (h.length < 6) return "rgba(0,0,0,0.78)";
-    const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
-      .map(c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.25 ? "rgba(0,0,0,0.78)" : "rgba(255,255,255,0.95)";
-  }
-
-  // Drawn directly in SVG rather than with Plot: it needs in-bar labels that are only
-  // drawn where they fit, size brackets under each bar and a shared absolute axis, and
-  // it renders without the CDN, like the pose plot.
-  function compositionSvg(width, interactive){
-    const P = palette();
-    const { best, verified } = compRows();
-    const W = Math.max(300, width), narrow = W < 560;
-    const mL = narrow ? 6 : 132, mR = 12;
-    const tiers = [
-      {label: "Best estimate", total: T.mwp_best, rows: best, h: 34},
-      {label: "Verified (floor)", total: T.mwp_verified, rows: verified, h: 24},
-    ].filter(t => t.rows.length);
-    const xmax = Math.max(...tiers.map(t => t.total), 1);
-    const x = v => mL + v / xmax * (W - mL - mR);
-    const sid = `cmh${++chartSeq}`, tid = `cmt${chartSeq}`;
-    let y = 4;
-    const parts = [];
-    for (const t of tiers){
-      if (narrow) y += 16;
-      t.y = y; y += t.h + 6 + 22 + 10;
+  // A name, then (in the secondary ink) what it amounts to, wrapped to `maxW`; the second
+  // part moves to a line of its own rather than splitting. Returns the y below the block.
+  function cuLabel(svg, P, x, y, main, extra, maxW, weight){
+    cuMeasure.font = cuFont(P, weight);
+    const lines = wrapMeasured(cuMeasure, main, maxW).map(t => ({t, extra: false}));
+    if (extra){
+      const last = lines[lines.length - 1];
+      const room = maxW - cuWidth(P, last.t + "  ", weight) - cuWidth(P, extra, 400);
+      if (room >= 0) last.extra = extra;
+      else lines.push({t: "", extra: extra.replace(/^·\s*/, "")});
     }
-    const axisY = y, H = axisY + 30;
-    const svg = el("svg", {width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img",
-      "aria-label": `Best estimate and Verified tiers of ${AOI}'s PV capacity, by method`,
-      "font-family": P.fontMono, "font-size": 10.5});
+    lines.forEach((ln, i) => {
+      const t = el("text", Object.assign({x, y: y + 12 + i * CU.line, fill: P.ink, "font-weight": weight},
+        cuHalo(P)));
+      if (ln.t) t.appendChild(document.createTextNode(ln.t));
+      if (ln.extra){
+        const s = el("tspan", {fill: P.ink2, "font-weight": 400});
+        s.textContent = (ln.t ? "  " : "") + ln.extra;
+        t.appendChild(s);
+      }
+      svg.appendChild(t);
+    });
+    return y + lines.length * CU.line;
+  }
+  // Text crossing a gridline keeps a rim of the card's own colour, so the line never
+  // runs through a letter.
+  const cuHalo = P => ({stroke: P.panel, "stroke-width": 4, "stroke-linejoin": "round", "paint-order": "stroke"});
+  function cuSvg(P, W, aria){
+    return el("svg", {width: W, role: "img", "aria-label": aria, "font-family": P.fontDisplay,
+      "font-size": CU.size});
+  }
+  function cuFinish(svg, W, H){
+    svg.setAttribute("height", Math.ceil(H));
+    svg.setAttribute("viewBox", `0 0 ${W} ${Math.ceil(H)}`);
+    return svg;
+  }
+  function cuPatterns(svg, P){
+    const sid = `cmh${++chartSeq}`;
     const defs = el("defs", {});
     const hatch = el("pattern", {id: sid, patternUnits: "userSpaceOnUse", width: 8, height: 8, patternTransform: "rotate(-45)"});
     hatch.appendChild(el("rect", {width: 3, height: 8, fill: "rgba(0,0,0,0.30)"}));
-    const tex = el("pattern", {id: tid, patternUnits: "userSpaceOnUse", width: 7, height: 7, patternTransform: "rotate(45)"});
-    tex.appendChild(el("rect", {width: 2, height: 7, fill: "rgba(255,255,255,0.28)"}));
-    defs.appendChild(hatch); defs.appendChild(tex); svg.appendChild(defs);
-    // axis first, so the gridlines sit behind the bars
-    const step = niceStep(xmax, narrow ? 3 : 5);
-    for (let v = 0; v <= xmax * 1.0001; v += step){
-      svg.appendChild(el("line", {x1: x(v), x2: x(v), y1: 0, y2: axisY - 4, stroke: P.hair}));
-      const tx = el("text", {x: x(v), y: axisY + 10, fill: P.muted, "text-anchor": v === 0 ? "start" : "middle"});
-      tx.textContent = compact(v);
-      svg.appendChild(tx);
-    }
-    const ax = el("text", {x: W - mR, y: axisY + 25, fill: P.muted, "text-anchor": "end"});
-    ax.textContent = "MWp →";
-    svg.appendChild(ax);
-    for (const t of tiers){
-      const lab = el("text", {x: narrow ? mL : mL - 12, y: narrow ? t.y - 5 : t.y + t.h / 2 - 2, fill: P.ink,
-        "text-anchor": narrow ? "start" : "end", "font-family": P.fontDisplay, "font-size": 12, "font-weight": 650});
-      lab.textContent = narrow ? `${t.label} · ${fmt(t.total)} MWp` : t.label;
-      svg.appendChild(lab);
-      if (!narrow){
-        const sub = el("text", {x: mL - 12, y: t.y + t.h / 2 + 12, fill: P.muted, "text-anchor": "end"});
-        sub.textContent = `${fmt(t.total)} MWp`;
-        svg.appendChild(sub);
-      }
+    defs.appendChild(hatch); svg.appendChild(defs);
+    return {hatch: `url(#${sid})`};
+  }
+  // One bar (or stacked segment) in its method colour, hatched where ground-mounted.
+  function cuBar(g, P, pat, r, x0, y0, w, h){
+    const fill = methodColor(P, r.method);
+    // The top-up to the mapped figure (`texture`) is drawn paler, not striped: stripes on
+    // this page mean ground-mounted, and the top-up is neither placement in particular.
+    g.appendChild(el("rect", {class: "base", x: x0, y: y0, width: w, height: h, rx: Math.min(2, w / 2), fill,
+      "fill-opacity": r.texture ? 0.5 : null}));
+    if (r.placement === "ground") g.appendChild(el("rect", {x: x0, y: y0, width: w, height: h, fill: pat.hatch}));
+  }
+  // Hover and keyboard focus on a whole row (or a stacked segment), sharing the map's tooltip.
+  function cuHover(g, interactive, aria, html){
+    if (!interactive) return;
+    g.setAttribute("class", "comp-seg-g");
+    g.setAttribute("tabindex", 0);
+    g.setAttribute("role", "img");
+    g.setAttribute("aria-label", aria);
+    const show = (cx, cy) => showTip(cx, cy, html);
+    g.addEventListener("pointermove", e => show(e.clientX, e.clientY));
+    g.addEventListener("pointerleave", hideTip);
+    g.addEventListener("focus", () => { const bb = g.getBoundingClientRect(); show(bb.left + bb.width / 2, bb.top); });
+    g.addEventListener("blur", hideTip);
+  }
+  const cuCi = r => r.ci ? `${fmt5(r.ci[0])} – ${fmt5(r.ci[1])} MWp` : "fixed, no modelled range";
+  function cuPartTip(r, total, of = "Best"){
+    return `<div class="th">${COMP_METHOD_META[r.method].name}</div>`
+      + row("Part", r.short) + row("MWp", fmt5(r.mwp)) + row(`Share of ${of}`, `${(100 * r.mwp / total).toFixed(1)}%`)
+      + (r.placement ? row("Placement", r.placement === "ground" ? "Ground-mounted" : "Rooftop") : "")
+      + row("90% range", cuCi(r)) + `<div class="t-desc">${r.label}</div>`;
+  }
+  // Mapped installations a satellite figure already covers count inside that figure, so the
+  // OpenStreetMap heading of Best reads less than Verified; say so where it does.
+  function osmGroupNote(best){
+    const osm = best.filter(r => r.method === "osm").reduce((s, r) => s + r.mwp, 0);
+    return T.mwp_verified != null && osm < T.mwp_verified - 0.5
+      ? "Mapped installations a satellite figure already covers are counted once, inside that figure." : "";
+  }
+
+  // Capacity: Best as one stacked bar (with the Verified floor beneath it) for the whole,
+  // then every part as its own bar on the same MWp scale, grouped by method, so each part is
+  // named and valued where the stacked bar has no room to say it.
+  function compositionSvg(width, interactive){
+    const P = palette();
+    const { best, verified } = compRows();
+    const W = Math.max(300, width);
+    const valueOf = v => `${fmt(v)} MWp`;
+    const mR = Math.ceil(Math.max(...[T.mwp_best, T.mwp_verified || 0].map(v => cuWidth(P, valueOf(v), 400))) + 14);
+    const xmax = Math.max(T.mwp_best, T.mwp_verified || 0, 1);
+    const x = v => 1 + v / xmax * (W - mR - 1);
+    const svg = cuSvg(P, W, `Best estimate and Verified floor of ${AOI}'s PV capacity, by method and part`);
+    const pat = cuPatterns(svg, P);
+    let y = 0;
+
+    const tier = (label, extra, rows, total) => {
+      y = cuLabel(svg, P, 1, y, label, extra, W - 2, 650) + 4;
       let acc = 0;
-      t.rows.forEach((r, i) => {
+      rows.forEach((r, i) => {
         const x0 = x(acc), x1 = x(acc + r.mwp); acc += r.mwp;
-        const w = Math.max(0.5, x1 - x0 - (i < t.rows.length - 1 ? 2 : 0));
-        const g = el("g", {class: "comp-seg-g", tabindex: interactive ? 0 : null, role: interactive ? "img" : null,
-          "aria-label": interactive ? `${r.label}: ${fmt(r.mwp)} MWp` : null});
-        const fill = methodColor(P, r.method);
-        g.appendChild(el("rect", {class: "base", x: x0, y: t.y, width: w, height: t.h, fill}));
-        if (r.placement === "ground") g.appendChild(el("rect", {x: x0, y: t.y, width: w, height: t.h, fill: `url(#${sid})`}));
-        if (r.texture) g.appendChild(el("rect", {x: x0, y: t.y, width: w, height: t.h, fill: `url(#${tid})`}));
-        const pct = 100 * r.mwp / t.total;
-        const place = r.placement === "ground" ? "Ground " : r.placement === "roof" ? "Roof " : "";
-        let text = `${place}${pct.toFixed(0)}%`;
-        if (text.length * 6.6 + 10 > w) text = `${pct.toFixed(0)}%`;
-        if (text.length * 6.6 + 8 <= w){
-          const tx = el("text", {x: x0 + w / 2, y: t.y + t.h / 2 + 4, "text-anchor": "middle",
-            fill: inkOn(fill), "font-weight": 700, "font-family": P.fontDisplay, "font-size": 11.5,
-            "pointer-events": "none"});
-          tx.textContent = text;
-          g.appendChild(tx);
-        }
-        if (interactive){
-          const show = (cx, cy) => {
-            const ci = r.ci ? `${fmt5(r.ci[0])} – ${fmt5(r.ci[1])}` : "deterministic, no drawn interval";
-            showTip(cx, cy, `<div class="th">${COMP_METHOD_META[r.method].name.toUpperCase()}</div>`
-              + row("MWp", fmt5(r.mwp)) + row("Share of tier", `${pct.toFixed(1)}%`)
-              + (r.placement ? row("Placement", r.placement === "ground" ? "Ground-mount" : "Rooftop") : "")
-              + row("90% CI", ci) + `<div class="t-desc">${r.label}</div>`);
-          };
-          g.addEventListener("pointermove", e => show(e.clientX, e.clientY));
-          g.addEventListener("pointerleave", hideTip);
-          g.addEventListener("focus", () => { const bb = g.getBoundingClientRect(); show(bb.left + bb.width / 2, bb.top); });
-          g.addEventListener("blur", hideTip);
-        }
+        // a 2 px gap in the card's own colour between segments, none after the last
+        const w = Math.max(1, x1 - x0 - (i < rows.length - 1 ? 2 : 0));
+        const g = el("g", {});
+        cuBar(g, P, pat, r, x0, y, w, CU.tier);
+        cuHover(g, interactive, `${label}: ${r.short}, ${fmt(r.mwp)} MWp`,
+          cuPartTip(r, total, total === T.mwp_best ? "Best" : "Verified"));
         svg.appendChild(g);
       });
-      // Size brackets: equal neighbours collapse into one run, so a reader sees which
-      // slice of the tier is above the 400 m2 floor and which below it.
-      const runs = [];
-      t.rows.forEach(r => {
-        const last = runs[runs.length - 1];
-        if (last && last.size === (r.size || "")) last.mwp += r.mwp;
-        else runs.push({size: r.size || "", mwp: r.mwp});
-      });
-      const gs = el("g", {class: "comp-sizes"});
-      let a2 = 0;
-      const by = t.y + t.h + 7;
-      for (const run of runs){
-        const x0 = x(a2) + 1, x1 = x(a2 + run.mwp) - 1; a2 += run.mwp;
-        if (x1 - x0 < 4) continue;
-        gs.appendChild(el("path", {d: `M${x0},${by}v4H${x1}v-4`, fill: "none", stroke: P.muted, "stroke-width": 1}));
-        if ((run.size.length * 6.3 + 8) <= (x1 - x0)){
-          const tx = el("text", {x: (x0 + x1) / 2, y: by + 16, "text-anchor": "middle", fill: P.muted, "font-size": 10});
-          tx.textContent = run.size;
-          gs.appendChild(tx);
-        }
+      const v = el("text", {x: x(total) + 8, y: y + CU.tier / 2 + 4.5, fill: P.ink2,
+        "font-variant-numeric": "tabular-nums"});
+      v.textContent = valueOf(total);
+      svg.appendChild(v);
+      y += CU.tier;
+    };
+
+    tier("Best estimate", null, best, T.mwp_best);
+    // Size brackets: equal neighbours collapse into one run, so a reader sees which slice
+    // of Best sits above the 400 m2 floor and which below it.
+    const runs = [];
+    best.forEach(r => {
+      const last = runs[runs.length - 1];
+      if (last && last.size === (r.size || "")) last.mwp += r.mwp;
+      else runs.push({size: r.size || "", mwp: r.mwp});
+    });
+    let a2 = 0;
+    const by = y + 5;
+    let sizeRow = false;
+    const gs = el("g", {class: "comp-sizes"});
+    for (const run of runs){
+      const x0 = x(a2) + 1, x1 = x(a2 + run.mwp) - 1; a2 += run.mwp;
+      if (x1 - x0 < 6) continue;
+      gs.appendChild(el("path", {d: `M${x0},${by}v4H${x1}v-4`, fill: "none", stroke: P.muted, "stroke-width": 1}));
+      const label = run.size;
+      if (cuWidth(P, label, 400, 11.5) + 6 <= x1 - x0){
+        const t = el("text", {x: (x0 + x1) / 2, y: by + 19, "text-anchor": "middle", fill: P.ink2, "font-size": 11.5});
+        t.textContent = label;
+        gs.appendChild(t);
+        sizeRow = true;
       }
-      svg.appendChild(gs);
     }
-    return svg;
+    svg.appendChild(gs);
+    y = by + (sizeRow ? 26 : 10);
+    if (verified.length && T.mwp_verified != null)
+      tier("Verified, the floor", "· hand-mapped in OpenStreetMap only", verified, T.mwp_verified);
+
+    // Every part, grouped by method.
+    y += 22;
+    svg.appendChild(el("line", {x1: 0, x2: W, y1: y - 12, y2: y - 12, stroke: P.hair}));
+    const note = osmGroupNote(best);
+    for (const m of COMP_METHOD_ORDER){
+      const rows = best.filter(r => r.method === m);
+      if (!rows.length) continue;
+      const sum = rows.reduce((s, r) => s + r.mwp, 0);
+      y += 6;
+      svg.appendChild(el("rect", {x: 1, y: y + 3, width: CU.swatch, height: CU.swatch, rx: 3, fill: methodColor(P, m)}));
+      y = cuLabel(svg, P, CU.swatch + 8, y, COMP_METHOD_META[m].name,
+        `${(100 * sum / T.mwp_best).toFixed(1)}% of Best`, W - CU.swatch - 10, 700);
+      if (m === "osm" && note){
+        cuMeasure.font = cuFont(P, 400, 12);
+        wrapMeasured(cuMeasure, note, W - CU.swatch - 10).forEach(line => {
+          const t = el("text", {x: CU.swatch + 8, y: y + 12, fill: P.ink2, "font-size": 12});
+          t.textContent = line;
+          svg.appendChild(t);
+          y += 15;
+        });
+      }
+      y += 4;
+      for (const r of rows){
+        const g = el("g", {});
+        const top = y;
+        if (interactive) g.appendChild(el("rect", {class: "hit", x: -4, y: top - 2, width: W + 8,
+          height: 0, rx: 4}));
+        y = cuLabel(g, P, 1, y, r.short, null, W - 2, 400) + 3;
+        const w = Math.max(2, x(r.mwp) - 1);
+        cuBar(g, P, pat, r, 1, y, w, CU.bar);
+        const v = el("text", {x: 1 + w + 8, y: y + CU.bar / 2 + 4.5, fill: P.ink2,
+          "font-variant-numeric": "tabular-nums"});
+        v.textContent = valueOf(r.mwp);
+        g.appendChild(v);
+        y += CU.bar;
+        if (interactive) g.firstChild.setAttribute("height", y - top + 6);
+        cuHover(g, interactive, `${r.short}: ${fmt(r.mwp)} MWp`, cuPartTip(r, T.mwp_best));
+        svg.appendChild(g);
+        y += CU.gap;
+      }
+    }
+    return cuFinish(svg, W, y);
   }
+  // The method as a download names it: `roofclf` is also the colour group of a roof-area
+  // estimate (Germany), which a CSV must not call roofclf.
+  const csvMethod = m => m === "roofclf" && ROOF_AREA ? "roof_area" : m;
   function compositionCSV(){
     const { best, verified } = compRows();
     const out = [];
     for (const [tier, rows, total] of [["best", best, T.mwp_best], ["verified", verified, T.mwp_verified]])
-      for (const r of rows) out.push([tier, r.key, r.method, r.placement || "", r.size, r.mwp,
+      for (const r of rows) out.push([tier, r.key, csvMethod(r.method), r.placement || "", r.size, r.mwp,
         r.ci ? r.ci[0] : "", r.ci ? r.ci[1] : "", +(r.mwp / total).toFixed(5), r.label]);
     return [["tier", "component", "method", "placement", "installation_size", "mwp", "ci90_low", "ci90_high",
       "share_of_tier", "description"], out];
   }
 
   function renderCompositionChrome(){
-    const { best, verified } = compRows();
+    const { best } = compRows();
     // Counted from the rows that actually survived, not written into the markup: an atlas
     // built without an optional component must not still announce it in its own title.
     const nMethods = new Set(best.map(r => r.method)).size;
-    document.getElementById("compTitle").innerHTML =
-      `Best estimate -- ${best.length} components, ${nMethods} method${nMethods === 1 ? "" : "s"}`;
-    document.getElementById("compSub").textContent =
-      "Colour is the source and method, hatching is ground-mount, length is MWp on one shared axis. "
-      + "An installation both mapped and detected counts once · hover a segment";
-    const shownMethods = new Set([...best, ...verified].map(r => r.method));
-    let legend = COMP_METHOD_ORDER.filter(m => shownMethods.has(m)).map(m =>
-      `<div class="comp-legend-item"><span class="comp-swatch ${m}"></span>${COMP_METHOD_META[m].name}`
-      + `<span class="comp-legend-size">${COMP_METHOD_META[m].size}</span></div>`).join("");
-    // Only claim the hatch means something when something is actually hatched.
-    if ([...best, ...verified].some(r => r.placement === "ground")) {
-      legend += `<div class="comp-legend-item"><span class="comp-swatch placement-ground"></span>`
-        + `Ground-mount (hatched); unhatched is rooftop</div>`;
-    }
-    document.getElementById("compLegend").innerHTML = legend;
-    const methodTotals = compMethodTotals(best, T.mwp_best);
-    document.getElementById("compMethods").innerHTML = methodTotals.map(m => `
-      <div class="comp-method-card">
-        <div class="m-name"><span class="comp-swatch ${m.cls}"></span>${m.name}</div>
-        <div class="m-pct">${m.pct.toFixed(1)}%</div>
-        <div class="m-mwp">${fmt(m.mwp)} MWp</div>
-      </div>`).join("");
+    document.getElementById("compTitle").textContent =
+      `Best estimate: ${best.length} part${best.length === 1 ? "" : "s"} from ${nMethods} method${nMethods === 1 ? "" : "s"}`;
+    const hatched = best.some(r => r.placement === "ground");
+    document.getElementById("compSub").textContent = "MWp · one linear scale · colour is the method"
+      + (hatched ? ", hatching is ground-mounted" : "") + " · hover a part for detail";
+    document.querySelector("#ctable tbody").innerHTML = best.map(r =>
+      `<tr><td>${COMP_METHOD_META[r.method].name}: ${r.short}</td><td>${fmt5(r.mwp)}</td>`
+      + `<td>${(100 * r.mwp / T.mwp_best).toFixed(1)}%</td></tr>`).join("")
+      + `<tr><td><b>Best estimate</b></td><td><b>${fmt5(T.mwp_best)}</b></td><td>100%</td></tr>`;
   }
 
   // ── "How the estimate is built": the methods in plain language ───────────────────
@@ -3817,7 +4324,7 @@ out geom;</div>
         + ` No satellite detection stands in for a mirror field.`));
     }
     if (hasSeg) steps.push(step("large",
-      `<b>Large arrays, outlined from Sentinel-2.</b> A TerraMind model, fine-tuned on mapped `
+      `<b>Large arrays, outlined from Sentinel-2.</b> A segmentation model, fine-tuned on mapped `
       + `installations, marks the pixels that look like solar panels, and touching pixels become `
       + `one detected array. At 10 m per pixel, an array needs roughly 400 m², about four pixels, `
       + `to be outlined reliably. Each detection counts in proportion to how often detections of `
@@ -3826,7 +4333,21 @@ out geom;</div>
       + `footprints decide whether a detection is on a roof or on the ground.`
       + (hasRoofclf && hasGe400 ? ` Where roofclf is calibrated (next step), only the `
         + `ground-mounted detections are used.` : "")));
-    if (hasRoofclf) steps.push(step("accent",
+    if (hasRoofclf && ROOF_AREA) steps.push(step("accent",
+      `<b>Smaller rooftop arrays, from roof area.</b> Below about 400 m² an array is smaller than `
+      + `the pixels it sits in and cannot be outlined. ${SMALL_ROOF.register}, the national register, `
+      + `records every installation, so here no classifier is used: the roof area of every building `
+      + `of ${roofAreaBand()} is multiplied by `
+      + (ROOF_RATES
+        ? `a constant for its ${SMALL_ROOF.constant_per} (kWp per m² of roof: ${ROOF_RATES}), each `
+          + `fitted against the register`
+        : `${SMALL_ROOF.kwp_per_m2} kWp per m² of roof, a constant fitted against the register`)
+      + ` so that this band stands for the rooftop PV below 400 m². `
+      + `Roofs already counted from the map or by segmentation are left out. Nothing is observed on `
+      + `any one roof: the figure says where small rooftop PV is likely, at the register's level, `
+      + `not where panels were seen. It is applied in ${fmt(T.n_domain_cells || 0)} of `
+      + `${fmt(T.n_cells || 0)} cells here; in the others rooftop PV below 400 m² is not measured.`));
+    else if (hasRoofclf) steps.push(step("accent",
       `<b>Smaller rooftop arrays, scored building by building (roofclf).</b> Below about 400 m² `
       + `an array is smaller than the pixels it sits in and cannot be outlined. Instead a `
       + `classifier, roofclf, gives every building footprint a score between 0 and 1 from the `
@@ -3840,6 +4361,10 @@ out geom;</div>
           + `size and by how densely an area is built up, and how much panel area the scores miss. `
         : `A calibration converts the scores into panel area; the next section says what it `
           + `rests on for this country. `)
+      + (ROOF_FLOOR > 0 ? `Rooftop PV on ${roofFloorText()} is not measured: held out one calibration `
+        + `area at a time, the score prices the panels on such roofs no better than their roof `
+        + `area alone, so they are left out. `
+        : "")
       + `The score responds to panels, but also to the kinds of roofs and neighbourhoods where `
       + `panels are common, so it means something only after this calibration, and only as far `
       + `as the calibration resembles the places it is applied to. `
@@ -3875,76 +4400,140 @@ out geom;</div>
       + `also says what the range leaves out.</p>`;
   }
 
-  // ── uncertainty: one row per Best component, point and 90% interval, log axis ────
-  // Log because the components span three to four orders of magnitude and the intervals
-  // are multiplicative (lognormal constants, ratio bootstraps): on a log axis an interval's
-  // width reads as relative uncertainty, which is what a reader comparing rows wants.
+  // ── uncertainty: each part's 90% range as % below and above its own figure ───────
+  // Relative, not absolute: the parts span three to four orders of magnitude, so on one MWp
+  // scale the small parts' ranges vanish, and the log scale this chart used until
+  // 2026-11-22 was hard to read (owner). "How sure is this part" is a relative question,
+  // and a range read as "-19% to +22%" answers it. The MWp figures are in the hover and
+  // the table. Same parts, same order and same method headings as the capacity chart.
+  const UNC_CAP_PCT = 200;   // ranges reaching further are drawn to the edge with an arrow
   function uncRows(){
     const { best } = compRows();
-    const rows = best.map(r => ({name: r.short, label: r.label, method: r.method, mwp: r.mwp,
-      lo: r.ci ? Math.max(r.ci[0], r.mwp * 1e-3) : r.mwp, hi: r.ci ? Math.max(r.ci[1], r.mwp) : r.mwp, hasCi: !!r.ci}));
+    const rows = best.map(r => ({key: r.key, name: r.short, label: r.label, method: r.method, mwp: r.mwp,
+      lo: r.ci ? Math.min(r.ci[0], r.mwp) : null, hi: r.ci ? Math.max(r.ci[1], r.mwp) : null, hasCi: !!r.ci}));
     const ci = T.mwp_best_ci;
-    rows.unshift({name: "Best estimate, total", label: "Sum of every component below", method: "total",
-      mwp: T.mwp_best, lo: ci ? ci[0] : T.mwp_best, hi: ci ? ci[1] : T.mwp_best, hasCi: !!ci});
+    rows.unshift({key: "total", name: "Best estimate, the total", label: "Sum of every part below",
+      method: "total", mwp: T.mwp_best, lo: ci ? ci[0] : null, hi: ci ? ci[1] : null, hasCi: !!ci});
     return rows;
+  }
+  const uncPct = (v, mwp) => mwp > 0 ? 100 * (v / mwp - 1) : 0;
+  const signedPct = p => { const r = Math.round(p); return r === 0 ? "0%" : (r > 0 ? "+" : "−") + Math.abs(r) + "%"; };
+  function uncRangeText(r){
+    if (!r.hasCi) return "fixed";
+    const lo = uncPct(r.lo, r.mwp), hi = uncPct(r.hi, r.mwp);
+    if (Math.round(lo) === 0 && Math.round(hi) === 0) return "±0%";
+    return `${signedPct(lo)} to ${signedPct(hi)}`;
   }
   function uncChart(width, interactive){
     const P = palette();
     const rows = uncRows();
-    const narrow = width < 560;
-    const maxChars = narrow ? 18 : 44;
-    const longest = Math.min(maxChars, Math.max(...rows.map(r => r.name.length)));
-    const xs = rows.flatMap(r => [r.lo, r.hi, r.mwp]).filter(v => v > 0);
-    const dom = [Math.pow(10, Math.floor(Math.log10(Math.min(...xs)))), Math.pow(10, Math.ceil(Math.log10(Math.max(...xs))))];
-    const col = d => methodColor(P, d.method);
-    // 1-2-5 per decade, labelled and gridded alike: Plot's default log grid draws every
-    // minor tick, which on four decades is a fence of 36 lines.
-    const ticks = [];
-    for (let e = Math.log10(dom[0]); e <= Math.log10(dom[1]); e++)
-      for (const k of [1, 2, 5]) { const v = k * Math.pow(10, e); if (v >= dom[0] && v <= dom[1]) ticks.push(v); }
-    return Plot.plot({
-      width, height: rows.length * 30 + 50, marginLeft: Math.round(longest * 6.3 + 14), marginRight: 16,
-      marginTop: 8, marginBottom: 36, style: plotStyle(P),
-      ariaLabel: `Point estimates and 90% credible intervals of each Best-estimate component, ${AOI}`,
-      x: {type: "log", domain: dom},
-      y: {domain: rows.map(r => r.name), label: null, tickSize: 0, padding: 0.4,
-          tickFormat: d => trunc(d, maxChars)},
-      color: {type: "identity"},
-      marks: [
-        Plot.gridX(ticks, {stroke: P.hair, strokeOpacity: 1}),
-        // Tick labels drawn as text: on a log scale Plot hands any tickFormat to d3's log
-        // formatter, which blanks every tick whose mantissa is above 2 -- the 5s came out
-        // as empty strings whatever the format function returned.
-        Plot.axisX(ticks, {tickFormat: () => "", label: "MWp (log scale)", labelAnchor: "right",
-          labelOffset: 30}),
-        Plot.text(ticks, {x: d => d, text: compact, frameAnchor: "bottom", dy: 16, fill: P.ink2}),
-        Plot.ruleY([rows[0].name], {stroke: P.hair, strokeWidth: 20, strokeOpacity: 0.6}),
-        Plot.ruleY(rows.filter(r => r.hasCi), {y: "name", x1: "lo", x2: "hi", stroke: col, strokeWidth: 2.5,
-          strokeLinecap: "round"}),
-        Plot.tickX(rows.filter(r => r.hasCi), {y: "name", x: "lo", stroke: col, strokeWidth: 1.5, inset: 7}),
-        Plot.tickX(rows.filter(r => r.hasCi), {y: "name", x: "hi", stroke: col, strokeWidth: 1.5, inset: 7}),
-        Plot.dot(rows, {y: {value: "name", label: "Component"}, x: "mwp", fill: col, r: 5, stroke: P.panel,
-          strokeWidth: 2,
-          channels: {"90% low": {value: "lo", label: "90% low"}, "90% high": {value: "hi", label: "90% high"},
-                     Detail: {value: "label", label: "Detail"}},
-          tip: interactive ? {format: {x: v => `${fmt5(v)} MWp`, y: true, fill: false,
-            "90% low": v => fmt5(v), "90% high": v => fmt5(v), Detail: true}} : undefined}),
-      ],
-    });
+    const W = Math.max(300, width);
+    const ranged = rows.filter(r => r.hasCi && r.mwp > 0);
+    const pcts = ranged.flatMap(r => [uncPct(r.lo, r.mwp), Math.min(UNC_CAP_PCT, uncPct(r.hi, r.mwp))]);
+    let dlo = Math.min(-25, ...pcts), dhi = Math.max(25, ...pcts);
+    const step = dhi - dlo <= 125 ? 25 : dhi - dlo <= 260 ? 50 : 100;
+    dlo = Math.max(-100, Math.floor(dlo / step) * step);
+    dhi = Math.ceil(dhi / step) * step;
+    const mR = Math.ceil(Math.max(...rows.map(r => cuWidth(P, uncRangeText(r), 400)))) + 16;
+    const x = p => 1 + (Math.max(dlo, Math.min(dhi, p)) - dlo) / (dhi - dlo) * (W - mR - 1);
+    const svg = cuSvg(P, W, `90% range of each part of ${AOI}'s Best estimate, as % below and above its own figure`);
+    const grid = el("g", {}), body = el("g", {});
+    svg.appendChild(grid); svg.appendChild(body);
+    const barH = 10;
+    let y = 0;
+    const one = (r, weight) => {
+      const g = el("g", {});
+      const top = y;
+      if (interactive) g.appendChild(el("rect", {class: "hit", x: -4, y: top - 2, width: W + 8, height: 0, rx: 4}));
+      y = cuLabel(g, P, 1, y, r.name, `${fmt(r.mwp)} MWp`, W - 2, weight) + 4;
+      const cy = y + barH / 2;
+      const fill = r.method === "total" ? P.ink2 : methodColor(P, r.method);
+      let end = x(0) + 5;
+      if (r.hasCi){
+        const pl = uncPct(r.lo, r.mwp), ph = uncPct(r.hi, r.mwp);
+        const x0 = x(pl), x1 = x(ph);
+        if (x1 - x0 >= 1) g.appendChild(el("rect", {x: x0, y, width: x1 - x0, height: barH, rx: barH / 2, fill}));
+        if (ph > dhi) g.appendChild(el("path", {d: `M${x1 + 1},${cy - 6}l7,6l-7,6z`, fill}));
+        end = Math.max(end, x1 + (ph > dhi ? 9 : 0));
+      }
+      // the part's own figure: a ring, legible on every method colour and on the bare card
+      g.appendChild(el("circle", {cx: x(0), cy, r: 4.5, fill: P.panel, stroke: P.ink, "stroke-width": 2}));
+      const v = el("text", Object.assign({x: end + 8, y: cy + 4.5, fill: P.ink2,
+        "font-variant-numeric": "tabular-nums"}, cuHalo(P)));
+      v.textContent = uncRangeText(r);
+      g.appendChild(v);
+      y += barH;
+      if (interactive) g.firstChild.setAttribute("height", y - top + 6);
+      const head = r.method === "total" ? "Best estimate" : COMP_METHOD_META[r.method].name;
+      cuHover(g, interactive, `${r.name}: ${fmt(r.mwp)} MWp, 90% range ${uncRangeText(r)}`,
+        `<div class="th">${head}</div>` + row("Part", r.name) + row("MWp", fmt5(r.mwp))
+        + row("90% range", r.hasCi ? `${fmt5(r.lo)} – ${fmt5(r.hi)} MWp` : "fixed, no modelled range")
+        + row("Around the figure", uncRangeText(r)) + `<div class="t-desc">${r.label}</div>`);
+      body.appendChild(g);
+      y += CU.gap;
+    };
+    one(rows[0], 650);
+    y += 10;
+    for (const m of COMP_METHOD_ORDER){
+      const part = rows.filter(r => r.method === m);
+      if (!part.length) continue;
+      y += 6;
+      body.appendChild(el("rect", {x: 1, y: y + 3, width: CU.swatch, height: CU.swatch, rx: 3, fill: methodColor(P, m)}));
+      y = cuLabel(body, P, CU.swatch + 8, y, COMP_METHOD_META[m].name, null, W - CU.swatch - 10, 700) + 4;
+      part.forEach(r => one(r, 400));
+    }
+    // The axis: gridlines behind the rows, the zero line (every part's own figure) stronger.
+    const plotTop = 0, plotBottom = y - CU.gap + 6;
+    for (let p = dlo; p <= dhi + 1e-9; p += step){
+      grid.appendChild(el("line", {x1: x(p), x2: x(p), y1: plotTop, y2: plotBottom,
+        stroke: p === 0 ? P.muted : P.hair, "stroke-width": 1}));
+      const t = el("text", {x: x(p), y: plotBottom + 16, fill: P.ink2, "font-size": 11.5,
+        "text-anchor": p === dlo && x(p) < 20 ? "start" : "middle", "font-variant-numeric": "tabular-nums"});
+      t.textContent = p === 0 ? "0" : signedPct(p);
+      svg.appendChild(t);
+    }
+    const cap = el("text", {x: x(0), y: plotBottom + 33, fill: P.muted, "font-size": 11.5, "text-anchor": "middle"});
+    cap.textContent = "← below · each part's own figure · above →";
+    svg.appendChild(cap);
+    return cuFinish(svg, W, plotBottom + 40);
   }
   function uncCSV(){
-    return [["component", "method", "mwp", "ci90_low", "ci90_high", "description"],
-      uncRows().map(r => [r.name, r.method, r.mwp, r.hasCi ? r.lo : "", r.hasCi ? r.hi : "", r.label])];
+    return [["component", "method", "mwp", "ci90_low", "ci90_high", "description", "ci90_low_pct", "ci90_high_pct"],
+      uncRows().map(r => [r.method === "total" ? r.name : `${COMP_METHOD_META[r.method].name}: ${r.name}`,
+        csvMethod(r.method), r.mwp, r.hasCi ? r.lo : "", r.hasCi ? r.hi : "", r.label,
+        r.hasCi ? +uncPct(r.lo, r.mwp).toFixed(1) : "", r.hasCi ? +uncPct(r.hi, r.mwp).toFixed(1) : ""])];
   }
   function renderUncChrome(){
-    const methods = new Set(uncRows().map(r => r.method));
-    document.getElementById("uncLegend").innerHTML =
-      `<div class="comp-legend-item"><span class="comp-swatch total"></span>Best estimate, total</div>`
-      + COMP_METHOD_ORDER.filter(m => methods.has(m)).map(m =>
-        `<div class="comp-legend-item"><span class="comp-swatch ${m}"></span>${COMP_METHOD_META[m].name}</div>`).join("");
+    const ci = T.mwp_best_ci;
+    document.getElementById("uncLede").innerHTML = ci
+      ? `With 90% probability the Best estimate lies between <b>${fmt(ci[0])} and ${fmt(ci[1])} MWp</b>: `
+        + `from ${Math.round(-uncPct(ci[0], T.mwp_best))}% below its ${fmt(T.mwp_best)} MWp to `
+        + `${Math.round(uncPct(ci[1], T.mwp_best))}% above it. Each part has its own range, drawn around `
+        + `its own figure so that parts of very different size compare: the wider the bar, the less `
+        + `certain that part.`
+      : `This page carries no interval for its Best estimate.`;
+    // Which error sources the parts share, named only where this page has such parts.
+    const { best } = compRows();
+    const roof = best.some(r => r.placement === "roof");
+    const ground = best.some(r => r.placement === "ground" && r.key !== "osm_unmatched_csp");
+    const shared = [];
+    if (roof) shared.push("one area-to-capacity constant for every rooftop figure");
+    if (ground) shared.push(roof ? "one for every ground-mounted figure"
+      : "one area-to-capacity constant for every ground-mounted figure");
+    if (best.some(r => r.method === "roofclf") && Object.keys(T.uncertainty.coverage_bootstrap || {}).length)
+      shared.push("one re-draw of the calibration areas for every roofclf figure");
+    const list = shared.length > 1 ? shared.slice(0, -1).join(", ") + " and " + shared[shared.length - 1] : shared[0];
+    document.getElementById("uncNote").innerHTML =
+      (list ? `The parts' ranges do not add up to the total's: parts that share a source of error were `
+        + `drawn together (${list}). ` : "")
+      + (best.some(r => !r.ci) ? "A part shown as a ring without a bar is a fixed correction, not a "
+        + "modelled quantity. " : "")
+      + `The ranges cover measured errors only; <i>How confident should you be in this?</i> below `
+      + `lists what they leave out.`;
     document.querySelector("#utable tbody").innerHTML = uncRows().map(r =>
-      `<tr><td>${r.name}</td><td>${fmt5(r.mwp)}</td><td>${r.hasCi ? fmt5(r.lo) : "–"}</td>`
-      + `<td>${r.hasCi ? fmt5(r.hi) : "–"}</td></tr>`).join("");
+      `<tr><td>${r.method === "total" ? "<b>Best estimate</b>" : `${COMP_METHOD_META[r.method].name}: ${r.name}`}</td>`
+      + `<td>${fmt5(r.mwp)}</td><td>${r.hasCi ? fmt5(r.lo) : "–"}</td>`
+      + `<td>${r.hasCi ? fmt5(r.hi) : "–"}</td><td>${uncRangeText(r)}</td></tr>`).join("");
   }
 
   // ── panel-pose survey (ported from pose.py's TEMPLATE) ─────────────────────────
@@ -3989,7 +4578,7 @@ out geom;</div>
       rule = poseCss("--pose-rule"), sun = poseCss("--pose-accent-sun"),
       glint = poseCss("--pose-accent-glint"), excl = poseCss("--pose-excluded"),
       exclLine = poseCss("--pose-excluded-line"), chartBg = poseCss("--pose-bg-chart");
-    const mono = 'ui-monospace, SFMono-Regular, "Cascadia Code", "Roboto Mono", Consolas, monospace';
+    const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-text").trim();
     svg.appendChild(el("path", {d: poseWedgePath(cx, cy, R, P.wedge[0], P.wedge[1]), fill: excl, opacity: 0.9}));
     Array.from({length: tiltMax / 10}, (_, i) => (i + 1) * 10).forEach((t) => {
       const r = (t / tiltMax) * R;
@@ -4117,60 +4706,24 @@ out geom;</div>
         : "";
   }
 
-  // Mapping leads: the model's outlines with no OpenStreetMap solar feature within
-  // `min_distance_m`, from the run behind this page. A release file, linked rather than
-  // embedded (India's is 91 MB); a page whose AOI has none shows no card.
-  function renderLeads(L){
+  // Mapping leads: only the outlines a person judged solar on the country's review pages
+  // (scripts/oversize_review.py) that OpenStreetMap does not have yet, the confirmed file of
+  // scripts/release_leads.py. The model's unchecked lead and blob files are not offered to
+  // mappers (owner, 2026-11-19), so a page whose AOI has no confirmed file shows no card,
+  // and the card does not link the release, whose page lists those files too.
+  function renderLeads(C, L){
     const day = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB",
       {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
-    const release = L.url.replace(/\/releases\/download\/([^/]+)\/.*/, "/releases/tag/$1");
-    document.getElementById("leadsNote").innerHTML = (L.note
-      || `${fmt(L.n)} places where the segmentation model outlined a solar array in the `
-        + `Sentinel-2 imagery more than ${fmt(L.min_distance_m)} m from every solar installation in `
-        + `OpenStreetMap as of ${day(L.osm_as_of)}, most promising first. They are unverified `
-        + `outlines drawn from 10 m pixels: check each one against recent high-resolution imagery `
-        + `before mapping it, and expect some bright roofs, greenhouses and dark fields among them. `
-        + `Anything mapped since that date can still appear.`)
-      // The steep-ground screen (export.steep_lead_screen) and the lead check
-      // (atlas.leads_checked); a page built before either says nothing about it.
-      + (L.steep ? ` Leads under ${fmt(L.steep.max_area_m2)} m² on ground steeper than `
-        + `${L.steep.slope_deg}°`
-        + (L.steep.cap_deg ? `, and leads of any size above ${L.steep.cap_deg}°,` : ``)
-        + ` were left out (${fmt(L.steep.dropped)}): shaded slopes, cliff `
-        + `edges and gullies read like panels. ${fmt(L.steep.review)} larger ones on steep ground `
-        + `are kept and marked <code>steep_review</code>, since a solar farm can stand on a `
-        + `mountainside.` : "")
-      // The open-ground and surface-water screens (export.low_confidence_lead_screen,
-      // export.water_lead_screen, 2026-11-01); a file built before them says nothing.
-      + (L.lowconf ? ` Leads with no building nearby whose highest model probability is `
-        + `below ${L.lowconf.max_confidence} were left out as well (${fmt(L.lowconf.dropped)}): `
-        + `fields, riverbeds, shaded slopes and scrub.` : "")
-      + (L.water ? ` So were ${fmt(L.water.dropped)} leads off rooftops at least `
-        + `${Math.round(100 * L.water.ever_wet_min)}% of whose outline has been under water `
-        + `since 1984: seasonal pans, salt pans and ponds.` : "")
-      // Very large outlines in a file of their own (release_leads.split_blobs, 2026-11-01):
-      // never counted in capacity until mapped or judged solar by a person
-      // (density.load_oversize_admission). A page built before says nothing about them.
-      + (L.blobs ? ` The ${fmt(L.blobs.n)} very large outlines, above `
-        + `${fmt(L.blobs.min_area_m2)} m², are in a file of their own, largest first: as often a `
-        + `sheet of false alarms as a solar park the map does not have yet. None counts towards `
-        + `this atlas's capacity until it is mapped in OpenStreetMap or a person has judged it `
-        + `solar on the Sentinel-2 imagery the model saw.` : "")
-      + (L.checked ? (L.checked.all
-          ? ` Every lead in this file has been checked by a person`
-            + (L.checked.date ? ` (${esc(L.checked.by || "")}, ${day(L.checked.date)})` : "") + `.`
-          : ` Checking leads and mapping the real installations in OpenStreetMap is what `
-            + `localizes the model: about a third of the leads and of the very large outlines, `
-            + `worked from the top, are enough to retrain it.`) : "")
-      + ` The GeoJSON opens in JOSM, iD and QGIS; the <a href="https://open-energy-transition.github.io/earthpv/contribute/" `
-      + `target="_blank" rel="noopener">mapping guide</a> explains how to work through it.`;
+    document.getElementById("leadsNote").innerHTML =
+      `${fmt(C.n)} installation${C.n === 1 ? "" : "s"} the model found and a person judged solar, `
+      + `missing from OpenStreetMap`
+      + (L.osm_as_of ? ` on ${day(L.osm_as_of)}` : ``) + `, largest first. Trace each one from `
+      + `high-resolution imagery, never from the outline. How, and other ways to help: `
+      + `<a href="https://open-energy-transition.github.io/earthpv/contribute/" target="_blank" `
+      + `rel="noopener">Contribute</a>.`;
     document.getElementById("leadsLink").innerHTML =
-      `<a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.file)}</a>`
-      + `<span class="dl-size">GeoJSON · ${fmt(L.n)} leads · ${fmtBytes(L.size_bytes)}</span>`
-      + (L.blobs ? `<a href="${esc(L.blobs.url)}" target="_blank" rel="noopener">${esc(L.blobs.file)}</a>`
-        + `<span class="dl-size">GeoJSON · ${fmt(L.blobs.n)} very large outlines · `
-        + `${fmtBytes(L.blobs.size_bytes)}</span>` : "")
-      + (release !== L.url ? `<a href="${esc(release)}" target="_blank" rel="noopener">release notes</a>` : "");
+      `<a href="${esc(C.url)}" target="_blank" rel="noopener">${esc(C.file)}</a>`
+      + `<span class="dl-size">GeoJSON · ${fmt(C.n)} judged solar · ${fmtBytes(C.size_bytes)}</span>`;
     document.getElementById("leadsItem").hidden = false;
   }
 
@@ -4192,7 +4745,6 @@ out geom;</div>
       + `the area of the panels it found: this atlas prices outlines by measured precision and `
       + `recall per size rather than counting each one whole. `
       + `${fmt(P.n_model_leads)} have no OpenStreetMap solar within ${fmt(P.min_distance_m)} m`
-      + (T.leads && T.leads.url ? ` (the lead files above keep those that pass their screens)` : ``)
       + (P.n_model_reviewed ? `, and ${fmt(P.n_model_reviewed)} carry a person's verdict on `
         + `the imagery` : ``)
       + `. GeoParquet opens in QGIS 3.36 and later, DuckDB and GeoPandas; the release notes `
@@ -4231,7 +4783,20 @@ out geom;</div>
   const osmGe = T.osm_n_ge400 || 0, osmLt = T.osm_n_lt400 || 0;
   document.getElementById("kOsm").textContent = fmt(osmGe + osmLt);
   document.getElementById("kOsmSplit").textContent = `${fmt(osmGe)} at ≥400 m², ${fmt(osmLt)} below`;
-  document.getElementById("kDomain").innerHTML = `${fmt(T.n_domain_cells)}<small>/ ${fmt(T.n_cells)}</small>`;
+  // Where a rooftop estimate below 400 m2 exists: roofclf's calibrated density range, or the
+  // cells a roof-area estimate covers. With none, there is no range to count cells in: the
+  // tile says so instead of "0" (owner rule: not measured, never 0).
+  if (HAS_SMALL_ROOF) {
+    document.getElementById("kDomain").innerHTML = `${fmt(T.n_domain_cells)}<small>/ ${fmt(T.n_cells)}</small>`;
+    if (ROOF_AREA) document.getElementById("kDomainK").innerHTML =
+      "of 0.1&deg; cells with a roof-area estimate below 400&nbsp;m&sup2;";
+  } else {
+    const kd = document.getElementById("kDomain");
+    kd.textContent = "not measured";
+    kd.classList.add("nm");
+    document.getElementById("kDomainK").innerHTML =
+      "rooftop PV below 400&nbsp;m&sup2;: no calibrated estimate in any 0.1&deg; cell yet";
+  }
   // What the installed PV generates per year (`atlas.generation_totals`: each cell's Best
   // times its PVGIS yield). It takes the coverage tile's place (owner, 2026-11-07); the
   // unimaged-cell hatching keeps those counts on the map. In TWh/yr, GWh/yr below 1 TWh.
@@ -4301,6 +4866,9 @@ out geom;</div>
       + "size instead of geography. ";
     h += HAS_SMALL_ROOF
       ? "Rooftop runs across every bin, while ground-mount sits almost entirely at &ge;400 m². "
+        + (ROOF_FLOOR > 0 ? `<b>Rooftop PV on ${roofFloorText()} is not measured</b>: the rooftop `
+          + "estimate leaves those roofs out, so the rooftop part of every bin reaching below "
+          + `${fmt(ROOF_FLOOR)} m² is a floor, not an estimate. ` : "")
       : "<b>Rooftop PV below 400 m² is not measured in this atlas</b>: the rooftop classifier "
         + "that estimates it has not been calibrated for this country, so below 400 m² the "
         + "rooftop bars hold only installations mapped in OpenStreetMap and the few small arrays "
@@ -4318,7 +4886,16 @@ out geom;</div>
 
   countUp("heroNum", T.mwp_best, 700);
   document.getElementById("heroCi").textContent = ciText(T.mwp_best_ci);
-  if (!HAS_SMALL_ROOF) {
+  if (ROOF_FLOOR > 0) {
+    // A rooftop estimate that stops at a size floor: the total leaves those roofs out unless
+    // their panels are mapped by hand, and the mark says so (not measured, never 0).
+    const el = document.getElementById("heroScope");
+    el.textContent = ROOF_FLOOR_UNIFORM ? `no roofs <${fmt(ROOF_FLOOR)} m²` : "some small roofs left out";
+    el.title = `Rooftop PV on ${roofFloorText()} is not measured: tested on the calibration areas, `
+      + "the building score prices it no better than roof area alone, so the total leaves those "
+      + "roofs out unless their panels are mapped by hand in OpenStreetMap. The total is a floor there.";
+    el.hidden = false;
+  } else if (!HAS_SMALL_ROOF) {
     // Where no detector below 400 m2 has been calibrated for rooftops, the total holds only
     // installations of about 400 m2 and up plus what is mapped by hand, and says so beside
     // its label (owner, 2026-11-14). Keyed off the page's own statuses, like "not
@@ -4443,7 +5020,9 @@ out geom;</div>
       + (claims.length ? claims.map(([w, t], i) => `<b>${i ? w : w[0].toUpperCase() + w.slice(1)}</b> ${t}`)
         .join("; ") + ". " : "")
       + (HAS_SMALL_ROOF ? "" : "The rooftop figure leaves out rooftop PV below 400 m², which is not "
-        + "measured here.");
+        + "measured here.")
+      + (ROOF_FLOOR > 0 ? `The rooftop figure leaves out rooftop PV on ${roofFloorText()}, which is `
+        + "not measured here." : "");
     document.getElementById("sizeDesc").innerHTML = sizeDescHtml();
     const head = sizeHeadLines();
     if (head.length){
@@ -4465,24 +5044,22 @@ out geom;</div>
   }
 
   const hasComposition = !!(T.uncertainty && T.uncertainty.components);
-  if (hasComposition) {
+  if (SHOW_CAP_UNC && hasComposition) {
+    document.getElementById("capUnc").hidden = false;
     renderCompositionChrome();
     registerPlot("composition", "compMount", compositionSvg, {
       title: () => `${AOI}: what the Best estimate is made of`,
-      subtitle: () => `Components by method (colour) and placement (hatched = ground-mount), on one MWp axis; `
-        + `the Verified floor below for comparison. ${totalLine()}.`,
+      subtitle: () => `Every part by method (colour) and placement (hatched = ground-mounted) on one MWp scale, `
+        + `with the Verified floor beneath the Best bar for comparison. ${totalLine()}.`,
       csv: compositionCSV,
     });
     renderUncChrome();
-    registerPlot("uncertainty", "uncMount", needsPlot(uncChart), {
-      title: () => `${AOI}: uncertainty of each component of the Best estimate`,
-      subtitle: () => `Point estimate and 90% credible interval per component, log scale. Intervals of components `
-        + `sharing an error source were drawn jointly, so they do not add to the total's.`,
+    registerPlot("uncertainty", "uncMount", uncChart, {
+      title: () => `${AOI}: how sure each part of the Best estimate is`,
+      subtitle: () => `90% credible range of each part, as % below and above that part's own figure. ${totalLine()}. `
+        + `Parts sharing a source of error were drawn together, so their ranges do not add up to the total's.`,
       csv: uncCSV,
     });
-  } else {
-    document.getElementById("composition").style.display = "none";
-    document.getElementById("uncertainty").style.display = "none";
   }
 
   // ── against official and published figures ─────────────────────────────────────
@@ -4514,7 +5091,7 @@ out geom;</div>
   const imgMonth = IMG ? monthLabel(IMG.median.slice(0, 7)) : null;
   const imgLo = IMG ? monthLabel(IMG.p25.slice(0, 7)) : "", imgHi = IMG ? monthLabel(IMG.p75.slice(0, 7)) : "";
   const imgSpread = `${imgLo} to ${imgHi}`, imgBetween = `between ${imgLo} and ${imgHi}`;
-  const refStyle = P => Object.assign(plotStyle(P), {fontFamily: P.fontDisplay, fontSize: "12.5px"});
+  const refStyle = P => Object.assign(plotStyle(P), {fontFamily: P.fontText, fontSize: "14px"});
   const REF_CHAR_PX = 7.4;   // about one digit of 12.5px system-ui, to size the value margin
   const refBarFill = (P, group) => group === "atlas" ? P.accent : P.ref;
 
@@ -4776,12 +5353,13 @@ out geom;</div>
   }
 
   const hasDownloads = Array.isArray(T.downloads) && T.downloads.length > 0;
-  const hasLeads = !!(T.leads && T.leads.url);
+  // Only checked leads are offered (renderLeads); the unchecked files are counted, not linked.
+  const hasLeads = !!(T.leads && T.leads.confirmed && T.leads.confirmed.url);
   const hasPolygons = !!(T.polygons && T.polygons.url);
   const downloadsSection = document.getElementById("downloads");
   if (hasDownloads) renderDownloads();
   else document.getElementById("dlDetails").hidden = true;
-  if (hasLeads) renderLeads(T.leads);
+  if (hasLeads) renderLeads(T.leads.confirmed, T.leads);
   if (hasPolygons) renderPolygons(T.polygons);
   if (!hasDownloads && !hasLeads && !hasPolygons && downloadsSection)
     downloadsSection.style.display = "none";
@@ -4809,8 +5387,13 @@ out geom;</div>
   }
 
   document.getElementById("foot").innerHTML =
-    `OpenStreetMap solar pull + TerraMind-tiny segmentation + roofclf per-building `
-    + `classifier · ${fmt(T.n_cells)} cells × 0.1° · ${T.kwp_per_m2} kWp/m² of module area · `
+    // Only the instruments this page uses, and no model name for the segmentation (published
+    // atlases run TerraMind or ResNet-50 checkpoints, and the page records neither).
+    [`OpenStreetMap solar pull`, `Sentinel-2 segmentation`,
+      HAS_SMALL_ROOF ? (ROOF_AREA ? `roof area priced against ${SMALL_ROOF.register}`
+        : `roofclf per-building classifier`) : "",
+      (T.small_ground_status || {}).measured ? `farm ground-PV detector` : ""].filter(Boolean).join(" + ")
+    + ` · ${fmt(T.n_cells)} cells × 0.1° · ${T.kwp_per_m2} kWp/m² of module area · `
     + `Sentinel-2 L2A dry-season composites · buildings from VIDA Open Buildings · `
     + `see <a href="https://open-energy-transition.github.io/earthpv/methods/density/" target="_blank" rel="noopener">capacity methodology</a> for full derivations and caveats.<br>`
     + `Contains information &copy; OpenStreetMap contributors, `

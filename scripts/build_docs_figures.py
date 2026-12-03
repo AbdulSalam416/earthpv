@@ -1755,6 +1755,151 @@ def fig_pv_vs_building(t: Theme):
     save(fig, t, "pv_vs_building")
 
 
+# Areas named on the chart, with the label's offset in points from the roofclf marker.
+RANKING_LABELLED = {"quetta": ("Quetta", (7, -9), "left"),
+                    "attock_periurban": ("Attock", (0, 7), "center"),
+                    "hasal": ("Hasal", (-5, 2), "right"),
+                    "lahore": ("Lahore", (9, -3), "left")}
+RANKING_MIN_N = 20      # flagged roofs and PV roofs an area needs to be drawn
+FILL_ROOF_BINS = ("(0.0, 100.0]", "(100.0, 200.0]", "(200.0, 400.0]")
+FILL_ROOF_LABELS = ("roofs up to 100 m$^2$", "100-200 m$^2$", "200-400 m$^2$")
+
+
+def read_ranking_vs_level():
+    by_area = source("results/pakistan_roofclf_precision_by_area.csv")
+    by_size = source("results/pakistan_roofclf_osm_positive_check/by_size.csv")
+    sel = source("results/pakistan_roofclf_osm_positive_check/selection.csv")
+    if by_area is None or by_size is None or sel is None:
+        return None
+    return (list(csv.DictReader(by_area.open())), list(csv.DictReader(by_size.open())),
+            list(csv.DictReader(sel.open())))
+
+
+def fig_ranking_vs_level(t: Theme):
+    """roofclf's ranking holds everywhere it is tested; only complete areas can give a level."""
+    d = read_ranking_vs_level()
+    if d is None:
+        return
+    by_area, by_size, sel = d
+    fig, (ax, ax2) = plt.subplots(
+        1, 2, figsize=(9.6, 4.1), gridspec_kw={"width_ratios": [1.0, 1.05]})
+    fig.patch.set_facecolor(t.surface)
+    for a in (ax, ax2):
+        a.set_facecolor(t.surface)
+        for sp in a.spines.values():
+            sp.set_visible(False)
+        a.tick_params(colors=t.ink_dim, labelsize=8, length=0)
+        a.set_axisbelow(True)
+
+    # Left: per-area precision against the area's base rate, at the same flagged count.
+    rows = [r for r in by_area if r["area"] != "ALL"
+            and int(r["n_flagged"]) >= RANKING_MIN_N and int(r["n_pv"]) >= RANKING_MIN_N]
+    pooled = next(r for r in by_area if r["area"] == "ALL")
+    ax.grid(color=t.rule, linewidth=0.8)
+    ax.plot([0, 0.32], [0, 0.32], color=t.ink_faint, linewidth=1.0, linestyle="--", zorder=1)
+    ax.text(0.30, 0.255, "chance", fontsize=7.5, color=t.ink_dim, rotation=33,
+            ha="right", rotation_mode="anchor")
+    for r in rows:
+        b, p, pa = float(r["base_rate"]), float(r["precision"]), float(r["precision_roof_area_only"])
+        ax.plot([b, b], [pa, p], color=t.ink_faint, linewidth=0.9, zorder=2)
+        ax.scatter([b], [pa], s=16, facecolor=t.surface, edgecolor=t.ink_dim, linewidth=0.9,
+                   zorder=3)
+        ax.scatter([b], [p], s=10 + 0.025 * int(r["n_flagged"]), color=t.s1, alpha=0.9,
+                   linewidths=0, zorder=4)
+        if r["area"] in RANKING_LABELLED:
+            name, off, ha = RANKING_LABELLED[r["area"]]
+            ax.annotate(name, (b, p), xytext=off, textcoords="offset points", fontsize=7,
+                        color=t.ink_dim, ha=ha)
+    pb, pp = float(pooled["base_rate"]), float(pooled["precision"])
+    ppa = float(pooled["precision_roof_area_only"])
+    ax.scatter([pb], [pp], s=70, marker="D", color=t.ink, zorder=5)
+    ax.scatter([pb], [ppa], s=40, marker="D", facecolor=t.surface, edgecolor=t.ink,
+               linewidth=1.1, zorder=5)
+    ax.annotate(f"all {len(by_area) - 1} areas together:\nchance {pb:.2f}\n"
+                f"roof size {ppa:.2f}\nroofclf {pp:.2f}", (pb, pp), xytext=(0.205, 0.04),
+                textcoords="data", fontsize=7.5, color=t.ink, va="bottom",
+                arrowprops={"arrowstyle": "-", "color": t.ink_dim, "linewidth": 0.8,
+                            "shrinkB": 6})
+    ax.scatter([], [], s=30, color=t.s1, label="roofclf, flagged roofs")
+    ax.scatter([], [], s=16, facecolor=t.surface, edgecolor=t.ink_dim,
+               label="same number picked by roof size")
+    leg = ax.legend(frameon=False, loc="upper left", fontsize=7.5, handletextpad=0.3)
+    for txt in leg.get_texts():
+        txt.set_color(t.ink_dim)
+    ax.set_xlim(0, 0.3)
+    ax.set_ylim(0, 0.82)
+    ax.set_xlabel("share of the area's roofs carrying mapped PV", fontsize=8.5, color=t.ink_dim)
+    ax.set_ylabel("share of picked roofs carrying mapped PV", fontsize=8.5, color=t.ink_dim)
+    ax.set_title("Ranking: every area well above chance, at its own level",
+                 fontsize=9, color=t.ink, loc="left")
+
+    # Right: PV roofs mapped elsewhere vs the pricing areas' PV roofs, all shares in [0, 1].
+    # Both densities pooled, roofclf-led arrays excluded (the check's cleaner variant).
+    rows_all = [r for r in by_size
+                if r["band"] == "all" and r["variant"] == "excl_roofclf_leads"]
+    items = []   # (label, inside, outside, group)
+    for r in rows_all:
+        lo, hi = r["array_bin"].split("-")
+        out = r["flag_national_adj"] or r["flag_national_raw"]
+        if r["flag_quadrat"] and out:
+            items.append((f"arrays {float(lo):g}-{float(hi):g} m$^2$", float(r["flag_quadrat"]),
+                          float(out), "flag"))
+
+    def pooled(side_n: str, share: str) -> float:
+        n = [float(r[side_n]) for r in rows_all]
+        return sum(k * float(r[share]) for k, r in zip(n, rows_all)) / sum(n)
+
+    items.append(("near a segmentation lead", pooled("n_quadrat", "quadrat_seg_near_share"),
+                  pooled("n_national", "national_seg_near_share"), "sel"))
+    share = {(r["side"], r["bin"]): float(r["value"]) for r in sel
+             if r["measure"] == "array_size_share" and r["value"]}
+    big = ("(100.0, 200.0]", "(200.0, 400.0]")
+    items.append(("arrays of 100-400 m$^2$", sum(share[("quadrats", b)] for b in big),
+                  sum(share[("national_mapped", b)] for b in big), "sel"))
+    fill = {(r["side"], r["bin"]): r["value"] for r in sel
+            if r["measure"] == "median_fill_on_pv_roof"}
+    for b, lab in zip(FILL_ROOF_BINS, FILL_ROOF_LABELS):
+        q, n = fill.get(("quadrats", b)), fill.get(("national_mapped", b))
+        if q and n:
+            items.append((f"panel cover, {lab}", float(q), float(n), "sel"))
+    n_flag = sum(1 for i in items if i[3] == "flag")
+    ys = [len(items) - i + (0.0 if i >= n_flag else 1.1) for i in range(len(items))]
+    for y, (lab, q, n, grp) in zip(ys, items):
+        ax2.plot([q, n], [y, y], color=t.ink_faint, linewidth=1.4, zorder=2)
+        ax2.scatter([q], [y], s=34, facecolor=t.surface, edgecolor=t.ink, linewidth=1.1, zorder=3)
+        ax2.scatter([n], [y], s=34, color=t.s3, zorder=4)
+        ax2.text(1.03, y, f"x{n / q:.1f}" if grp == "sel" else f"{n - q:+.2f}",
+                 fontsize=7.5, va="center", ha="left",
+                 color=t.ink if grp == "sel" else t.ink_dim)
+    ax2.set_yticks(ys)
+    ax2.set_yticklabels([i[0] for i in items], fontsize=7.5)
+    top_flag, top_sel = ys[0] + 0.8, ys[n_flag] + 0.8
+    ax2.text(0.0, top_flag, "Sensitivity: share of PV roofs flagged (transfers)",
+             fontsize=8, color=t.ink, fontweight="bold", va="center")
+    ax2.text(0.0, top_sel, "Selection: what got mapped (does not)",
+             fontsize=8, color=t.ink, fontweight="bold", va="center")
+    ax2.set_xlim(0, 1.0)
+    ax2.set_ylim(min(ys) - 0.7, top_flag + 0.6)
+    ax2.grid(axis="x", color=t.rule, linewidth=0.8)
+    ax2.scatter([], [], s=34, facecolor=t.surface, edgecolor=t.ink, label="calibration areas")
+    ax2.scatter([], [], s=34, color=t.s3, label="mapped elsewhere in OSM")
+    leg2 = ax2.legend(frameon=False, loc="lower right", fontsize=7.5, handletextpad=0.3)
+    for txt in leg2.get_texts():
+        txt.set_color(t.ink_dim)
+    ax2.set_title("Mapped PV elsewhere: tests the ranking, not the level",
+                  fontsize=9, color=t.ink, loc="left")
+
+    fig.subplots_adjust(left=0.07, right=0.95, top=0.9, bottom=0.13, wspace=0.62)
+    titled(fig, t, "A ranking can be checked anywhere; a level only where every roof is known",
+           f"Pakistan, roofclf's out-of-fold scores on the {len(by_area) - 1} calibration areas "
+           f"it is fitted on (areas with {RANKING_MIN_N}+ flagged and PV roofs drawn); right, "
+           "PV roofs under 400 m$^2$ mapped in OpenStreetMap outside the areas against those "
+           "inside the 19 areas that set the price. Mapped elsewhere, a PV roof scores as it "
+           "does inside; but what gets mapped is selected, and no roof without PV is mapped, "
+           "so that set cannot price anything", width=118)
+    save(fig, t, "ranking_vs_level")
+
+
 # ----------------------------------------------------- hand-authored SVG diagrams
 
 PIPELINE_STRIP = """<svg xmlns="http://www.w3.org/2000/svg" width="900" height="214"
@@ -2099,11 +2244,12 @@ ROOFCLF_STATS = {
     "recall": 0.64,
 }
 # data/roofclf_national_with_sppi/pakistan/density/*_summary.json (probability-weighted,
-# coverage ratio on the 19 pinned areas, 2026-11-07)
+# coverage ratio on the 19 pinned areas, 2026-11-07; roofs under 50 m2 unpriced, 2026-12-03)
 ROOFCLF_CAPACITY = {
     "n_domain_cells": 2957,
     "n_national_cells": 4470,
-    "best_sub400": 24381,
+    "floor_m2": 50,
+    "best_sub400": 22346,
     "best_ge400_roof": 7258,
 }
 
@@ -2210,7 +2356,8 @@ def build_roofclf_svg(t: Theme) -> str:
         ["keep only cells whose building", "density falls in the quadrats'",
          f"own range: {cap['n_domain_cells']:,} of {cap['n_national_cells']:,} cells"], stroke=t.s3)
     box("e2", xe[1], 714, we, 108, "Remove what is already counted",
-        ["drop any building within 30 m", "of an existing detection or", "a mapped OSM installation"], stroke=t.s3)
+        ["drop any building within 30 m", "of an existing detection or a mapped",
+         f"OSM installation, and roofs < {cap['floor_m2']} m2"], stroke=t.s3)
     box("e3", xe[2], 714, we, 108, "Roof area to MWp",
         ["each roof weighted by its score,", "a coverage ratio per size bin and", "density band, the module constant"], stroke=t.s3)
     note("Every roof counts in proportion to its score, not only those above the threshold: "
@@ -2465,7 +2612,7 @@ FLY_STATIONS = [
     # (angle, title, subtitle, done by people)
     (-90, "Detect from space", "Sentinel-2, open models", False),
     (-30, "Publish the atlas", "estimate, leads, areas", False),
-    (30, "Map the leads", "arrays of 400 m² and up", True),
+    (30, "Check the leads", "judge them, then map", True),
     (90, "Map calibration areas", "every panel inside the line", True),
     (150, "Local datasets", "registers, statistics", True),
     (210, "Retrain the model", "recalibrate on new labels", False),
@@ -2625,6 +2772,248 @@ def write_flywheel_diagram():
         suffix = ".svg" if t.name == "light" else ".dark.svg"
         path = OUT / f"osm_ai_flywheel{suffix}"
         path.write_text(build_flywheel_svg(t))
+        print(f"  wrote {path.relative_to(ROOT)}")
+
+
+# ------------------------------------------------ the flywheel, stage by stage (Contribute)
+#
+# The same six stations as the wheel above, unrolled into a column so each can say who does
+# it, what it hands on and which quality level it builds; station 3 opens into its two ways
+# of checking a lead, the review page and the editor. OpenStreetMap is a spine on the right:
+# teal spokes carry what people map into it and back out as counted capacity and as labels.
+# The amber dashed path is the review page's shortcut, a verdict counted without mapping.
+# The return path on the left closes the loop. Medal colours are the site's --pv-tier-* tokens.
+
+STG_W = 760
+STG_LOOP_X = 32
+STG_X, STG_CW = 52, 496           # stage cards
+STG_SPINE_X, STG_SPINE_W = 612, 128
+STG_GAP = 26                      # between cards
+STG_SUB_H = 90                    # a sub-card inside station 3
+TIER_COLOURS = {"bronze": ("#b5793e", "Bronze"), "silver": ("#8f9aa6", "Silver"),
+                "gold": ("#c9a227", "Gold")}
+
+# (number, title, actor, people?, detail lines, hands on, tiers)
+STG_STAGES = [
+    ("1", "Detect from space", "model", False,
+     ["The country's own model reads dry-season Sentinel-2 imagery",
+      "and outlines every array of about 400 m² and up; classifiers",
+      "score the roofs and farm plots below that size. Solar glint",
+      "across the scene archive confirms the larger installations."],
+     "model outlines of every size", ["bronze", "gold"]),
+    ("2", "Publish the atlas", "model", False,
+     ["Verified and Best capacity per 0.1° cell with a 90% range,",
+      "the leads people have judged solar, and calibration areas to",
+      "map, with a star on the one to start with."],
+     "the atlas and its downloads", ["bronze"]),
+    ("3", "Check the leads", None, True, [],
+     "a third of the large leads checked", ["silver"]),
+    ("4", "Map calibration areas", "you, in iD or JOSM", True,
+     ["Every visible panel inside a 1 to 3 km box, down to the",
+      "smallest rooftop unit. A half-mapped area is left out."],
+     "complete areas: the small-array fit", ["silver", "gold"]),
+    ("5", "Find local datasets", "you, in a browser", True,
+     ["A register, statistics office, net-metering list or study:",
+      "what it counts, as of when, and under which licence."],
+     "drawn beside the atlas; a full register calibrates it", ["gold"]),
+    ("6", "Retrain and recalibrate", "model and maintainer", False,
+     ["The model is fine-tuned again on the country's OpenStreetMap",
+      "solar; complete areas refit the small-installation estimate,",
+      "which people then check on cells drawn at random."],
+     "a more local model, back to stage 1", ["silver", "gold"]),
+]
+# Station 3's two ways in: (title, actor, detail lines, hands on).
+STG_CHECKS = [
+    ("Judge on a review page", "you, on your PC",
+     ["One picture per outline of 1 ha and up, from the imagery the",
+      "model saw: 1 solar, 2 not solar, 3 unsure, 4 bright roof."],
+     "counted at the next rebuild"),
+    ("Map in JOSM or iD", "you, in an editor",
+     ["The confirmed leads, largest first: each one judged solar by",
+      "a person. Trace from imagery, never from the lead."],
+     "installations traced in OpenStreetMap"),
+]
+
+
+def build_flywheel_stages_svg(t: Theme) -> str:
+    parts: list[str] = []
+
+    def text(x, y, s, size=12, fill=None, weight=None, anchor="start", extra=""):
+        w = f' font-weight="{weight}"' if weight else ""
+        parts.append(f'<text x="{x:.0f}" y="{y:.0f}" font-size="{size}" '
+                     f'fill="{fill or t.ink_dim}" text-anchor="{anchor}"{w}{extra}>'
+                     f'{_esc(s)}</text>')
+
+    def marker(color):
+        return f"url(#ah-{color.lstrip('#')}-{t.name})"
+
+    def chip(right, y, label, people):
+        """An actor chip ending at `right`, centred on `y`: teal-tinted for people."""
+        w = len(label) * 6.4 + 18
+        fill = (f'fill="{t.s3}" fill-opacity="0.16" stroke="{t.s3}" stroke-opacity="0.5"'
+                if people else f'fill="none" stroke="{t.rule}"')
+        parts.append(f'<rect x="{right - w:.1f}" y="{y - 10:.1f}" width="{w:.1f}" height="20" '
+                     f'rx="10" {fill} stroke-width="1"/>')
+        text(right - w / 2, y + 4, label, size=11, fill=t.ink if people else t.ink_dim,
+             anchor="middle")
+
+    def medals(right, y, tiers):
+        """The tiers a stage builds, right-aligned and centred on `y`."""
+        x = right
+        for tier in reversed(tiers):
+            colour, name = TIER_COLOURS[tier]
+            x -= len(name) * 6.3
+            text(x, y + 4, name, size=11, fill=t.ink)
+            x -= 11
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{colour}"/>')
+            x -= 16
+
+    def hands_on(x, y, s):
+        text(x, y, "→ " + s, size=12, fill=t.ink, weight="600")
+
+    def spoke(y, direction, label):
+        """A teal spoke between the card column and the OpenStreetMap spine at `y`."""
+        a, b = STG_X + STG_CW + 3, STG_SPINE_X - 4
+        x0, x1 = (a, b) if direction == "in" else (b, a)
+        parts.append(f'<path d="M{x0:.1f},{y:.1f} H{x1:.1f}" stroke="{t.s3}" '
+                     f'stroke-width="2.2" marker-end="{marker(t.s3)}"/>')
+        text((a + b) / 2, y - 7, label, size=10.5, fill=t.s3, anchor="middle", weight="600")
+
+    parts.append(f'<text x="24" y="36" font-size="18.5" font-weight="600" fill="{t.ink}">'
+                 'One turn of the mapping flywheel</text>')
+    text(24, 59, "Who does each stage, what it hands on, and the quality level it builds.",
+         size=13)
+
+    # Lay the cards out first: (top, height) per stage, and station 3's sub-cards.
+    y, boxes, subs = 84, [], []
+    for n, _title, _actor, _people, lines, _out, _tiers in STG_STAGES:
+        if n == "3":
+            h = 40 + 2 * STG_SUB_H + 34 + 30
+            subs = [y + 40, y + 40 + STG_SUB_H + 34]
+        else:
+            h = 42 + 17 * len(lines) + 30
+        boxes.append((y, h))
+        y += h + STG_GAP
+    bottom = y - STG_GAP
+    card_r = STG_X + STG_CW
+
+    # OpenStreetMap, the spine every mapped panel passes through (stations 2 to 6).
+    s_top, s_bot = boxes[1][0], boxes[5][0] + boxes[5][1]
+    parts.append(f'<rect x="{STG_SPINE_X}" y="{s_top}" width="{STG_SPINE_W}" '
+                 f'height="{s_bot - s_top}" rx="12" fill="{t.card}" stroke="{t.s3}" '
+                 f'stroke-width="2.2"/>')
+    sx = STG_SPINE_X + STG_SPINE_W / 2
+    logo_y = boxes[2][0] + boxes[2][1] - 40
+    parts.append(_osm_logo(sx - 32, logo_y, 64))
+    text(sx, logo_y + 86, "OpenStreetMap", size=12.5, fill=t.s3, weight="600", anchor="middle")
+    for k, line in enumerate(["every checked panel,", "openly licensed"]):
+        text(sx, logo_y + 104 + 14 * k, line, size=10.5, anchor="middle")
+
+    # The return path: stage 6 hands a more local model back to stage 1.
+    (y1, h1), (y6, h6) = boxes[0], boxes[5]
+    m1, m6 = y1 + h1 / 2, y6 + h6 / 2
+    lx, r = STG_LOOP_X, 12
+    parts.append(f'<path d="M{STG_X - 2},{m6:.1f} H{lx + r} Q{lx},{m6:.1f} {lx},{m6 - r:.1f} '
+                 f'V{m1 + r:.1f} Q{lx},{m1:.1f} {lx + r},{m1:.1f} H{STG_X - 3}" fill="none" '
+                 f'stroke="{t.ink_dim}" stroke-width="2.2" marker-end="{marker(t.ink_dim)}"/>')
+    mid = (m1 + m6) / 2
+    text(lx - 9, mid, "each turn starts from a more complete map and a more local model",
+         size=11.5, anchor="middle", extra=f' transform="rotate(-90 {lx - 9} {mid:.0f})"')
+
+    for i, ((n, title, actor, people, lines, out, tiers), (top, h)) in enumerate(
+            zip(STG_STAGES, boxes)):
+        stroke = t.s3 if people else t.rule
+        parts.append(f'<rect x="{STG_X}" y="{top}" width="{STG_CW}" height="{h}" rx="10" '
+                     f'fill="{t.card}" stroke="{stroke}" stroke-width="1.4"/>')
+        nx, ty = STG_X + 24, top + 24
+        parts.append(f'<circle cx="{nx}" cy="{ty}" r="13" fill="none" stroke="{t.ink}" '
+                     f'stroke-width="1.4"/>')
+        text(nx, ty + 5, n, size=13, fill=t.ink, weight="600", anchor="middle")
+        text(nx + 24, ty + 5, title, size=14.5, fill=t.ink, weight="600")
+        if actor:
+            chip(card_r - 14, ty, actor, people)
+        for k, line in enumerate(lines):
+            text(nx + 24, top + 50 + 17 * k, line)
+        hands_on(nx + 24, top + h - 14, out)
+        medals(card_r - 14, top + h - 18, tiers)
+        if i < len(STG_STAGES) - 1:
+            ax = STG_X + 24
+            parts.append(f'<path d="M{ax},{top + h + 2} V{top + h + STG_GAP - 3}" '
+                         f'stroke="{t.ink_dim}" stroke-width="2.2" '
+                         f'marker-end="{marker(t.ink_dim)}"/>')
+
+    # Station 3's two ways of checking a lead, the first feeding the second.
+    sub_x, sub_w = STG_X + 46, STG_CW - 60
+    for (title, actor, lines, out), sy in zip(STG_CHECKS, subs):
+        parts.append(f'<rect x="{sub_x}" y="{sy}" width="{sub_w}" height="{STG_SUB_H}" rx="8" '
+                     f'fill="{t.surface}" stroke="{t.s3}" stroke-opacity="0.6" '
+                     f'stroke-width="1.2"/>')
+        text(sub_x + 14, sy + 23, title, size=13.5, fill=t.ink, weight="600")
+        chip(sub_x + sub_w - 12, sy + 19, actor, True)
+        for k, line in enumerate(lines):
+            text(sub_x + 14, sy + 44 + 16 * k, line, size=11.5)
+        hands_on(sub_x + 14, sy + STG_SUB_H - 11, out)
+    ax = sub_x + 40
+    parts.append(f'<path d="M{ax},{subs[0] + STG_SUB_H + 2} V{subs[1] - 3}" stroke="{t.ink}" '
+                 f'stroke-width="2.2" marker-end="{marker(t.ink_dim)}"/>')
+    text(ax + 12, subs[0] + STG_SUB_H + 22, "judged solar: into the confirmed-lead file, "
+         "for mappers", size=11.5, fill=t.ink)
+
+    # Spokes through OpenStreetMap, and the verdicts' shortcut into the atlas.
+    spoke(boxes[1][0] + 30, "out", "counted")
+    spoke(subs[1] + STG_SUB_H / 2, "in", "mapped")
+    spoke(boxes[3][0] + boxes[3][1] / 2, "in", "mapped")
+    spoke(boxes[5][0] + 30, "out", "labels")
+    vy0, vy1 = subs[0] + STG_SUB_H / 2, boxes[1][0] + boxes[1][1] - 26
+    vx = card_r + 18
+    parts.append(f'<path d="M{sub_x + sub_w + 2},{vy0:.1f} H{vx} V{vy1:.1f} H{card_r + 3}" '
+                 f'fill="none" stroke="{t.s1}" stroke-width="2.2" stroke-dasharray="6 4" '
+                 f'marker-end="{marker(t.s1)}"/>')
+    vm = (vy0 + vy1) / 2
+    text(vx + 13, vm, "verdicts", size=10.5, fill=t.s1, weight="600", anchor="middle",
+         extra=f' transform="rotate(90 {vx + 13} {vm:.0f})"')
+
+    # Legend: one key per encoding.
+    ly = bottom + 36
+    parts.append(f'<rect x="24" y="{ly - 10}" width="34" height="20" rx="10" fill="none" '
+                 f'stroke="{t.rule}"/>')
+    text(68, ly + 4, "the pipeline does it", size=11.5)
+    parts.append(f'<rect x="230" y="{ly - 10}" width="34" height="20" rx="10" fill="{t.s3}" '
+                 f'fill-opacity="0.16" stroke="{t.s3}" stroke-opacity="0.5"/>')
+    text(274, ly + 4, "people do it", size=11.5)
+    for k, tier in enumerate(("bronze", "silver", "gold")):
+        parts.append(f'<circle cx="{430 + 16 * k}" cy="{ly}" r="6" '
+                     f'fill="{TIER_COLOURS[tier][0]}"/>')
+    text(476, ly + 4, "the quality level a stage builds", size=11.5)
+    ly2 = ly + 28
+    parts.append(f'<path d="M24,{ly2} H54" stroke="{t.s3}" stroke-width="2.2" '
+                 f'marker-end="{marker(t.s3)}"/>')
+    text(68, ly2 + 4, "through OpenStreetMap: counted, and learned from", size=11.5)
+    parts.append(f'<path d="M430,{ly2} H460" stroke="{t.s1}" stroke-width="2.2" '
+                 f'stroke-dasharray="6 4" marker-end="{marker(t.s1)}"/>')
+    text(476, ly2 + 4, "a verdict, counted without mapping", size=11.5)
+    note_y = ly2 + 32
+    text(24, note_y, "OpenStreetMap logo: Ken Vermette, CC BY-SA 3.0; a trademark of the "
+         "OpenStreetMap Foundation.", size=10.5)
+
+    height = note_y + 18
+    markers = _svg_markers(t)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{STG_W}" height="{height:.0f}" '
+        f'viewBox="0 0 {STG_W} {height:.0f}" '
+        f'font-family="DejaVu Sans, system-ui, sans-serif">'
+        f'<defs>{"".join(markers)}</defs>'
+        f'<rect width="{STG_W}" height="{height:.0f}" rx="10" fill="{t.surface}"/>'
+        f'{"".join(parts)}</svg>'
+    )
+
+
+def write_flywheel_stages_diagram():
+    OUT.mkdir(parents=True, exist_ok=True)
+    for t in THEMES:
+        suffix = ".svg" if t.name == "light" else ".dark.svg"
+        path = OUT / f"mapping_flywheel_stages{suffix}"
+        path.write_text(build_flywheel_stages_svg(t))
         print(f"  wrote {path.relative_to(ROOT)}")
 
 
@@ -2808,19 +3197,47 @@ INTERACTIVE = [
     # (the average of epochs 21 and 29, which beat v5 on the held-out Nord-Ovest).
     # docs/results/italy.md explains.
     ("results/italy_pv_evidence_atlas.html", "italy_pv_evidence_atlas.html"),
-    # Denmark: segmentation-only, national, on its own LOCALIZED checkpoint
-    # v37_combined_denmark (it beat v5 on the held-out Nordjylland). docs/results/denmark.md
-    # explains.
+    # Denmark: segmentation-only, national, on its own LOCALIZED checkpoint, since 2026-11-19
+    # the ResNet-50 v37r_resnet50_denmark (it beat v5 and the TerraMind v37_combined_denmark
+    # on the held-out Nordjylland; run in data/predictions_resnet_20261119).
+    # docs/results/denmark.md explains.
     ("results/denmark_pv_evidence_atlas.html", "denmark_pv_evidence_atlas.html"),
     # Texas: a US state run as an AOI of its own (counties as regions), segmentation-only,
-    # on its own LOCALIZED checkpoint v39_combined_texas (tied v5 on the held-out Bexar
-    # County, won on pixel IoU). docs/results/texas.md explains.
+    # on its own LOCALIZED checkpoint, since 2026-11-20 the ResNet-50 v39r_resnet50_texas (it
+    # beat v5 and the TerraMind v39_combined_texas on the held-out Bexar County; run in
+    # data/predictions_resnet_20261119). docs/results/texas.md explains.
     ("results/texas_pv_evidence_atlas.html", "texas_pv_evidence_atlas.html"),
     # California: the second US state run as an AOI of its own (counties as regions),
     # segmentation-only, on its own LOCALIZED checkpoint v38_combined_california (an average
     # of epochs 32 and 40; beat v5 on the held-out Santa Clara County).
     # docs/results/california.md explains.
     ("results/california_pv_evidence_atlas.html", "california_pv_evidence_atlas.html"),
+    # Mexico, Chile and Australia (2026-11-22), first iterations published before their
+    # blob and large-installation reviews: segmentation-only, Mexico and Chile on their own
+    # localized ResNet-50s (v40r, v44r), Australia on the general v28 (its localized v46r
+    # lost on New South Wales). docs/results/<country>.md explains.
+    ("results/mexico_pv_evidence_atlas.html", "mexico_pv_evidence_atlas.html"),
+    ("results/chile_pv_evidence_atlas.html", "chile_pv_evidence_atlas.html"),
+    ("results/australia_pv_evidence_atlas.html", "australia_pv_evidence_atlas.html"),
+    # Indonesia (2026-11-25), a first iteration published before its reviews: segmentation
+    # only, on the general v28 at 0.98 (its localized v48r lost on East Java).
+    # docs/results/indonesia.md explains.
+    ("results/indonesia_pv_evidence_atlas.html", "indonesia_pv_evidence_atlas.html"),
+    # EuropePV wave 1 and the United Kingdom (2026-12-02), first iterations published before
+    # their blob and large-installation reviews: segmentation-only, each on its own localized
+    # ResNet-50 except Slovenia, Croatia and Switzerland, where the general v28 won the
+    # held-out test. Switzerland followed the same day, once its atlas build no longer failed
+    # on Basel-Stadt (scripts/official_capacity.py `switzerland_bfe`).
+    # docs/results/<country>.md explains.
+    ("results/austria_pv_evidence_atlas.html", "austria_pv_evidence_atlas.html"),
+    ("results/croatia_pv_evidence_atlas.html", "croatia_pv_evidence_atlas.html"),
+    ("results/czechia_pv_evidence_atlas.html", "czechia_pv_evidence_atlas.html"),
+    ("results/greece_pv_evidence_atlas.html", "greece_pv_evidence_atlas.html"),
+    ("results/hungary_pv_evidence_atlas.html", "hungary_pv_evidence_atlas.html"),
+    ("results/slovakia_pv_evidence_atlas.html", "slovakia_pv_evidence_atlas.html"),
+    ("results/slovenia_pv_evidence_atlas.html", "slovenia_pv_evidence_atlas.html"),
+    ("results/switzerland_pv_evidence_atlas.html", "switzerland_pv_evidence_atlas.html"),
+    ("results/united_kingdom_pv_evidence_atlas.html", "united_kingdom_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;
@@ -2955,11 +3372,13 @@ def main():
         fig_density_domain(t)
         fig_attribution_gap(t)
         fig_pv_vs_building(t)
+        fig_ranking_vs_level(t)
         fig_border_array_size(t)
         fig_germany_calibration(t)
         fig_germany_register_validation(t)
     print("diagrams")
     write_flywheel_diagram()
+    write_flywheel_stages_diagram()
     write_svg_pair(PIPELINE_STRIP, "two_products")
     write_svg_pair(LIGHT_PATHS, "roofclf_light_paths")
     write_architecture_diagram()
