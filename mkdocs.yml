@@ -14,6 +14,7 @@ exclude_docs: |
   /issues/europe-download-campaign.md
   /issues/europepv-synchronous-area-plan.md
   /issues/europepv-below-400-plan.md
+  /issues/europepv-below-400-release-plan.md
   /assets/interactive/gujarat_pv_atlas.html
   /assets/interactive/pakistan_evidence_atlas_DEFECTIVE_edgeflag_20260920.html
   /assets/interactive/pakistan_evidence_atlas_EDGEFIX_20260920.html
@@ -156,25 +157,34 @@ nav:
           - Australia: atlas-australia.md
           - Austria: atlas-austria.md
           - Belgium: atlas-belgium.md
+          - Bulgaria: atlas-bulgaria.md
           - California: atlas-california.md
           - Chile: atlas-chile.md
           - Croatia: atlas-croatia.md
           - Czechia: atlas-czechia.md
           - Denmark: atlas-denmark.md
           - Egypt: atlas-egypt.md
+          - Estonia: atlas-estonia.md
+          - Finland: atlas-finland.md
           - Greece: atlas-greece.md
           - Hungary: atlas-hungary.md
           - India: atlas-india.md
           - Indonesia: atlas-indonesia.md
+          - Ireland: atlas-ireland.md
           - Italy: atlas-italy.md
+          - Japan: atlas-japan.md
+          - Latvia: atlas-latvia.md
+          - Lithuania: atlas-lithuania.md
           - Luxembourg: atlas-luxembourg.md
           - Mexico: atlas-mexico.md
           - Morocco: atlas-morocco.md
           - Namibia: atlas-namibia.md
           - Netherlands: atlas-netherlands.md
           - Nigeria: atlas-nigeria.md
+          - Norway: atlas-norway.md
           - Poland: atlas-poland.md
           - Portugal: atlas-portugal.md
+          - Romania: atlas-romania.md
           - Slovakia: atlas-slovakia.md
           - Slovenia: atlas-slovenia.md
           - South Africa: atlas-south-africa.md
@@ -214,6 +224,7 @@ nav:
   # Then how the shipped pipeline actually works, with its reference pages.
   - How it works:
       - how-it-works.md
+      - The pipeline, step by step: pipeline-diagram.md
       - Keeping PV data current: maintenance.md
       - Detection model: methods/detection.md
       - Segmentation & the building map: methods/segmentation.md

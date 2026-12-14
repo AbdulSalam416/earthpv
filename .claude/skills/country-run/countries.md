@@ -2,7 +2,7 @@
 
 Moved from CLAUDE.md. Per-country write-ups are in `docs/results/<country>.md`.
 
-Shipped checkpoints as of 2026-12-02. `results/<aoi>_checkpoint_decision.json` is authoritative
+Shipped checkpoints as of 2026-12-12. `results/<aoi>_checkpoint_decision.json` is authoritative
 where it exists; Pakistan, Germany, France and Zambia predate it. Published totals are not kept
 here: read each page's `totals` (`docs/assets/landing/earth.json` collects every Best). Queue
 counts for the reviews come from `pixi run blob-review status` / `large-review status`.
@@ -45,6 +45,15 @@ counts for the reviews come from `pixi run blob-review status` / `large-review s
 | Croatia | `v28_resnet50_south_africa` (general) at 0.85 | first iteration (2026-12-02), reviews open; local v56r lost by one of 24 on Istria |
 | Greece | `v57r_resnet50_greece` ep 17 at 0.6 | first iteration (2026-12-02), reviews open; 4,475 large leads, holdout precision 0.57 |
 | Switzerland | `v28_resnet50_south_africa` (general) at 0.98 | first iteration (2026-12-02), reviews open; local v51r lost on St. Gallen; holdout precision 0.17; Verified is 63k hand-mapped OSM features; roof area below 400 m² priced against the BFE register (earns Silver) |
+| Lithuania | `v63r_resnet50_lithuania` ep 11 at 0.3 | first iteration (2026-12-04), reviews open; found 0.65 of Vilnius County's 229 installations of 500 m² and up, 0.51 of those of 1,000 m² and up |
+| Latvia | `v64r_resnet50_latvia` ep 5 at 0.3 | first iteration (2026-12-04), reviews open; thin Bauska holdout (10 installations); 43 blobs hold half the model's area; Salaspils heating plant counted as 1.8 MW CSP (OSM tag) |
+| Estonia | `v65r_resnet50_estonia` ep 31 at 0.3 | first iteration (2026-12-04), reviews open; holdout precision 0.51 on Tartu County |
+| Bulgaria | `v58r_resnet50_bulgaria` average of ep 24 + 32 at 0.8 | first iteration (2026-12-09), reviews open; found 0.90 of Haskovo's 152 installations of 500 m² and up (v28 0.83); cells 0035_0009 and 0035_0010 inferred on the CPU after the disk filled on 2026-11-30 |
+| Finland | `v28_resnet50_south_africa` (general) at 0.3 | first iteration (2026-12-10), reviews open; local v66r (ep 14) lost on Päijät-Häme, 40 of 61 installations of 500 m² and up against v28's 42, both at pixel precision 0.79; about three cells in four unimaged |
+| Norway | `v67r_resnet50_norway` ep 26 at 0.3 | first iteration (2026-12-11), reviews open; tied v28 on Vestfold og Telemark (165 against 166 of 173 outlines of 500 m² and up), tie to local; most of its 26 blobs (25.8 km², two thirds of the model's area) are in the mountains, likely snow or rock; about five cells in six unimaged |
+| Ireland | `v72r_resnet50_ireland` ep 4 at 0.3 | first iteration (2026-12-11), reviews open; tied v28 on Cork (2,224 against 2,233 of 2,241 outlines of 500 m² and up, both at pixel precision 0.92; parks are mapped in OSM as many blocks), tie to local; Best is mostly OSM farm outlines; check_density fails 6 of 26 counties on the ground-to-rooftop ratio |
+| Romania | `v59r_resnet50_romania` ep 18 at 0.3 | first iteration (2026-12-12), reviews open; on Timiș recall tied v28 (163 against 161 of 167 outlines of 500 m² and up, at v28's best pixel precision of 0.79) and pixel IoU was 0.020 higher (0.765 against 0.745), so local; Best is mostly OSM park outlines; 117 blobs (42.3 km², a third of the model's area) and 641 large leads wait; check_density fails 17 of 42 regions on the ground-to-rooftop ratio; the oom-killer stopped the first chain in calibrate, the queue's relaunch finished |
+| Japan | `v68r_resnet50_japan` ep 12 at 0.3 | first iteration (2026-12-12), reviews open; on Ibaraki the local model found 7,891 of 11,473 outlines of 500 m² and up against v28's 6,350 (pixel precision 0.61 and 0.62), whole-cell guard kept it (157 against 111 unmapped objects per 1,000 km², limit 168); composites are median/12, nearest (made before the 36-scene default); Best is mostly OSM park outlines (110,224 features); 504 blobs (135.5 km²) and 11,539 large leads wait; check_density fails 42 of 47 prefectures on the ground-to-rooftop ratio; a register-based half below 400 m² was tried on METI (2026-12-04) and is not on the page |
 
 Country points still in force (write-ups in `docs/results/<country>.md`):
 - **India**: Verified is almost all ground perimeters; Best counts the parks above the cap that
@@ -134,12 +143,26 @@ Country points still in force (write-ups in `docs/results/<country>.md`):
   and passed when re-run with `CPL_TMPDIR` on aidisc: no CSP. Switzerland's atlas step had
   failed on Basel-Stadt, which holds no cell centre and so has no row on the page;
   `switzerland_bfe` now leaves a canton the page does not draw out of the bars and names it in
-  `regions_scope`. Bulgaria (postprocess failed) and Romania (not composed) are not published. The register
+  `regions_scope`. Bulgaria's postprocess had failed on two empty probability rasters (the disk
+  filled during inference, 2026-11-30); both cells were inferred again on the CPU and it was
+  published 2026-12-09 (ESO 6,104 MW at the end of 2025; Ember not a ceiling). Romania (not
+  composed) is not published. The register
   half below 400 m2 (`small_rooftop: roof_area`) is on the UK page (DESNZ domestic PV by
   constituency, roofs 25-400 m², one constant per nation since 2026-12-03: 19.8% median error,
   20.4% at one UK constant, which priced Northern Ireland at 2x its register)
   and the Swiss page (BFE units <= 100 kW by commune, 23.0%); Czechia, Slovenia and Croatia
   have national figures only (no page support for an unmeasured geography yet); Hungary's
   settlement register (now joined at 100% on OSM's own border) fits at 87.9% and is held back.
+- **EuropePV, the Baltics** (Lithuania, Latvia, Estonia; wave-2 members set up 2026-12-02 with
+  Norway and Finland, published 2026-12-04 as first iterations, before any review): segmentation
+  only, each on its own localized ResNet-50 (all three beat v28 on the holdout). Window May-Sep
+  2026; data on the SD card (`setup_defaults` in configs/combined/europe.yaml). Official figures:
+  LEA/EPSO-G (Lithuania, 2026-09-30), the CSP statistics bureau (Latvia, end of 2025; its PxWeb
+  URL holds `__NOZ__EN__`, which failed Latvia's atlas step until `_assert_no_placeholders`
+  stopped counting `__X__` inside a word), Elering plus Taastuvenergia Koda (Estonia). Ember is
+  a ceiling in none (EU transit). Latvia's CSP scan counts Salaspils (osm-way/918453633,
+  tagged `plant:output:electricity=yes`) at 1.8 MW, but it is a district-heating plant; dropping
+  it needs the CSP filter to also clear the 1,724 PV-tagged collector rows inside a heating
+  plant, or they come back as PV. Finland and Norway are not published.
 - **Poland**: compose snaps the grid to the country's own lower-left, so the ground screen and
   `pick_val_region.py` use `density._grid_origin`, never the raw `grid_origin`.

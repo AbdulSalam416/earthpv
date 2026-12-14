@@ -11,10 +11,12 @@ it matters most, at its largest installations, and they are stage 3 of the
 | **Solar farm review** | outlines above 100,000 m<sup>2</sup> (10 ha) | on a page of Sentinel-2 pictures, a few keys per outline | nothing this size counts until a person judges it solar or it is mapped, so each park you confirm is added whole |
 | **Large installation review** | outlines from 10,000 m<sup>2</sup> (1 ha) up to 10 ha, on roofs and on the ground | in JOSM, mapping the real installations into OpenStreetMap | these already count, each at the share its size class usually turns out real; an installation you map counts from the map instead, at its real shape |
 
-Both are drawn by default after a country's `export` step, largest first, and only from
-outlines that are still leads: no mapped solar within 100 m, inside the atlas's regions, and
-past the screens that take out steep slopes, open ground of low confidence and, where a
-country switches it on, water.
+Both are drawn by default after a country's `export` step, and only from outlines that are
+still leads: no mapped solar within 100 m, inside the atlas's regions, and past the screens
+that take out steep slopes, open ground of low confidence and, where a country switches it
+on, water. Both list the open outlines most likely solar first, by the model's own rank and a
+spectral index of the Sentinel-2 composite (SPPI), so the real installations come early. The
+order only saves time and is no evidence: judge each outline on what you see.
 
 ## Which imagery a verdict may come from
 
@@ -67,7 +69,19 @@ for a note.
   reflective coating). It counts exactly as Not PV, but `apply` keeps the label apart
   (`flag` in the country's `review.csv`), so these false alarms can be gathered and studied.
 
-Judge on the three panels alone. The links under them open only free data: Sentinel-2 on
+Some pages show a **fourth panel**: one Sentinel-2 scene from a day the outline glinted.
+Panels that face the right way reflect the sun straight into the satellite on a few days a
+year, and a park then shows bright white in its own shape. It is free Copernicus data too, so
+you may judge on it, but read it with the other three: greenhouses, metal roofs, rippled
+water and small clouds flash as well. Most real parks never glint in a year, so an outline
+without a fourth panel is no evidence against PV. Whoever draws the page adds it with
+`--glint-flash` (it downloads Sentinel-2 scenes, so it is off by default):
+
+```bash
+pixi run blob-review package --aoi YOUR_AOI --glint-flash
+```
+
+Judge on these panels alone. The links under them open only free data: Sentinel-2 on
 other dates in the Copernicus Browser, to watch a park being built, and the OpenStreetMap map.
 A flat grey block is a cell nobody imaged, and a black block that reads dark red in the false
 colour is a cell that lost bands; neither is ground.
@@ -94,8 +108,9 @@ pixi run large-review draw --aoi YOUR_AOI
 ```
 
 writes `data/large_review/YOUR_AOI/YOUR_AOI_large_review.osm` (and `data/large_review/index.html`
-lists every country's layer). It holds the leads still open, largest first, each tagged
-`earthpv:code`, its size, placement and region, and `earthpv:review=todo`. JOSM refuses to
+lists every country's layer). It holds the leads still open, most likely solar first, each
+tagged `earthpv:code`, `earthpv:order` (1 is the likeliest), its size, placement and region,
+and `earthpv:review=todo`. JOSM refuses to
 upload it or to download into it: it is a list of places to look, never data.
 
 ### 2. Set up JOSM
@@ -108,7 +123,9 @@ OpenStreetMap data ready wherever you land (OpenData is not needed here).
 
 1. *File &rarr; Open* (`Ctrl+O`) the `.osm` file. With it active, select the leads you want
    to work (`Ctrl+A`, or *Search* `inview` for those in view, `earthpv:review=todo` for those
-   still open), open *Windows &rarr; Todo list* and press **Add**.
+   still open), open *Windows &rarr; Todo list* and press **Add**. To take the likeliest
+   first, add them a hundred at a time: *Search* `earthpv:order<101`, then
+   `earthpv:order>100 earthpv:order<201` once those are done.
 2. Download the OpenStreetMap data at the first lead as a new layer (*File &rarr; Download
    data*, **Download as new layer** ticked), make that layer active, and turn on *File
    &rarr; Download OSM data continuously*.
@@ -159,8 +176,9 @@ For each lead the Todo list zooms to, switch between the imagery layers as in
 Where 10 m pixels can settle a lead, mostly a park on open ground, the large installations
 can also be judged on a page like the solar farm one: `pixi run large-review package --aoi
 YOUR_AOI --page` draws it into `data/large_review/YOUR_AOI/index.html`. A verdict there
-replaces the lead's share for that lead alone: solar counts it as real (on a roof, 1/2.5 of
-the outline, since the model draws a roof array about 2.5 times its size), not solar counts
+replaces the lead's share for that lead alone: solar counts it as real (on a roof, a share of
+the outline, since the model draws a roof outline larger than its array: 1/2.5, or the ratio
+measured on that country's model run), not solar counts
 it as nothing. Leave a roof you cannot tell at 10 m unsure, and the JOSM review takes it up.
 Apply the export with `--verdicts YOUR_AOI_large_verdicts.csv` in place of `--josm`.
 
@@ -187,8 +205,8 @@ pixi run earthpv density --aoi YOUR_AOI --districts
 
 Verdicts also decide which leads mappers get the next time the lead files are made, a step of
 every run after the atlas (`scripts/release_leads.py`): an outline judged solar on Sentinel-2
-that OpenStreetMap still lacks becomes a **confirmed lead**, the only kind the atlas offers
-mappers, and one judged not solar there leaves the lead files. Maintainers publish them with
+that OpenStreetMap still lacks becomes a **confirmed lead**, listed first in the atlas's
+downloads, and one judged not solar there leaves the lead files. Maintainers publish them with
 `pixi run python scripts/release_leads.py --aoi YOUR_AOI --upload` and then
 `scripts/patch_atlas_leads.py` on the atlas. `pixi run blob-review status` and
 `pixi run large-review status` show what is left per country.

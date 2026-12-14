@@ -88,6 +88,7 @@ repository; nothing was deleted on failure.
 | [roofclf trained on the United Kingdom's rooftop mapping](results/united-kingdom.md#would-roofclf-price-the-rooftops-better-a-test-on-openstreetmaps-labels-2026-12-02) | <span class="outcome negative">rejected</span> | 313,666 of 16.9M roofs of 25-400 m<sup>2</sup> labelled by OSM (17.6% of DESNZ's domestic count, per roof), 5 spatial folds: AUC 0.700 against roof area's 0.642, but priced against DESNZ the sum of scores misses a constituency by 22.2% at the median against roof area's 20.2% (619 constituencies; 22.4% trained on the 87 best-mapped, 24.7% on the 9 register-checked boxes), and the mean score does not follow uptake (-0.08). 22 m<sup>2</sup> arrays, as in France. A constant per nation lowers the band itself to 18.6%; roofclf stays at 22.2%. |
 | [One constant per UK nation for the roof-area half](results/united-kingdom.md#rooftops-below-400-m2-roof-area-priced-against-desnz) | <span class="outcome works">shipped</span> | One UK constant priced Northern Ireland at 1.98 times its register (111.5% median error per constituency) and Scotland at 1.19 (39.0%). One constant per nation, each constituency left out within its nation: 19.8% median over the 650 (20.4% at one constant; 22.4% against 24.7% weighted), Northern Ireland 22.7%, Scotland 30.5%, England unchanged. On the page 2026-12-03: Best 21,228.1 to 21,228.7 MWp, Northern Ireland's rooftop half 302.3 to 147.8. |
 | [Register-priced roof area in Hungary](results/hungary.md#rooftops-below-400-m2-the-settlement-register-held-back) | <span class="outcome negative">rejected</span> | MEKH's household plants per settlement, joined at 100%: 87.9% median error per settlement (49.9% weighted, 27% per county). Villages hold ~0.58 of what the constant gives them, towns of over 1,000 band roofs 1.35x; no band and no building-density stratum removes it. Not on the page. |
+| [Register-priced roof area in Australia, one constant per state](results/australia.md#rooftops-below-400-m2-roof-area-priced-against-the-clean-energy-regulator) | <span class="outcome works">shipped</span> | The Clean Energy Regulator's small-scale solar per postal area (29,209.6 MW to March 2026, 2,631 areas) on the 200-400 m<sup>2</sup> band, which no other band beats: 33.3% median leave-one-out error with one constant per state against 39.0% with one for the country (26.5% against 30.5% weighted); the single constant priced Western Australia at 1.39 times its register and South Australia at 0.82. On the page 2026-12-04 with the localized `v62r`: Best 18,411.2 to 43,561.1 MWp; 3,311.0 MWp in cells never imaged stays off the map. |
 | [Register counts as a known class prior](results/germany.md#calibrating-germany-without-a-mapped-quadrat-the-whole-picture) | <span class="outcome mixed">partial</span> | Fixes the label problem (33.4% against 70.6%) but ties the roof-area baseline on representative municipalities. The 18.2% first result was a PV-dense sample. |
 | [Size-stratified adoption intensity](results/germany.md#the-estimator-that-finally-beats-the-baseline-and-what-rid-corrected-about-it) | <span class="outcome works">shipped</span> | First estimator to beat the German roof-area baseline: 35.4% against 37.8%, using the 200-400 m<sup>2</sup> band and no classifier. |
 | [Size-dependent OSM rooftop conversion](results/germany.md#reconciling-in-grid-osm-the-overstatement-was-rooftop-not-ground) | <span class="outcome works">shipped</span> | Ground reconciled at 0.91; rooftop was 2.5x over because large polygons are roof outlines (0.051 kWp/m<sup>2</sup>) not arrays (0.200). Germany Verified 38,508 -> 25,921 MWp. |
@@ -105,6 +106,8 @@ repository; nothing was deleted on failure.
 | [France glint pose survey](results/france.md#panel-pose-from-sentinel-2-glint-2026-10-26) | <span class="outcome works">shipped</span> | Every OSM installation of 1,000 m<sup>2</sup> or more: 1,277 of 6,337 get a pose (20.2%, Pakistan 23.2% at that size), now on the France atlas with each point's OSM id, name and place. No French control yet. |
 | [India glint pose survey](results/india.md#panel-pose-from-sentinel-2-glint-2026-11-02) | <span class="outcome works">shipped</span> | A spread sample of 2,000 installations of 1,000 m<sup>2</sup> or more: 312 get a pose (15.6%, 18.1% weighted to the real size classes), every one over 50,000 m<sup>2</sup> read in parts. A quarter of the points face east at low tilt on April to June dates; imagery mostly shows north-south rows there, so probably single-axis trackers, by inference and not yet reviewed by the owner. No Indian control yet. |
 | [A fresh Planetary Computer token for every read](#glint-tile-copies-and-token-expiry-2026-10-22) | <span class="outcome works">shipped</span> | The client cached a 45-minute token and replaced it only with under 60 s left, the cause of the silent scene loss in long glint pulls. |
+| [Glint panel on the review pages](methods/glint.md#glint-per-pixel-a-review-panel-and-an-extent-check-2026-12-04) | <span class="outcome works">shipped</span> | Off by default (`--glint-flash`). A flash needs pixels as bright as real glints, green 0.40 and up: the first version took a field turned to bare soil for one. All 3 French test parks flash, each on a day the pose survey recorded. |
+| [Glint-extent check](methods/glint.md#glint-per-pixel-a-review-panel-and-an-extent-check-2026-12-04) | <span class="outcome mixed">partial</span> | Flags mapped solar whose glint covers 1.5 times its area and more, beyond any mapped solar. Tested on synthetic cases, 4 French and 2 Yemeni installations (none flagged); not yet run at scale. |
 | Pre-boom epoch check | <span class="outcome works">shipped</span> | A persistent 2021 signal demotes a candidate. |
 | Vegetation veto | <span class="outcome works">shipped</span> | 596 of 5,132 leads vetoed, and specifically the right ones. |
 | Hard-negative mining for segmentation | <span class="outcome works">shipped</span> | Bi-temporal confirmed negatives cut false-positive pixels 28.6%. |
@@ -146,7 +149,7 @@ repository; nothing was deleted on failure.
 | [Local-contrast brightness (`plus_local_contrast`)](#spectral-coherence-and-where-transferability-lives-2026-09-19) | <span class="outcome negative">rejected</span> | Unmeasurable since 2026-08-09 through a NaN bug; fixed and measured at +0.0000 AUC, 13 of 30 folds. |
 | [Cell-level brightness as a feature](#the-level-half-of-brightness-does-not-transfer-2026-09-20) | <span class="outcome negative">rejected</span> | Predicted to help calibration; makes it significantly WORSE, closer in 7 of 29 quadrats, p=0.008. |
 | [Snow-covered roofs in Germany](#snow-in-germany-the-opportunity-is-real-the-contrast-is-not-concludable-2026-09-20) | <span class="outcome mixed">partial</span> | Answers France's opportunity objection at a 10.3% scene rate; the contrast itself is 6 scenes, bimodal, p=0.39. |
-| [The composite reducer: mean, not median](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome works">shipped-pending</span> | +0.0286 AUC within size band, 25 of 30 folds, p=0.0001. Larger than every feature block in this register combined. |
+| [The composite reducer: trimmed mean of up to 36 scenes, not median of 12](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome works">shipped</span> | +0.0286 AUC within size band, 25 of 30 folds, p=0.0001. Larger than every feature block in this register combined. The compose default for every new country since 2026-12-04 (owner); countries already composed keep their medians of 12. For `v28` on clean reads: no loss, Greek ground-mount recall +1.8 points; 3.1x the compose time; failed band reads darkened twice as many 36-scene cells, masked since 2026-12-09. |
 | [Multi-frame super-resolution](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | Sub-pixel diversity is 1.3 m, a quarter of what fusion needs; applying the shifts is WORSE than not. |
 | [SEN2SR single-image super-resolution](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | -0.0367 AUC within size band, 6 of 30 folds. Invented texture dilutes real contrast. |
 | [GlobalBuildingAtlas building height](#the-composite-reducer-is-the-biggest-lever-in-this-register-2026-09-20) | <span class="outcome negative">rejected</span> | d'=+0.651 alone and +0.0006 on top of the model: height is a proxy for footprint area. |
@@ -161,6 +164,10 @@ repository; nothing was deleted on failure.
 | [Pakistan's roofclf on 41 areas, priced on 19](#pakistans-roofclf-on-41-areas-priced-on-the-19-it-had-2026-11-07) | <span class="outcome works">shipped</span> | Eleven more areas train the ranking (Best +328 MWp); letting the selection rule also hand them the price gives +3,314 MWp and a 90% interval to 82 GWp, from farm-yard ground arrays the label calls rooftop. |
 | Yard feature block in the roofclf model | <span class="outcome negative">rejected</span> | Loses to roof-only features even against the parcel label it was built for: 0.8712 against 0.8734. |
 | SPPI as a roofclf input feature | <span class="outcome negative">rejected</span> | 0.8736 to 0.8734 AUC. It helps by disagreeing, not by being a column. |
+| [SPPI prices an outline by its own pixels](#sppi-three-more-ways-2026-12-04) | <span class="outcome mixed">partial</span> | In Pakistan it cuts the error per roof outline of 1 ha and up from 1.33x to 1.28x; across countries it fixes the Netherlands, not Portugal or South Africa. The outline-to-array ratio runs 0.8 to 2.5 by country and model. |
+| [SPPI orders a review queue](#sppi-three-more-ways-2026-12-04) | <span class="outcome works">shipped</span> | Against Switzerland's register, `rank_score` and SPPI together lift lead AUC from 0.65 to 0.70; ordering large leads largest first, as the JOSM layer did, scores 0.37. The review pages and layers take that order since 2026-12-09. |
+| [Each run's own roof outline ratio](#each-runs-own-roof-outline-ratio-2026-12-09) | <span class="outcome works">shipped</span> | A judged roof lead counts 1/(its run's measured ratio) where 40 roof outlines match: the Netherlands 1.17, Italy 1.50, California 1 (the floor), South Africa 2.77. Best +1,418 MWp over four atlases, all rooftop. |
+| [A pre-boom level from SPPI](#sppi-three-more-ways-2026-12-04) | <span class="outcome negative">rejected</span> | SPPI from 2016-19 predicts today's PV at 0.64, less than roofclf, but roofs without PV drift too: the adjusted count errs 2x per area against roofclf's 1.25x. |
 | Glint-date imagery as a roofclf feature | <span class="outcome negative">rejected</span> | Only 7-24% of rooftops can ever glint into a near-nadir view; size-controlled AUC moves 0.7875 to 0.7879. |
 | Opportunity-normalised glint sensitivity | <span class="outcome works">shipped</span> | Sensitivity varies ~2x with opportunity inside a size bin; now modelled per target instead of pooled. |
 | Glint-mined roofclf hard negatives | <span class="outcome negative">rejected</span> | 126 negatives at 1.2% contamination moved held-out AUC by 0.0003. Quantity, not quality, is the binding constraint. |
@@ -1240,6 +1247,56 @@ Code: `scripts/roofclf_size_floor_test.py`, `sub400_capacity.size_floor_from_tes
 `results/roofclf_size_floor_test/pakistan/{summary.json,by_area.csv}`; the runs (floors
 `0,50`, `50,50`, `100,100`) and their atlases in `/home/tobi/earthpv_data/roofclf_size_floor/`.
 
+### Each run's own roof outline ratio (2026-12-09)
+
+A lead a person judged solar on a roof counted 1/2.5 of its model outline, a ratio measured
+on Pakistan's v16, and [SPPI three more ways](#sppi-three-more-ways-2026-12-04) found that
+the ratio differs by run. The owner chose to price each run at its own ratio where it can be
+measured (2026-12-09). `scripts/lead_roof_ratio.py measure` takes the run whose leads were
+judged (its probability rasters, its density threshold and its candidate file, which the
+review must name), re-draws the model's outlines as `postprocess.polygonize_chips` does in
+every raster holding mapped solar and in its neighbours, gives each outline its placement with
+the pipeline's own building join, and matches the dissolved installations of the review's
+mapped reference to them, each to the outline overlapping it most. The ratio is the summed
+outline over the summed mapped array for roof outlines of the review's own sizes,
+10,000 m<sup>2</sup> up to the cap, with a cluster bootstrap by 0.1 degree cell. It checks
+itself: in all eleven runs the re-drawn outlines reproduce every model outline the candidate
+file holds in the rasters they cover, area for area, and its placement for 99 to 100% of them
+(Texas's footprint file has changed since its run). `apply` prices the review block at the
+ratio, floored at 1 (`density` refuses less), where at least 40 roof outlines matched, and
+keeps 1/2.5 elsewhere; the block records the measurement either way
+(`rooftop_outline_ratio_measured`).
+
+| Run | Roof outlines matched | Outline / mapped array (90%) | Priced at | Best before (MWp) | Best after (MWp) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Netherlands (v5 at 0.98) | 40 | 1.17 (1.05 to 1.38) | 1/1.17 | 4,567.3 | 5,161.4 |
+| Italy (v34 at 0.7) | 55 | 1.50 (1.32 to 1.72) | 1/1.50 | 19,972.6 | 20,594.2 |
+| California (v38 at 0.95) | 57 | 0.90 (0.80 to 1.02) | 1 (the floor) | 32,198.9 | 32,426.9 |
+| South Africa (v14 at 0.3) | 391 | 2.77 (2.62 to 2.94) | 1/2.77 | 10,075.9 | 10,050.6 |
+| Belgium (v31 at 0.3) | 21 | 2.11 (1.72 to 3.02) | 1/2.5 | | unchanged |
+| Nigeria (v45r at 0.3) | 21 | 1.25 (1.04 to 1.50) | 1/2.5 | | unchanged |
+| Portugal (v30 at 0.3) | 10 | 2.01 (1.43 to 4.28) | 1/2.5 | | unchanged |
+| Yemen (v25 at 0.3) | 10 | 2.20 (1.95 to 2.61) | 1/2.5 | | unchanged |
+| Namibia (v17 at 0.3) | 8 | 2.87 (2.18 to 4.87) | 1/2.5 | | unchanged |
+| Egypt (v12 at 0.3) | 4 | 1.09 | 1/2.5 | | unchanged |
+| Texas (v39r at 0.3) | 4 | 1.25 | 1/2.5 | | unchanged |
+
+Verified and every ground figure stay as they were, since only roof leads move. The four
+pages were built twice from the same tree, once as published (a control that reproduced each
+published data block exactly) and once at the new ratio, and `scripts/patch_atlas_figures.py`
+carried the difference onto the published pages, so their later template work stays. The
+plausibility check improves where rooftop grows: the Netherlands from 8 failing provinces to
+6 and 1 suspect, Italy's Nord-Est from fail to suspect and Nord-Ovest from suspect to pass.
+
+The ratio follows the threshold: v5 at 0.98 and v38 at 0.95 draw tight outlines, v14 at 0.3
+wide ones. Six of the seven runs left at 1/2.5 read below it, so their judged roof leads lean
+low until more of their large roofs are mapped. Where mappers outline a whole roof the
+mapped area reads high and the ratio low, and below 1 the mapped outline is the larger one.
+The ratio's own uncertainty is not drawn in the 90% interval, as 2.5's was not.
+
+Code: `scripts/lead_roof_ratio.py`, `scripts/patch_atlas_figures.py`. Results:
+`results/lead_roof_ratio/<aoi>.json`.
+
 ## What did not work
 
 ### Two-season stacking
@@ -2269,6 +2326,39 @@ re-run for each variant:
 true PV roofs captured.** That is the number to quote, because it is the population the
 capacity chain is fitted on. The two free changes alone -- trimmed mean and area-weighted
 zonal -- deliver +5.3 points of it; the remaining +1.1 costs three times the download.
+
+**Shipped for new countries (owner, 2026-12-04).** A country composed from then on takes a
+trimmed mean of up to 36 of the least-cloudy scenes in its own `compose_window`
+(`imagery.FRESH_AOI_REDUCER`, `FRESH_AOI_MAX_ITEMS`). The window replaces the calendar year of
+the measurement above, because a European winter adds low sun and snow that the Pakistani
+stacks never held; where a window has fewer usable scenes, the composite uses what there is.
+A country with composites keeps their reducer and scene count (`earthpv_reducer` and
+`earthpv_max_items` tags; untagged means a median of at most 12), and so does one that reads a
+`source_region`, so nothing published is recomposed. Compose's `trimmed` option used to run
+through xarray's `quantile`, which never finished at country scale; it now reduces each band
+through `preprocess.trimmed_mean_stack`, and a pixel seen exactly twice takes the mean of its
+two values instead of leaving a hole. Every published segmentation model was trained on
+medians of 12; `scripts/compose_reducer_check.py` measured what the new composites do to `v28`
+(`results/compose_reducer_check/README.md`, 2026-12-09), on the 47 Greek and Czech cells
+holding the most mapped arrays:
+
+- **Cost: 3.1 times the wall time of 12 scenes** over 44 cells timed both ways (median per
+  cell 3.6x), so about three times the compose time per country. File size does not change.
+- **On cells where every variant read cleanly, `v28` does no worse and finds more Greek
+  ground-mount:** 0.749 of 1,603 mapped installations against 0.731 at threshold 0.3 (+39 /
+  -11, p = 9e-5), and 0.714 against 0.681 at 0.97, with unmapped objects at 128 against 119
+  and 105 against 102 per 1,000 km2. Czech rooftop and ground recall do not move. A trimmed
+  mean of 12 is indistinguishable from the median of 12.
+- **Failed band reads darken whole bands, and more scenes mean more of them.** A band read
+  that fails becomes 0 (`fail_on_error=False`) and passes the scene-classification mask, so
+  a few such scenes pull B04 to B12 (or one band alone: B8A 64% low in Greek cell 0032_0054)
+  35% to 76% below their true level without emptying any band, which the band-dropout guard
+  would catch. The 12-scene stacks were hit in 4 of 47 cells and the 36-scene stacks in 8;
+  over all 47 cells the trimmed mean of 36 therefore lost (Greek ground 0.686 against 0.714,
+  Czech rooftops 0.895 against 0.951). Since 2026-12-09 `imagery._mask_valid` masks DN 0
+  with the scene classification (owner). Composites made before keep their dark bands until
+  recomposed; `scripts/composite_band_audit.py` finds them against their neighbours (Greece:
+  28 of 1,394 published cells, Czechia none of 968).
 
 ### One threshold is already the right one (2026-09-20)
 
@@ -3587,12 +3677,122 @@ km<sup>2</sup>) and 1,193, and the lead file holds 4,989 leads against 9,400. Th
 check calls 12 of 34 provinces suspect, none failing (nine before). v60r (v48r's recipe plus
 the same corpus) finished training and was not scored. A localized model fine-tuned from v28
 may be the better default for new countries than training from the SSL4EO weights; untested
-elsewhere. `init_from` and v28's recipe (EMA, warmup-cosine) are `train.py` options not yet
-on main.
+elsewhere. `init_from` and v28's recipe (EMA, warmup-cosine) are `train.py` options.
 
 Code: `scripts/osm_changeset_labels.py` (labels from changesets when Overpass is down),
 `scripts/landcover_hard_negatives.py`, `scripts/indonesia_false_objects.py`. Results:
 `results/indonesia_model_comparison/`, `data/sheet_scan/indonesia/`.
+
+### SPPI three more ways (2026-12-04)
+
+SPPI has been in no atlas since 2026-11-13. The owner asked whether it could still improve the
+pipeline, and three uses the register had not measured were tested. No atlas or published
+figure changed.
+
+**1. Pricing an outline by its own pixels ([open question 17](open-questions.md)).** A judged
+roof lead counts 1/2.5 of its outline, a ratio measured on Pakistan's v16. Can the pixels
+inside each outline say how much of it is panel? `scripts/sppi_outline_share.py` rebuilds the
+model outlines from the shipped probability rasters (4-connected, at the run's threshold),
+matches them to the dissolved OSM installations as `candidate_area_bias.py` does, and prices
+each matched outline's array area out of fold (0.5 degree blocks). Every estimator is scaled
+per outline-size class, so a gain has to come from inside the outline, not from its size. On
+Pakistan's v28 (3,801 matched rooftop outlines):
+
+| Rooftop, Pakistan v28 | median abs log2 error, outlines of 10,000 m<sup>2</sup> and up | sum over the Rule-1 areas, estimate / mapped |
+| --- | ---: | ---: |
+| One ratio (the 1/2.5 rule, refitted) | 0.409 | 1.21 |
+| One ratio per size class | 0.410 | 1.21 |
+| Pixels above a stricter probability | 0.410 | 1.21 |
+| Pixels whose SPPI exceeds the 30 m ring's median by d | 0.356 | 1.11 |
+| Ridge on SPPI features | 0.356 | 1.10 |
+
+(Pakistan's atlas runs v16, whose rasters are no longer on disk; v28 is the released model
+re-run on Pakistan.) SPPI cuts the median error per large outline from a factor of 1.33 to
+1.28 (paired cluster
+bootstrap of the difference -0.069 to -0.031) and halves the over-pricing inside the complete
+calibration areas. The model's own probability adds nothing.
+
+**The ratio itself is not a constant.** Outline over mapped array for matched rooftop outlines
+of 10,000 m<sup>2</sup> and up: Pakistan v16 2.52 (5,000 to 50,000 m<sup>2</sup>, open
+question 17), Pakistan v28 1.80 (957 outlines), South Africa (v14) 1.55 (459), the Netherlands
+(v5 at 0.98) 1.13 (43). Belgium (v31) and Portugal (v30) match too few to split by size; over
+all their matched roof outlines they read 1.52 (44) and 0.80 (38). At 1/2.5 a judged roof lead
+in the Netherlands is priced 2.2 times low and in Portugal 3.1 times. Where mappers outline a
+whole roof the mapped area reads high, so these ratios lean low (a ratio below 1 says the
+mapped outline is the larger one).
+
+**Correction (2026-12-09).** Those per-country ratios were not the ones a judged lead needs.
+South Africa's 1.55 included roof outlines above the 100,000 m<sup>2</sup> cap, which no
+review prices, and Belgium's and Portugal's spanned all sizes, where small outlines read low.
+Measured over the review's own pool with the pipeline's own outlines and placement, South
+Africa reads 2.77, the Netherlands 1.17, and Belgium and Portugal match too few roof outlines
+to price ([each run's own roof outline ratio](#each-runs-own-roof-outline-ratio-2026-12-09)).
+The ratio is still not a constant.
+
+**SPPI does not carry the correction across countries.** Fitted in Pakistan and applied
+elsewhere, the SPPI ridge brings the Netherlands' sum from 0.60 to 1.03 of mapped and its
+per-outline error from 0.85 to 0.45 (difference -0.55 to -0.29), no better than the
+Netherlands' own one ratio fitted out of fold (0.47, sum 0.98), changes nothing in Belgium,
+is worse in Portugal, and mixed in South Africa (1,296 outlines: the ring-relative cut slightly
+better, the ridge worse). Verdict: partial. The dependable fix is the run's own ratio, which the
+same script measures wherever OSM has outlined arrays.
+
+**2. Ordering a review queue.** The truth could not be a review verdict: every blob and
+large-review verdict on disk was made on the pages before 2026-11-20, which showed Esri, and no
+new study may rest on them (owner, 2026-11-20). MaStR's database is no longer on this machine
+and the UK and Australian registers are area totals, so Switzerland's BFE register, which
+locates every unit, is the only truth available. `scripts/sppi_lead_ranking.py` takes the 8,520
+Swiss leads (v28 at 0.98: model outlines of 400 m<sup>2</sup> and up that the run did not match
+to OSM). A lead is real if the register has at least 100 kW of PV within 20 m of the outline;
+the same outlines displaced 0.5 to 1 km reach that by chance 1% of the time (6% at
+10,000 m<sup>2</sup> and up). AUC:
+
+| Order | All leads | Rooftop, 400-1,000 m<sup>2</sup> | All, 10,000 m<sup>2</sup> and up | Ground, 10,000 m<sup>2</sup> and up |
+| --- | ---: | ---: | ---: | ---: |
+| Largest first | 0.624 | 0.540 | 0.368 | 0.301 |
+| `rank_score` (the run's own) | 0.653 | 0.524 | 0.823 | 0.862 |
+| Peak probability | 0.584 | 0.508 | 0.538 | 0.545 |
+| SPPI, 90th percentile inside | 0.646 | 0.641 | 0.738 | 0.841 |
+| NDVI, lowest first | 0.592 | 0.618 | 0.735 | 0.834 |
+| `rank_score` and SPPI, mean percentile (no training) | 0.695 | 0.619 | 0.816 | 0.925 |
+| Logistic fitted on the register (an upper bound) | 0.676 | 0.687 | 0.790 | 0.880 |
+
+The larger finding is not SPPI's. The JOSM layer of the large review lists open leads largest
+first, and that is the worst order measured: among the 131 large ground leads, finding 80% of
+the 20 real parks takes 90% of the queue in size order and 22% in `rank_score` order. SPPI adds
+to `rank_score` over all leads (difference 0.033 to 0.051) and on small roofs, ties NDVI on
+large ground leads, and adds nothing on large leads overall; large roof leads are 78% real and
+nothing separates them. Verdict: partial, on one country that is not arid, so SPPI's known
+failure on bare ground is untested here; never a veto. **Adopted as an order (owner,
+2026-12-09):** the solar farm page, the large review's JOSM layer and the glint pull take the
+open outlines by the mean of the two percentiles, most likely solar first
+(`oversize_review.review_order`, `earthpv.sppi.outline_sppi_p90`). It removes nothing and
+prices nothing, and the page tells the reviewer the order is no evidence.
+
+**3. A level from a pre-boom epoch ([the past-epoch
+route](#a-sub-400-m2-level-without-quadrats-from-osm-and-a-past-epoch-2026-10-20)).** The route closed
+because roofclf's score in an old epoch predicts today's PV almost as well as today's does.
+SPPI is a fixed physical index, and differencing a roof against its own past would cancel the
+18x place-to-place scale. `scripts/sppi_epoch_level.py` reads 30 calibration areas (123,886
+roofs) from the 2016-19 scenes and the year before each area's label date that
+`scripts/pv_onset_series.py` fetched, one radiometric pipeline for both, not `composite_1`.
+Median over the 27 areas with at least 10 PV roofs, AUC for today's PV (within roof-size
+bands in brackets): SPPI now 0.755 (0.722), SPPI 2016-19 0.636 (0.586), their difference
+0.652 (0.653), brightness 2016-19 0.543 (0.521), roofclf today 0.868 (0.813). SPPI carries
+less of the adopter-roof signal than roofclf, whose score on genuine 2021 imagery still reached
+0.785 to 0.822 (the 2026-10-28 check on the cells whose composite_1 is not 2025 imagery), but
+about half of SPPI's ranking above chance is there before the boom.
+
+The level fails anyway. Priced leave one area out, roofs below 400 m<sup>2</sup>, median
+absolute log2 error per area: roofclf 0.32, roof area alone 0.71, roof area above an SPPI cut
+0.75, roof area whose SPPI rose 0.81, the adjusted count 1.04 (its sum 2.26 times mapped). The
+adjusted count assumes a roof without PV flags as often in both epochs; it flags a median 3.2
+times as often now (its SPPI rose +0.008, a third of a PV roof's +0.026), as re-roofing, new
+buildings or a processing change between the eras would make it. Verdict: rejected.
+
+Code: `scripts/sppi_outline_share.py`, `scripts/sppi_lead_ranking.py`,
+`scripts/sppi_epoch_level.py`. Results: `results/sppi_tests/`; pixel tables in
+`data/sppi_tests/` (SD card).
 
 ## The partial result worth watching
 

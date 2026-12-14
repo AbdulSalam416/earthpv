@@ -3238,11 +3238,42 @@ INTERACTIVE = [
     ("results/slovenia_pv_evidence_atlas.html", "slovenia_pv_evidence_atlas.html"),
     ("results/switzerland_pv_evidence_atlas.html", "switzerland_pv_evidence_atlas.html"),
     ("results/united_kingdom_pv_evidence_atlas.html", "united_kingdom_pv_evidence_atlas.html"),
+    # EuropePV, the Baltics (2026-12-04), first iterations published before their blob and
+    # large-installation reviews: segmentation-only, each on its own localized ResNet-50
+    # (v65r Estonia, v64r Latvia, v63r Lithuania). docs/results/<country>.md explains.
+    ("results/estonia_pv_evidence_atlas.html", "estonia_pv_evidence_atlas.html"),
+    ("results/latvia_pv_evidence_atlas.html", "latvia_pv_evidence_atlas.html"),
+    ("results/lithuania_pv_evidence_atlas.html", "lithuania_pv_evidence_atlas.html"),
+    # EuropePV wave 1's Bulgaria (2026-12-09), a first iteration published before its blob
+    # and large-installation reviews: segmentation-only, on its own localized ResNet-50
+    # (v58r). docs/results/bulgaria.md explains.
+    ("results/bulgaria_pv_evidence_atlas.html", "bulgaria_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Finland (2026-12-10), a first iteration published before its blob
+    # and large-installation reviews: segmentation-only, on the general v28 (its localized
+    # v66r lost on the holdout). docs/results/finland.md explains.
+    ("results/finland_pv_evidence_atlas.html", "finland_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Norway and Ireland (2026-12-11), first iterations published before
+    # their blob and large-installation reviews: segmentation-only, each on its own
+    # localized ResNet-50 (v67r, v72r). docs/results/norway.md and ireland.md explain.
+    ("results/norway_pv_evidence_atlas.html", "norway_pv_evidence_atlas.html"),
+    ("results/ireland_pv_evidence_atlas.html", "ireland_pv_evidence_atlas.html"),
+    # EuropePV wave 2's Romania (2026-12-12), a first iteration published before its blob and
+    # large-installation reviews: segmentation-only, on its localized ResNet-50 (v59r).
+    # docs/results/romania.md explains.
+    ("results/romania_pv_evidence_atlas.html", "romania_pv_evidence_atlas.html"),
+    # Japan (2026-12-12), a first iteration published before its blob and large-installation
+    # reviews: segmentation-only, on its localized ResNet-50 (v68r). docs/results/japan.md
+    # explains.
+    ("results/japan_pv_evidence_atlas.html", "japan_pv_evidence_atlas.html"),
     ("results/training_data_registry.html", "training_data_registry.html"),
     # PVscope: one 640 m Peshawar West window of Sentinel-2 pixels against mapped rooftop PV,
     # as a 3D band cube and in spectral space. Written by scripts/build_pvscope.py;
     # docs/methods/pvscope.md embeds it.
     ("results/pakistan_pvscope.html", "pvscope.html"),
+    # The default pipeline drawn step by step: a hand-written page with no generator,
+    # embedded by docs/pipeline-diagram.md. Tracked in results/ (a .gitignore exception) so
+    # the docs workflow copies it on a bare checkout.
+    ("results/earthpv_pipeline_diagram.html", "earthpv_pipeline_diagram.html"),
 ]
 
 

@@ -102,6 +102,9 @@ VALIDATION_TIERS = {
 EMBER_IMPORTS = Path(__file__).resolve().parents[2] / "configs" / "external" / "ember_china_panel_imports.yaml"
 LEADS_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_leads.json"
 POLYGONS_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_polygons.json"
+GROUND_PV_MANIFEST = Path(__file__).resolve().parents[2] / "configs" / "atlas_ground_pv.json"
+UNCHECKED_LEADS_MANIFEST = (Path(__file__).resolve().parents[2] / "configs"
+                            / "atlas_unchecked_leads.json")
 
 
 def generation_totals(data: dict, probes: pd.DataFrame) -> dict | None:
@@ -257,7 +260,7 @@ def leads_release(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
         return None
     return {k: e[k] for k in ("url", "file", "n", "size_bytes", "osm_as_of", "min_distance_m",
                               "made", "note", "steep", "lowconf", "water", "blobs", "confirmed",
-                              "judged_not_pv") if k in e}
+                              "judged_not_pv", "from_review") if k in e}
 
 
 def leads_checked(aoi: str, path: Path = LEADS_MANIFEST) -> dict:
@@ -406,25 +409,40 @@ def lead_rule_sub(aoi: str, earned: str) -> str:
 
 
 def leads_for_page(aoi: str, path: Path = LEADS_MANIFEST) -> dict | None:
-    """`totals.leads`: what the page says about the country's mapping leads.
-
-    Only the confirmed file, outlines a person judged solar on the review pages, is offered
-    to mappers (owner, 2026-11-19): the page links it and nothing else. The lead and blob
-    files (`leads_release`) are unchecked model outlines, so the page keeps only their counts
-    and date, for the quality checklist, and never their links. Plus whether every lead has
-    been checked (`leads_checked`)."""
+    """`totals.leads`: the country's mapping-lead files, every one linked (owner,
+    2026-12-11): the confirmed file (outlines a person judged solar on the review pages)
+    first, then the model's unchecked lead and blob files with the screens applied to them
+    (`leads_release`), so every atlas ends with the files a mapper works from. From
+    2026-11-19 to 2026-12-11 only the confirmed file was linked. Plus whether every lead has
+    been checked (`leads_checked`). A country whose run is not on this machine (Sweden) has
+    a confirmed file only, from its solar farm review (`from_review`)."""
     release = leads_release(aoi, path)
     if not release:
         return None
-    page = {k: release[k] for k in ("n", "osm_as_of", "min_distance_m", "made",
-                                    "confirmed", "judged_not_pv") if k in release}
-    if release.get("blobs"):
-        page["blobs"] = {k: release["blobs"][k] for k in ("n", "min_area_m2")
-                         if k in release["blobs"]}
+    page = dict(release)
     c = leads_checked(aoi, path)
     page["checked"] = ({k: c[k] for k in ("by", "date", "note") if c[k]} | {"all": True}
                        if c["checked"] else {"all": False})
     return page
+
+
+def unchecked_leads_release(aoi: str, path: Path = UNCHECKED_LEADS_MANIFEST) -> dict | None:
+    """`totals.unchecked_leads`: the country's unchecked mapping leads in one GeoJSON on a
+    release of its own, linked in a card marked unchecked beside the confirmed leads' slot.
+    An exception to the confirmed-only rule (owner, 2026-11-19) that the owner decides per
+    country in `configs/atlas_unchecked_leads.json`: Bulgaria (2026-12-11), whose leads no
+    person had reviewed. Every lead more than `min_distance_m` from OpenStreetMap's solar,
+    the blob file's `oversize` outlines included. None for every other AOI. Since every
+    atlas links its lead and blob files again (owner, 2026-12-11), the page shows this card
+    only where `totals.leads` links no lead file of its own."""
+    if not path.exists():
+        return None
+    e = (json.loads(path.read_text()).get("aois") or {}).get(aoi)
+    if not e:
+        return None
+    return {k: e[k] for k in ("url", "file", "release_url", "size_bytes", "format", "made",
+                              "n", "n_oversize", "oversize_min_m2", "osm_as_of",
+                              "min_distance_m") if k in e}
 
 
 def polygons_release(aoi: str, path: Path = POLYGONS_MANIFEST) -> dict | None:
@@ -440,6 +458,24 @@ def polygons_release(aoi: str, path: Path = POLYGONS_MANIFEST) -> dict | None:
     return {k: e[k] for k in ("url", "file", "size_bytes", "format", "made", "n_model",
                               "n_model_leads", "n_model_reviewed", "n_osm", "n_osm_csp",
                               "osm_as_of", "min_distance_m") if k in e}
+
+
+def ground_pv_release(aoi: str, path: Path = GROUND_PV_MANIFEST) -> dict | None:
+    """`totals.ground_pv`: the AOI's ground-mounted PV installations on their own, one
+    GeoParquet with OpenStreetMap's ground-mount outlines, the model outlines a person judged
+    solar and the unchecked model outlines on the ground, each with an SPPI check
+    (scripts/release_ground_pv.py, which writes the manifest; owner, 2026-12-09). The
+    Downloads section links it after the polygon file (owner, 2026-12-10). None when the AOI
+    has none."""
+    if not path.exists():
+        return None
+    e = (json.loads(path.read_text()).get("aois") or {}).get(aoi)
+    if not e:
+        return None
+    return {k: e[k] for k in ("url", "file", "release_url", "size_bytes", "format", "made",
+                              "level", "n_osm", "n_judged", "n_detected",
+                              "n_unjudged_above_cap", "n_sppi_pass", "n_sppi_flagged",
+                              "n_sppi_unscored", "sppi_sensitivity", "osm_as_of") if k in e}
 
 
 def derive_validation_score(aoi: str, has_sub400: bool,
@@ -2171,7 +2207,9 @@ def _assert_no_placeholders(html: str, template: str) -> str:
     substitution dict gaining the key, and the failure is silent: the literal `__NAME__`
     ships to readers. This turns that into an exception at build time.
     """
-    left = sorted(set(re.findall(r"__[A-Z0-9_]+__", html)))
+    # A placeholder stands alone: `__NAME__` inside a longer word is data, such as a PxWeb
+    # table path in a statistics URL (Latvia's CSP: .../START__NOZ__EN__ENA/ENA040/).
+    left = sorted(set(re.findall(r"(?<![A-Za-z0-9])__[A-Z0-9_]+__(?![A-Za-z0-9])", html)))
     if left:
         raise ValueError(f"{template}: unsubstituted placeholder(s) {left}. Add them to "
                          f"the substitution dict, or remove them from the template.")
@@ -3359,9 +3397,15 @@ def build_evidence_atlas(
         data["totals"]["generation"] = generation
     if leads:
         data["totals"]["leads"] = leads
+    unchecked_leads = unchecked_leads_release(aoi)
+    if unchecked_leads:
+        data["totals"]["unchecked_leads"] = unchecked_leads
     polygons = polygons_release(aoi)
     if polygons:
         data["totals"]["polygons"] = polygons
+    ground_pv = ground_pv_release(aoi)
+    if ground_pv:
+        data["totals"]["ground_pv"] = ground_pv
 
     if downloads and data_release_url:
         base = data_release_url.rstrip("/")
@@ -3828,8 +3872,16 @@ def _size_distribution_data(
             s, _ = _size_bin_sum(area_v, central_ground_kwp / 1000.0, edges)
             ground_mwp[:] += s
         else:
-            unbinned_roof += float(central_roof_kwp.sum()) / 1000.0
-            unbinned_ground += float(central_ground_kwp.sum()) / 1000.0
+            # Only the rows inside this grid, as the page's own totals count them: a
+            # register-priced half also prices cells that were never imaged (Australia,
+            # 3,311 MWp of them, put the chart 8.5% above the page; 2026-12-04).
+            pts = gpd.GeoDataFrame(
+                {"roof": central_roof_kwp, "ground": central_ground_kwp},
+                geometry=central.geometry.representative_point(), crs=central.crs)
+            inside = gpd.sjoin(pts, grid[["cell", "geometry"]], predicate="within", how="inner")
+            inside = inside[~inside.index.duplicated()]
+            unbinned_roof += float(inside["roof"].sum()) / 1000.0
+            unbinned_ground += float(inside["ground"].sum()) / 1000.0
         central_by_cell = _join_buildings_to_grid_cells(central, "est_kwp_sub400", grid) / 1000.0
 
     # --- hand-mapped OSM: counted feeds Best directly; the rest feeds the floor --------

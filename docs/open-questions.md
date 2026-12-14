@@ -215,6 +215,18 @@ More human-verified Pakistani installations, retrain, measure. In-domain trainin
 tripled large-array recall (0.18 to 0.55 at or above 1,000 m&sup2; in Punjab), and no
 architectural change has come close. For roofclf the equivalent is item 1's quadrats.
 
+**The large review's queue order costs mappers time (measured 2026-12-04,
+[register](experiments.md#sppi-three-more-ways-2026-12-04)).** `write_josm` listed open leads
+largest first. Against Switzerland's register, size order is the worst ordering measured on
+leads of 10,000 m&sup2; and up (AUC 0.37, against 0.82 for the run's `rank_score`): finding 80%
+of the real parks among 131 large ground leads takes 90% of the queue in size order and 22% in
+`rank_score` order; averaging the percentile of `rank_score` with SPPI's 90th percentile in
+the outline reaches 0.93. **Done 2026-12-09 (owner):** the solar farm page, the JOSM layer and
+the glint pull now take the open outlines in that order, most likely solar first
+(`oversize_review.review_order`); nothing is removed or priced by it. **Next step:** measure
+the order in an arid country, where SPPI is known to fire on bare ground, against truth the
+project may use (a register, or verdicts from the Sentinel-2-only page).
+
 ### 9. Small ground-mounted installations have no calibrated instrument
 
 Both sub-400 m&sup2; instruments score building footprints, and a small free-standing array
@@ -480,6 +492,34 @@ ratio where the verdicts are, by re-tracing the model's outline of mapped large 
 per m&sup2; of model outline from MaStR; where mappers outline whole roofs, the OSM route
 reads low. Pakistan's ground outlines of 5k-50k m&sup2; measure 2.56 times the mapped site,
 so whole ground leads lean high.
+
+**Measured where the verdicts are, and priced so (2026-12-04 and 2026-12-09,
+[register](experiments.md#each-runs-own-roof-outline-ratio-2026-12-09)).** A first measurement with
+`scripts/sppi_outline_share.py` read South Africa at 1.55, Belgium 1.52 and Portugal 0.80,
+but over the wrong outlines for pricing a lead: South Africa's included roof outlines above
+the 100,000 m&sup2; cap, which no review prices, and Belgium's and Portugal's spanned all
+sizes, where small outlines read low. `scripts/lead_roof_ratio.py` measures exactly the
+review's pool: each run's roof outlines from 10,000 m&sup2; up to the cap, re-drawn from its
+probability rasters as `postprocess` draws them (it reproduces every run's own outlines and
+their placement), against the dissolved OSM installations they found. **Owner decision,
+2026-12-09:** a judged roof lead counts 1/(its run's ratio), floored at 1, where at least 40
+roof outlines matched; elsewhere 1/2.5 stays.
+
+| Run | Roof outlines matched | Outline / mapped array (90%) | A judged roof lead counts |
+| --- | ---: | ---: | ---: |
+| Netherlands (v5 at 0.98) | 40 | 1.17 (1.05 to 1.38) | 1/1.17 |
+| Italy (v34 at 0.7) | 55 | 1.50 (1.32 to 1.72) | 1/1.50 |
+| California (v38 at 0.95) | 57 | 0.90 (0.80 to 1.02) | whole (the floor) |
+| South Africa (v14 at 0.3) | 391 | 2.77 (2.62 to 2.94) | 1/2.77 |
+| Belgium, Nigeria, Portugal, Yemen, Namibia, Egypt, Texas | 4 to 21 each | 1.09 to 2.87 | 1/2.5 |
+
+Best moved in four atlases, all of it rooftop: the Netherlands 4,567.3 to 5,161.4 MWp, Italy
+19,972.6 to 20,594.2, California 32,198.9 to 32,426.9, South Africa 10,075.9 to 10,050.6.
+**Still open:** six of the seven runs left at 1/2.5 read below it (1.09 to 2.20), so their
+judged roof leads lean low until more of their large roofs are mapped; the ratio's own
+uncertainty is not in the 90% interval, as 2.5's was not; and a ratio below 1, as
+California's, says the mapped outline is the larger one, which whole-roof mapping also
+produces.
 
 ### 18. Grid load as a second, physical measure of the level (scoped 2026-10-28)
 
@@ -783,6 +823,14 @@ estimator to aim for (registers as totals, a random sample mapped in OSM where n
 and high-resolution imagery with located datasets such as OpenPVMapper. Measured for it:
 OpenPVMapper's area priced against the French register errs by a median 36.2% per commune
 (Spearman 0.79), no better yet than roof area elsewhere.
+
+**Release plan (2026-12-11):** `docs/issues/europepv-below-400-release-plan.md`, a figure below
+400 m² on every member in one of five stated forms (measured, geography modelled, level only,
+sampled, not measured), and the order of work. Measured for it: roofclf with Pakistan's model
+places Hungary's register total at a median 51.4% error per settlement against roof area's
+88.3%, short of the gates, so a "geography modelled" half; a 20-country Sentinel-2 test finds
+a rooftop signal in Estonia, Belgium and Switzerland (within-size AUC 0.70-0.75), too few OSM
+labels to judge Greece, Portugal, Bulgaria and Spain, and none in France or Czechia.
 
 ### 24. What a PV map changes in an energy model: two PyPSA studies (scoped 2026-11-20)
 

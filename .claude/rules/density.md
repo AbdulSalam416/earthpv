@@ -93,7 +93,7 @@ the calibration table; `density.load_oversize_admission` admits exactly the new-
 `reviewed`), placed as ground, recall 1. One judged and later mapped is counted from the map; a
 verdict naming an outline the candidates no longer hold at that area is an error (a new model
 run needs `draw --redraw`, which also clears the crops). `draw` queues every blob (stratum
-`queue`, largest first); `apply` takes partial exports, keeps earlier verdicts, reports
+`queue`, codes largest first, shown most likely solar first: `review_order`); `apply` takes partial exports, keeps earlier verdicts, reports
 agreement with them, and refuses unsure census/sample rows unless `--unsure-as`; a blank or
 unsure queue outline stays out and returns on the next page; `excluded_regions` no longer
 filters (a verdict outranks it). The queue is the published blob
@@ -122,9 +122,14 @@ to a redraw's codes. What 10 m cannot settle stays unsure and out of capacity un
 `capacity_relevant_candidates` gets them; `cc.candidate_p_real(judged=...)` applies them at the
 five pricing call sites (`density.judged_of`). Unlike a blob, a judged lead keeps its bin's
 recall, its placement and its kWp constant, and stays in `process_cell` and `*_det`. **A roof
-lead judged solar counts 1/2.5 of its outline, a ground lead whole** (owner;
-`capacity_calibration.LEAD_ROOF_OUTLINE_RATIO`, recorded per block): Pakistan's roof outlines of
-5k-50k m² are 2.52x the mapped array, measured in Pakistan only. Unsure or blank changes
+lead judged solar counts 1/`rooftop_outline_ratio` of its outline, a ground lead whole**
+(owner): the run's own ratio where `scripts/lead_roof_ratio.py measure` matched at least 40 roof
+outlines of the review's sizes to mapped arrays (`apply` floors it at 1; owner 2026-12-09:
+Netherlands 1.17, Italy 1.50, California 1, South Africa 2.77), else
+`capacity_calibration.LEAD_ROOF_OUTLINE_RATIO` 2.5 (Pakistan v16). The measurement sits in the
+block (`rooftop_outline_ratio_measured`), `oversize_review.py apply` keeps it, and `measure`
+refuses a run whose candidates the review does not name: re-measure after a model or
+threshold change. Unsure or blank changes
 nothing. Best's per-cell floor adds judged parks and leads (`atlas.judged_floor_kwp`, shared by
 `build_evidence_atlas` and `_size_distribution_data`, which must agree; cell column
 `judged_park_mwp`).

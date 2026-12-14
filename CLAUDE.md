@@ -118,7 +118,9 @@ Page mechanics: `.claude/rules/review-pages.md` and `docs/contribute/review.md`.
   out of capacity until it is mapped or a person judges it solar on the Sentinel-2 page.
   **Large installation review (owner, 2026-11-10)**: leads from 10,000 m² up to the cap,
   reviewed in JOSM, where the map is the verdict. Verdicts of both pages become mapping leads
-  through the `leads` release; **only the confirmed file reaches mappers (owner, 2026-11-19)**.
+  through the `leads` release. **Every atlas ends with its lead files (owner, 2026-12-11)**:
+  the confirmed file first, then the model's unchecked lead and blob files, all on the release
+  and linked (this reverses 2026-11-19, when only the confirmed file reached mappers).
   `pixi run flywheel-status` reads the verdicts into a call per country.
 - **Mapped PV outside the calibration areas validates sensitivity only**: it is positive-only
   and selected, so never read fill per PV roof, the coverage ratio or the level from it.
@@ -212,6 +214,10 @@ Naive sliding-window inference produced a regular grid of false positives. Two f
   after the first compose**: it renames every cell. `scripts/new_region.py` is the front door.
 - **`data/vida/USA.parquet` holds California's and Texas's footprints only**: another US state
   needs it redone with its box added (`scripts/vida_subset.py`).
+- **`data/vida/CHN.parquet` is CMAB, not VIDA (owner, 2026-12-04)**: VIDA has no footprints in
+  Jiangsu, Shandong, Xinjiang or Inner Mongolia. `scripts/footprints_cmab.py` converts the whole
+  CC BY 4.0 archive (29.5M roofs, natural cities only), filled from OSM where it has none. A
+  VIDA subset linked over it selects no Chinese cells.
 
 ### Capacity rules that hold everywhere
 
@@ -361,6 +367,19 @@ The queue, `scripts/run_country_compute.sh` and per-country rerun notes are in t
   France, Zambia and Nigeria are `nearest`. `compose` INHERITS an AOI's existing mode
   (`imagery.BAND_RESAMPLING`, `compose --resampling`). Recompose a country wholesale or leave it
   alone. SCL stays nearest always.
+- **A fresh AOI composes a TRIMMED MEAN of up to 36 scenes (owner, 2026-12-04); never mix
+  within an AOI.** Composites carry `earthpv_reducer`/`earthpv_max_items` (absent = median of
+  at most 12, which every composite before is), `compose` inherits both and warns `MIXING
+  SCENE COUNTS` on a mismatch, and an AOI on a `source_region` stays median/12. Every published
+  model trained on median/12; on clean reads v28 loses nothing on the new default (Greek
+  ground-mount +1.8 points) at 3.1x the compose time (`results/compose_reducer_check/`). A long
+  window now admits off-season scenes the 12-scene cut used to leave out.
+- **A failed band read used to become 0 and pass the SCL mask** (`odc.stac.load(...,
+  fail_on_error=False)`), darkening a band 35-76% without emptying it, so the band-dropout guard
+  missed it; 36-scene stacks were hit twice as often as 12-scene ones (8 vs 4 of 47 cells).
+  `imagery._mask_valid` masks DN 0 since 2026-12-09 (owner); composites made before keep dark
+  bands until recomposed: `scripts/composite_band_audit.py` finds them against their neighbours
+  (Greece 28 of 1,394 published cells). Keep `_mask_valid` in any new `odc.stac` loader.
 - **roofclf's zonal means are AREA-WEIGHTED, and calibration and national scoring must never
   disagree about that.** `roofclf.area_weighted_zonal_mean` weights each 10 m pixel by the
   fraction of the footprint covering it (`preprocess.coverage_matrix`, subpix 4) instead of

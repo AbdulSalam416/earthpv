@@ -472,6 +472,54 @@ PUBLISHED: dict[str, list[dict]] = {
                  "the end of 2025 (119.2 MW), as connection power, roughly an inverter (AC) "
                  "rating. A year before the imagery window ends; no 2026 figure was found.",
     }],
+    "romania": [{
+        "id": "transelectrica-anre",
+        "name": "Transelectrica + ANRE",
+        "title": "Situatia capacitatii instalate la nivelul SEN (01.10.2026); situatie "
+                 "prosumatori septembrie 2026",
+        "publisher": "Transelectrica (transmission operator) and ANRE (energy regulator)",
+        "kind": "statistics",
+        "url": "https://www.transelectrica.ro/documents/10179/45094/7productie23.xls/"
+               "4ed0d546-a1b7-4bde-a25f-656057902e3d",
+        "as_of": "2026-09-30",
+        # Transelectrica, 01.10.2026: "Solara | 1003 | 4613.9 | 4510.455" (licensed plants,
+        # installed and net MW); ANRE, prosumers at 30.09.2026, Tabelul 2 "Total 4389.69" MW
+        # (394,868 prosumers; 99.7% of prosumer capacity solar at the end of 2025). Summed:
+        # 9,003.6 MW. Prosumers are not licensed producers, so the two should not overlap; not
+        # confirmed by either source.
+        "mw": 9003.6,
+        "scope": "Licensed solar plants on 1 October 2026 (4.6 GW, transmission operator) plus "
+                 "prosumers on 30 September 2026 (4.4 GW, energy regulator), household "
+                 "rooftops included: the end of the imagery window. Given in MW, without "
+                 "saying whether panel (DC) or inverter (AC) capacity.",
+    }, {
+        "id": "anre-prosumers",
+        "name": "ANRE prosumers",
+        "title": "Situatie prosumatori, septembrie 2026",
+        "publisher": "Autoritatea Nationala de Reglementare in domeniul Energiei",
+        "kind": "register",
+        "url": "https://anre.ro/wp-content/uploads/2026/11/situatie-prosumatori_septembrie_2026.pdf",
+        "as_of": "2026-09-30",
+        # Tabelul nr. 6, prosumers by county at 30.09.2026, total installed power (MW):
+        # natural persons 2,273.53 and legal persons 2,116.17, 394,868 prosumers (e.g. "AB
+        # 7555 730 8285 45.33 42.14 87.47"). County names as geoBoundaries ROU ADM1.
+        "mw": 4389.7,
+        "scope": "Prosumers only (households and businesses producing for their own use, "
+                 "nearly all of it solar), by county, at the end of the imagery window. "
+                 "Licensed solar plants are not in these figures.",
+        "regions": {
+            "Alba": 87.47, "Arad": 149.21, "Arges": 149.93, "Bacau": 87.0, "Bihor": 179.63,
+            "Bistrita-Nasaud": 80.67, "Botosani": 62.61, "Braila": 58.4, "Brasov": 103.27,
+            "Bucuresti": 138.38, "Buzau": 97.79, "Calarasi": 71.63, "Caras-Severin": 44.11,
+            "Cluj": 154.74, "Constanta": 142.67, "Covasna": 40.89, "Dambovita": 102.62,
+            "Dolj": 170.93, "Galati": 72.47, "Giurgiu": 65.09, "Gorj": 78.11,
+            "Harghita": 92.98, "Hunedoara": 71.82, "Ialomita": 54.04, "Iasi": 144.22,
+            "Ilfov": 310.32, "Maramures": 89.75, "Mehedinti": 59.83, "Mures": 136.02,
+            "Neamt": 89.98, "Olt": 112.75, "Prahova": 135.45, "Salaj": 57.15,
+            "Satu Mare": 99.95, "Sibiu": 100.9, "Suceava": 146.03, "Teleorman": 68.44,
+            "Timis": 209.8, "Tulcea": 42.3, "Valcea": 95.39, "Vaslui": 56.15, "Vrancea": 78.79,
+        },
+    }],
     "greece": [{
         "id": "dapeep",
         "name": "DAPEEP",
@@ -491,6 +539,22 @@ PUBLISHED: dict[str, list[dict]] = {
                  "included. Net-metered systems and the non-interconnected islands are not "
                  "in it. Given in MW, without saying whether panel (DC) or inverter (AC) "
                  "capacity.",
+    }],
+    "bulgaria": [{
+        "id": "eso",
+        "name": "ESO",
+        "title": "Statisticheska knizhka 2025",
+        "publisher": "Elektroenergien sistemen operator (transmission operator)",
+        "kind": "statistics",
+        "url": "https://www.eso.bg/fileObj.php?oid=5908",
+        "as_of": "2025-12-31",
+        # Table "INSTALIRANI MOSHTNOSTI 2025": "FETs 6 104 MW" (+33.6% on 2024). No official
+        # 2026 figure found.
+        "mw": 6104.0,
+        "scope": "Installed solar PV at the end of 2025 from the transmission operator's "
+                 "statistical yearbook. Nine months before the imagery window ends. Given in "
+                 "MW, without saying whether panel (DC) or inverter (AC) capacity, or whether "
+                 "household systems are all included.",
     }],
     "united_kingdom": [{
         "id": "desnz",
@@ -515,6 +579,194 @@ PUBLISHED: dict[str, list[dict]] = {
             "England": 20111.2, "Wales": 1836.1, "Scotland": 939.3,
             "Northern Ireland": 424.8,
         },
+    }],
+    # ---- EuropePV, the Baltics (2026-12-02; imagery May-Sep 2026). Each figure was read
+    # from the document `url` names on 2026-12-02; the comment quotes it. None of the three
+    # publishes an official figure by region.
+    "estonia": [{
+        "id": "elering",
+        "name": "Elering",
+        "title": "Elektri tarbimine ja tootmine",
+        "publisher": "Elering (Estonian transmission system operator)",
+        "kind": "statistics",
+        "url": "https://www.elering.ee/elektri-tarbimine-ja-tootmine",
+        "as_of": "2025-01-01",
+        # "Eesti elektrisusteemiga on 2025. aasta alguse seisuga liitunud 695 MW tuuleparke ja
+        # 1210 MW paikeseparke." Read on the live page 2026-12-02; no later official figure.
+        "mw": 1210.0,
+        "scope": "Solar PV connected to the Estonian power system at the start of 2025, from "
+                 "the transmission operator, household systems included. Twenty months before "
+                 "the imagery window ends; no later official figure is published. Given in "
+                 "MW, without saying panel (DC) or inverter (AC).",
+    }, {
+        "id": "etek",
+        "name": "Taastuvenergia Koda",
+        "title": "Taastuvenergia aastaraamat 2025",
+        "publisher": "Eesti Taastuvenergia Koda (Estonian Renewable Energy Chamber)",
+        "kind": "statistics",
+        "url": "https://www.taastuvenergeetika.ee/wp-content/uploads/2026/07/"
+               "ETEK_aastaraamat_2025.pdf",
+        "as_of": "2025-12-31",
+        # Section 3.1.2: "Vorguettevotjatelt parinevate koondandmete jargi on Eesti
+        # elektrivorguga uhendatud paikeseelektrijaamade koguvoimsus 1430 MW ning 2025. aastal
+        # liitus vorguga 105 MW jagu uusi jaamu"; figure 17 source "Elering, Elektrilevi,
+        # Imatra, Viru Elektrivorgud".
+        "mw": 1430.0,
+        "scope": "Grid-connected solar PV at the end of 2025, compiled by the renewable energy "
+                 "chamber from the network operators' data, household systems included; an "
+                 "industry association's figure, not an official one. Nine months before the "
+                 "imagery window ends.",
+    }],
+    "latvia": [{
+        "id": "csp",
+        "name": "CSP",
+        "title": "ENA040, Elektriska jauda un sarazota elektroenergija no atjaunigiem "
+                 "energoresursiem 1990 - 2025",
+        "publisher": "Centrala statistikas parvalde (Central Statistical Bureau of Latvia)",
+        "kind": "statistics",
+        "url": "https://data.stat.gov.lv/pxweb/lv/OSP_PUB/START__NOZ__EN__ENA/ENA040/",
+        "as_of": "2025-12-31",
+        # Row "Saules mikrogeneratori un elektrostacijas", column "Elektriska jauda (MW)", 2025 =
+        # 1242 (2024 = 660, which matches Eurostat's AC figure 660.406). Updated 2026-05-20.
+        "mw": 1242.0,
+        "scope": "Solar PV at the end of 2025 from the statistics bureau, microgenerators "
+                 "(household systems) included. Nine months before the imagery window ends; "
+                 "Latvia added over 0.5 GW of large parks in 2026. Given in MW, without saying "
+                 "panel (DC) or inverter (AC); its 2024 value matches Eurostat's inverter "
+                 "(AC) figure.",
+    }],
+    "lithuania": [{
+        "id": "lea",
+        "name": "Energy Agency",
+        "title": "Nacionaline elektros energijos generacija Lietuvoje, 2026 m. rugsejo men.",
+        "publisher": "Lietuvos energetikos agentura (Lithuanian Energy Agency), data from EPSO-G",
+        "kind": "statistics",
+        "url": "https://www.ena.lt/uploads/NEL-generacija/2026/"
+               "NEL-2026-09-generacija-20261006.pdf",
+        "as_of": "2026-09-30",
+        # "Saules elektriniu irengtoji galia per 2026 m. isaugo 18,8 proc., (602 MW) palyginti
+        # su 2025 metais ir s. m. rugpjuti sieke 3 803 MW", footnote "EPSO-G, 2026-09-30" (the
+        # sentence says August, the footnote and the September report date it 30 September);
+        # prosumers' installations "2026 m. rugsejo men. buvo 2 715 MW".
+        "mw": 3803.0,
+        "scope": "Solar PV at the end of September 2026, the last day of the imagery window, "
+                 "from the energy agency's monthly report on the transmission group's data: "
+                 "power plants and prosumers (2.7 GW of it household and business systems). "
+                 "Given in MW, without saying panel (DC) or inverter (AC).",
+    }],
+    # ---- EuropePV, Finland (2026-12-10; imagery May-Sep 2026). Read on 2026-12-09 and
+    # 2026-12-10 from the documents `url` names; the comments quote them. No official figure
+    # by region: the industry association's maakunta shares cover only its plants of 1 MW and
+    # over, so they are left out.
+    "finland": [{
+        "id": "energiavirasto",
+        "name": "Energiavirasto",
+        "title": "Aurinkosahkon tuotantokapasiteetti kasvoi yli neljanneksen vuonna 2025 - "
+                 "eniten kasvua teollisessa mittaluokassa",
+        "publisher": "Energiavirasto (Finnish Energy Authority)",
+        "kind": "statistics",
+        "url": "https://energiavirasto.fi/-/aurinkosahkon-tuotantokapasiteetti-kasvoi-yli-"
+               "neljanneksen-vuonna-2025-eniten-kasvua-teollisessa-mittaluokassa",
+        "as_of": "2025-12-31",
+        # Press release of 11 June 2026: "Energiaviraston alustavien tietojen mukaan vuoden 2025
+        # lopussa Suomessa oli asennettua aurinkosahkokapasiteettia noin 1600 megawattia, josta
+        # sahkoverkkoon kytkettya pientuotantoa oli 1251 megawattia ja teollisen kokoluokan
+        # laitosten kapasiteettia 326 megawattia. Verkkoon kytkematonta kapasiteettia oli
+        # arviolta noin 24 megawattia." Plants over 1 MW: "aurinkosahkokapasiteetti on
+        # ilmoitettu invertteri- eli AC-tehona"; the off-grid systems are "asennettu
+        # erityisesti vapaa-ajan asuntoihin". energiavirasto.fi sits behind a bot check; the
+        # text was read from the agency's copy of the release on ePressi.
+        "mw": 1600.0,
+        "scope": "All solar PV at the end of 2025 from the energy authority's preliminary "
+                 "figures: 1,251 MW of grid-connected systems under 1 MW (household rooftops "
+                 "included), 326 MW of plants over 1 MW as inverter (AC) capacity, and an "
+                 "estimated 24 MW off-grid, mostly on holiday cabins. Nine months before the "
+                 "imagery window ends.",
+    }, {
+        "id": "suomen-uusiutuvat",
+        "name": "Suomen Uusiutuvat",
+        "title": "Aurinkovoimatilasto, vahintaan 1 MW:n aurinkovoimalat, 30.6.2026",
+        "publisher": "Suomen Uusiutuvat ry (Finnish renewable energy association)",
+        "kind": "statistics",
+        "url": "https://suomenuusiutuvat.fi/media/aurinkovoima-30.6.2026.pdf",
+        "as_of": "2026-06-30",
+        # Summary page "Yhteenveto, 30.6.2026": "Kapasiteetti - kumulatiivinen (MW) 842 MW",
+        # 45 parks of at least 1 MW, rated power of the installed panels ("nimellisteho"). It
+        # puts the end of 2025 at 364 MW, against the energy authority's 326 MW (AC).
+        "mw": 842.0,
+        "scope": "Solar parks of 1 MW and over only, at the end of June 2026, three months "
+                 "before the imagery window ends, from the renewable energy industry "
+                 "association's own survey, not an official figure. Rated power of the "
+                 "installed panels (DC). Smaller plants and household rooftops are not in it.",
+    }],
+    # ---- EuropePV, Norway (2026-12-11; imagery May-Sep 2026). Read on 2026-12-09 from the
+    # documents `url` names; the comments quote them. No official figure by county is
+    # entered: SSB publishes capacity nationally only.
+    "norway": [{
+        "id": "ssb",
+        "name": "SSB",
+        "title": "Hoyeste stromproduksjon noensinne (8 May 2026); Statistikkbanken 10431: "
+                 "Kraftstasjoner, etter krafttype",
+        "publisher": "Statistisk sentralbyra (Statistics Norway)",
+        "kind": "statistics",
+        "url": "https://www.ssb.no/energi-og-industri/energi/statistikk/elektrisitet/artikler/"
+               "hoyeste-stromproduksjon-noensinne-05052026",
+        "as_of": "2025-12-31",
+        # "Samlet installert ytelse for all produksjon i Norge var 41 247 MW i 2025. Dette
+        # fordelte seg slik pa de ulike produksjonstypene: Vannkraft: 34 666 MW, Vindkraft:
+        # 5 063 MW, Solkraft: 918 MW, Varmekraft: 600 MW"; definition: "nominell pastemplet
+        # ytelse i kW / kVA ... pa maskiner installert pr 31.12 i oppgavearet". Statbank table
+        # 10431, Solkraft, "Ytelse (MW)": 2020-2025 = 106, 155, 301, 619, 790, 918 (updated
+        # 2026-05-08, official statistics), queried from the SSB API 2026-12-09.
+        "mw": 918.0,
+        "scope": "Solar PV at the end of 2025 from the statistics office's electricity "
+                 "statistics, as the nominal rating of installed machines. It does not say "
+                 "whether household systems or off-grid cabin systems are in it. Nine months "
+                 "before the imagery window ends.",
+    }],
+    # ---- EuropePV, Ireland (2026-12-11; imagery May-Sep 2026). Read on 2026-12-09 from the
+    # documents `url` names; the comments quote them. Both cover the Republic only, not
+    # Northern Ireland; neither gives a figure by county.
+    "ireland": [{
+        "id": "seai",
+        "name": "SEAI",
+        "title": "Ireland's Energy Supply & Security of Supply 2025 (First Look, 10 July 2026), "
+                 "section 4.4",
+        "publisher": "Sustainable Energy Authority of Ireland",
+        "kind": "statistics",
+        "url": "https://www.seai.ie/sites/default/files/2026-07/"
+               "First_Look_Energy_Supply_and_Security_of_Supply_2025.pdf",
+        "as_of": "2025-12-31",
+        # Section 4.4 "Solar-PV Generation - Installed Capacity": "After adding 0.77 GW of
+        # capacity during 2025, Ireland's total installed solar-PV capacity (AC) at the end of
+        # 2025 was 2.09 GW." Fig 4.12 (10-year series, "Installed solar - PV AC capacitiy (GW)" [sic],
+        # rooftop and solar farms): 2024 = 1.32, 2025 = 2.09. Read 2026-12-09.
+        "mw": 2090.0,
+        "scope": "All solar PV in the Republic of Ireland (not Northern Ireland) at the end of "
+                 "2025 from the national energy authority's statistics, rooftop systems and "
+                 "utility-scale solar farms, as inverter (AC) capacity. Nine months before the "
+                 "imagery window ends.",
+    }, {
+        "id": "solar-ireland",
+        "name": "Solar Ireland",
+        "title": "Scale of Solar Report 2026",
+        "publisher": "Solar Ireland (industry association)",
+        "kind": "statistics",
+        "url": "https://solarireland.ie/sites/default/files/2026-06/ScaleOfSolarReport2026_1.pdf",
+        "as_of": "2026-05-31",
+        # Executive Summary: "Ireland's connected solar capacity reached 2.7 GW by the end of May
+        # 2026". Technology breakdown: "2.7 GW TOTAL Connected Solar Capaity by May 2026": "1.59 GW
+        # Utility-scale", "58 MW Small Scale Generation", "88 MW Minigen", "819 MW Microgen",
+        # "177 MW Autoproduction (Non-Exporting)"; "ESB Networks provided data on Ireland's total
+        # operational solar capacity as of 12 June 2026, with rooftop connections reported up to
+        # 31 May 2026." Read 2026-12-09.
+        "mw": 2700.0,
+        "scope": "Connected solar PV in the Republic of Ireland at the end of May 2026, four "
+                 "months before the imagery window ends, compiled by the solar industry "
+                 "association from the distribution operator ESB Networks' data: 1.59 GW "
+                 "utility-scale, 0.82 GW microgeneration (household rooftops) and 0.18 GW "
+                 "non-exporting autoproduction; an industry association's figure, not an "
+                 "official one. It does not say panel (DC), inverter (AC) or export capacity.",
     }],
 }
 
@@ -896,9 +1148,127 @@ def switzerland_bfe(cutoff: str = "2026-09-30") -> dict | None:
     return entry
 
 
+def xlsx_sheet_rows(path: Path, sheet: str):
+    """One named sheet of an .xlsx as (row number, {column letter: text}), stdlib only, as
+    `xlsx_rows` (which reads the first sheet)."""
+    import re
+    import xml.etree.ElementTree as ET
+    import zipfile
+
+    m = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    r = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    z = zipfile.ZipFile(path)
+    shared = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        shared = ["".join(t.text or "" for t in si.iter(m + "t"))
+                  for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(m + "si")]
+    rels = {x.get("Id"): x.get("Target")
+            for x in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
+    part = None
+    for s in ET.fromstring(z.read("xl/workbook.xml")).iter(m + "sheet"):
+        if s.get("name") == sheet:
+            t = rels[s.get(r + "id")].lstrip("/")
+            part = t if t.startswith("xl/") else "xl/" + t
+    if part is None:
+        raise SystemExit(f"{path.name}: no sheet named {sheet!r}")
+    for row in ET.fromstring(z.read(part)).iter(m + "row"):
+        out = {}
+        for c in row.findall(m + "c"):
+            v = c.find(m + "v")
+            if c.get("t") == "inlineStr":
+                val = "".join(t.text or "" for t in c.iter(m + "t"))
+            elif v is None:
+                continue
+            else:
+                val = shared[int(v.text)] if c.get("t") == "s" else v.text
+            out[re.match(r"[A-Z]+", c.get("r")).group()] = val
+        yield int(row.get("r")), out
+
+
+METI_PREFECTURES = REPO / "data" / "registers" / "japan" / "A_pref202606.xlsx"
+METI_URL = "https://www.fit-portal.go.jp/PublicInfoSummary"
+# METI's prefecture names -> the atlas's geoBoundaries JPN ADM1 names (which add "Prefecture"
+# to some and not others).
+JAPAN_PREFECTURES = {
+    "北海道": "Hokkaido", "青森県": "Aomori", "岩手県": "Iwate", "宮城県": "Miyagi",
+    "秋田県": "Akita", "山形県": "Yamagata", "福島県": "Fukushima", "茨城県": "Ibaraki",
+    "栃木県": "Tochigi", "群馬県": "Gunma", "埼玉県": "Saitama", "千葉県": "Chiba",
+    "東京都": "Tokyo", "神奈川県": "Kanagawa", "新潟県": "Niigata", "富山県": "Toyama",
+    "石川県": "Ishikawa Prefecture", "福井県": "Fukui Prefecture", "山梨県": "Yamanashi",
+    "長野県": "Nagano", "岐阜県": "Gifu Prefecture", "静岡県": "Shizuoka",
+    "愛知県": "Aichi Prefecture", "三重県": "Mie Prefecture", "滋賀県": "Shiga",
+    "京都府": "Kyoto Prefecture", "大阪府": "Osaka Prefecture", "兵庫県": "Hyogo Prefecture",
+    "奈良県": "Nara Prefecture", "和歌山県": "Wakayama Prefecture",
+    "鳥取県": "Tottori Prefecture", "島根県": "Shimane", "岡山県": "Okayama Prefecture",
+    "広島県": "Hiroshima", "山口県": "Yamaguchi", "徳島県": "Tokushima Prefecture",
+    "香川県": "Kagawa Prefecture", "愛媛県": "Ehime Prefecture", "高知県": "Kochi Prefecture",
+    "福岡県": "Fukuoka Prefecture", "佐賀県": "Saga Prefecture",
+    "長崎県": "Nagasaki Prefecture", "熊本県": "Kumamoto", "大分県": "Oita",
+    "宮崎県": "Miyazaki Prefecture", "鹿児島県": "Kagoshima Prefecture",
+    "沖縄県": "Okinawa Prefecture",
+}
+
+
+def japan_meti() -> dict | None:
+    """Solar capacity in operation under the FIT/FIP schemes per prefecture at the end of June
+    2026, from METI's table A (都道府県別認定・導入量, `METI_PREFECTURES`, downloaded from
+    `METI_URL` 2026-12-04): sheet ②-1 (new certifications) plus ②-2 (installations migrated
+    from the pre-2012 surplus-purchase scheme), solar columns only, kW."""
+    if not METI_PREFECTURES.exists():
+        return None
+    # sheet -> (below-10 kW column, at-or-above-10 kW column); the migrated sheet has no
+    # "of which with on-site generation" column, so its letters sit one to the left.
+    sheets = {"表A②－１": ("B", "D"), "表A②－２": ("B", "C")}
+    small: dict[str, float] = {}
+    large: dict[str, float] = {}
+    for sheet, (cs, cl) in sheets.items():
+        rows = dict(xlsx_sheet_rows(METI_PREFECTURES, sheet))
+        head = rows[4]
+        if not (head.get(cs, "").startswith("10kW未満") and head.get(cl, "").startswith("10kW以上")):
+            raise SystemExit(f"METI {sheet}: column layout changed ({head})")
+        total = None
+        for r, d in rows.items():
+            name = d.get("A", "")
+            if name == "合計":
+                total = (float(d[cs]), float(d[cl]))
+            elif name in JAPAN_PREFECTURES:
+                p = JAPAN_PREFECTURES[name]
+                small[p] = small.get(p, 0.0) + float(d[cs]) / 1000.0
+                large[p] = large.get(p, 0.0) + float(d[cl]) / 1000.0
+            elif r > 5 and name and not name.startswith(("※", "注", "（", "(")):
+                raise SystemExit(f"METI {sheet}: row {r} {name!r} is not a known prefecture")
+        if total is None:
+            raise SystemExit(f"METI {sheet}: no 合計 row")
+    if len(small) != 47:
+        raise SystemExit(f"METI: {len(small)} prefectures, expected 47")
+    by = {p: small[p] + large[p] for p in small}
+    s_mw, l_mw = sum(small.values()), sum(large.values())
+    return {
+        "id": "meti-fit",
+        "name": "METI",
+        "title": "FIT/FIP information disclosure: certified and introduced capacity by "
+                 "prefecture (table A), end of June 2026",
+        "publisher": "Agency for Natural Resources and Energy (METI)",
+        "kind": "register",
+        "url": METI_URL,
+        "as_of": "2026-06-30",
+        "mw": round(sum(by.values()), 1),
+        "scope": "Solar capacity in operation under the feed-in tariff and feed-in premium "
+                 "schemes at the end of June 2026, the newest table published before the "
+                 "imagery window ends in November: new certifications plus the installations "
+                 "migrated from the pre-2012 surplus-purchase scheme, by prefecture. "
+                 f"{s_mw:,.0f} MW is in systems below 10 kW, almost all household rooftops, "
+                 f"and {l_mw:,.0f} MW in systems of 10 kW or more. METI counts the lesser of "
+                 "panel and inverter output, so for overpanelled plants it is close to "
+                 "inverter (AC) capacity. PV built outside the schemes (self-consumption, "
+                 "corporate power-purchase agreements) is not in it.",
+        "regions": {k: round(v, 1) for k, v in sorted(by.items())},
+    }
+
+
 REGISTERS = {"germany": germany_mastr, "france": france_odre, "india": india_mnre,
              "poland": poland_ure, "texas": texas_eia860m, "california": california_eia860m,
-             "switzerland": switzerland_bfe}
+             "switzerland": switzerland_bfe, "japan": japan_meti}
 
 
 def main() -> int:

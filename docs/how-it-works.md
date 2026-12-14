@@ -7,6 +7,8 @@ Sentinel-2 pixel becomes a verified OpenStreetMap feature. [Architecture](#archi
 the technical complement, covering what reads what, stage by stage, and
 [what is optional](#the-main-workflow-and-whats-optional) alongside the default path.
 [Methods](#methods) links out to the deep-dive reference page for each stage.
+[The pipeline, step by step](pipeline-diagram.md) draws every step one country runs, with
+its command, what it reads and what it writes.
 [Comparison](#comparison-with-other-pakistan-solar-capacity-estimates) sets the resulting
 figure against every other public estimate of Pakistan's solar fleet.
 
@@ -90,14 +92,14 @@ star on the one to start with.
 The largest outlines are checked first, in two reviews every country's run sets up. The
 solar farms above 10 ha are judged on a page of Sentinel-2 pictures, the imagery the model
 saw; a verdict counts in the atlas at the next rebuild, and it sorts the lead files: a park
-judged solar that OpenStreetMap lacks moves to the country's confirmed-lead file, the only
-one the atlas offers mappers, and one judged not solar is dropped. The large installations
+judged solar that OpenStreetMap lacks moves to the country's confirmed-lead file, the first
+the atlas offers mappers, and one judged not solar is dropped. The large installations
 from 1 ha are reviewed in JOSM, where the real ones are mapped into OpenStreetMap and counted
 from the map. A verdict EarthPV uses rests on free Sentinel-2 imagery or is an installation
 mapped in OpenStreetMap, never on commercial imagery whose terms allow only tracing into
 OpenStreetMap ([Check large installations](contribute/review.md)).
 
-Mappers then open the confirmed leads in the OpenStreetMap editor, find each on the
+Mappers then open the leads in the OpenStreetMap editor, the confirmed ones first, find each on the
 high-resolution layers and map the installation properly. Local mappers add what no imagery
 shows: which industrial estate this is, whether the
 roof belongs to a factory or a school, whether the array is net-metered. Leads carry no
@@ -380,6 +382,8 @@ proposes leads, mappers dispose of them, and verified installations become the n
 round of labels. This section is the technical complement: what actually reads what, stage
 by stage, from raw Sentinel-2 pixels to the two published products. Each box below is a
 real module or CLI stage; the [Setup New Country](reproduce.md) runbook runs them in this order.
+For all 28 steps of a country run in order, with the review pages between them, see
+[The pipeline, step by step](pipeline-diagram.md).
 
 ![How raw data becomes a mapping lead and a capacity number: Sentinel-2 composites and OpenStreetMap labels train a TerraMind checkpoint; four inference instruments (segmentation, the fraction head, glint, roofclf) read the same imagery; postprocess, density and the sub-400 square metre capacity step combine their outputs; a plausibility gate checks the capacity numbers; and four outputs follow: MapRoulette leads back to OpenStreetMap, a capacity atlas, a PyPSA-Earth grid CSV, and an evidence atlas.](assets/figures/architecture.svg#only-light)
 ![How raw data becomes a mapping lead and a capacity number: Sentinel-2 composites and OpenStreetMap labels train a TerraMind checkpoint; four inference instruments (segmentation, the fraction head, glint, roofclf) read the same imagery; postprocess, density and the sub-400 square metre capacity step combine their outputs; a plausibility gate checks the capacity numbers; and four outputs follow: MapRoulette leads back to OpenStreetMap, a capacity atlas, a PyPSA-Earth grid CSV, and an evidence atlas.](assets/figures/architecture.dark.svg#only-dark)

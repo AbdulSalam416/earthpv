@@ -86,6 +86,11 @@ NOT_A_CEILING = {
     "austria": "much of Austria's Chinese supply arrives through other EU countries: its fleet "
                "in September 2026 was ten times the panels it imported directly from China "
                "since 2017",
+    # 4.0 GW to 2026-08 against 9.0 GW (Transelectrica + ANRE, 30 September 2026); about
+    # 1.4 GW stood at the end of 2016 (RPIA, via pv magazine, 2017-03-08).
+    "romania": "much of Romania's Chinese supply arrives through other EU countries: its fleet "
+               "in September 2026 was more than twice the panels it imported directly from "
+               "China since 2017",
     # 0.80 GW against 9.5 GW (BFE, end of 2025).
     "switzerland": "Switzerland buys most of its panels through EU countries: its fleet at the "
                    "end of 2025 was about twelve times the panels it imported directly from "
@@ -106,10 +111,53 @@ NOT_A_CEILING = {
     "slovenia": "Slovenia's port of Koper is an entry point for central Europe: since 2017 it "
                 "has imported about thirteen times its installed fleet, most of it passed on "
                 "to other countries",
+    # 3.49 GW against 6.10 GW (ESO, end of 2025); ~1 GW was built before 2017.
+    "bulgaria": "about 1 GW of Bulgaria's fleet was built before 2017, and much of its Chinese "
+                "supply arrives through other EU countries: its fleet at the end of 2025 was "
+                "nearly twice the panels it imported directly from China since 2017",
+    # 1.28 GW to 2025-12 against 1.60 GW (Energiavirasto, end of 2025); 1.32 GW to 2026-06
+    # against about 2.1 GW once the 0.48 GW of parks added in the first half of 2026 are in
+    # (Suomen Uusiutuvat, 2026-06-30). Little was built before 2017.
+    "finland": "much of Finland's Chinese supply arrives through other EU countries: its fleet "
+               "at the end of 2025 was a quarter larger than the panels it imported directly "
+               "from China since 2017",
+    # 1.40 GW to 2025-12 against 2.09 GW AC (SEAI, end of 2025); 1.68 GW to 2026-05 against
+    # 2.7 GW (Solar Ireland, end of May 2026). Little was built before 2017.
+    "ireland": "much of Ireland's Chinese supply arrives through other European countries: "
+               "its fleet at the end of 2025 was one and a half times the panels it imported "
+               "directly from China since 2017",
+    # 0.54 GW to 2025-12 against 0.92 GW (SSB, end of 2025); 0.11 GW stood at the end of 2020.
+    "norway": "much of Norway's Chinese supply arrives through other European countries: its "
+              "fleet at the end of 2025 was 1.7 times the panels it imported directly from "
+              "China since 2017",
     # 16.3 GW against 23.4 GW (DESNZ, 2026-09); ~12 GW was built before 2017.
     "united_kingdom": "about half of the United Kingdom's fleet was built before 2017: in "
                       "September 2026 it was nearly one and a half times the panels it "
                       "imported directly from China since 2017",
+    # EuropePV, the Baltics (2026-12-02). Ember panels to the date of the fleet figure in
+    # configs/external/official_capacity.yaml (data through 2026-08).
+    # 1.38 GW to 2025-12 against 1.43 GW (Taastuvenergia Koda, network operators' data, end of
+    # 2025); 1.28 GW to 2024-12 against 1.21 GW (Elering, start of 2025). Close to even.
+    "estonia": "Estonia's fleet at the end of 2025 already matched all the panels it imported "
+               "directly from China since 2017, so part of its supply arrives through other EU "
+               "countries",
+    # 0.96 GW to 2025-12 against 1.24 GW (CSP, 2025).
+    "latvia": "much of Latvia's Chinese supply arrives through other EU countries: its fleet at "
+              "the end of 2025 was about a quarter larger than the panels it imported directly "
+              "from China since 2017",
+    # 3.55 GW to 2026-08 against 3.69 GW (LEA/EPSO-G, 2026-08-27) and 3.80 GW (2026-09-30); at
+    # the end of 2025 imports (3.34 GW) still exceeded the fleet (3.20 GW, revised).
+    "lithuania": "Lithuania's fleet in August 2026 already exceeded all the panels it imported "
+                 "directly from China since 2017, so part of its supply arrives through other "
+                 "EU countries",
+    # Japan (2026-12-04). Ember panels 2017-01..2026-08: 62.8 GW (5.9-7.0 GW a year). METI's
+    # FIT/FIP table A (data/registers/japan/): 40.3 GW in operation at 2017-06-30 (the oldest
+    # table on the portal), 78.4 GW at 2026-06-30, both the lesser of panel and inverter
+    # output. Imports exceed what was added since mid-2017 (38.0 GW), so they bound the
+    # post-2017 fleet, but not the whole fleet the atlas counts.
+    "japan": "about half of Japan's fleet was built before 2017: over 40 GW was already in "
+             "operation under the feed-in tariff by mid-2017, against 62.8 GW of panels "
+             "imported directly from China since 2017",
 }
 
 

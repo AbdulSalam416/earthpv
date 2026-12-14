@@ -53,7 +53,11 @@ another US state needs it redone with its box added (`<raw>.json` lists the boxe
 ## Compose stage (imagery for AOIs without local composites)
 
 `compose.py` builds Sentinel-2 composites via Planetary Computer STAC
-(`imagery.annual_composite`: dry-season median of the ~12 least-cloudy scenes per 0.1° cell). It
+(`imagery.annual_composite`: per 0.1° cell, the least-cloudy scenes of the AOI's window,
+reduced per pixel; every composite before 2026-12-04 is a median of at most 12, and a fresh
+AOI since then a trimmed mean of up to 36, `imagery.FRESH_AOI_REDUCER`/`FRESH_AOI_MAX_ITEMS`,
+owner; an AOI with composites inherits their `earthpv_reducer`/`earthpv_max_items` tags,
+untagged meaning median/12, and an AOI on a `source_region` stays median/12). It
 composites **building-populated cells** (prioritized by density) plus label cells
 (`compose._solar_label_cells` covers a mapped park's whole outline). Output mirrors the
 rooftopsenti COG layout (`<cell>/composite_0.tif`) so `CompositeIndex`/`infer` read it
@@ -67,7 +71,10 @@ per-cell VIDA counts in DuckDB (cached in `data/cells_cache/`) for very large co
 MGRS tile, so dry-season scenes tie at 0%), and `imagery.BAND_DROPOUT_MAX` raises on a cell that
 lost a band (failed reads used to become zeros). Composites built before 2026-10-10 lack both
 fixes; India, Zambia, Nigeria and Vietnam were not recomposited (open question 11;
-`scripts/scan_composite_defects.py` measures a country).
+`scripts/scan_composite_defects.py` measures a country). A band DARKENED by a few failed reads,
+not emptied, passed the guard until 2026-12-09, when `imagery._mask_valid` began masking DN 0:
+`scripts/composite_band_audit.py` finds such cells in a composited country, as
+`scan_composite_defects.py` finds empty bands and scene gaps.
 - **A country-scale `compose` leaks file descriptors and degrades before it dies; run it in a
   restart loop capped by WALL CLOCK** (e.g. `timeout 7200` per pass, rc=124 as the expected
   path), not by waiting for a crash -- a degraded pass looks healthy while running at a quarter
